@@ -227,7 +227,10 @@
     "footer": "푸터",
     "privacy": "개인정보",
     "terms": "약관",
-    "compare": "비교"
+    "compare": "비교",
+    "askAi": "AI에게 묻기",
+    "askAiWith": "{name}에서 열기",
+    "askAiPrompt": "픽셀 아트를 만들고 싶어요. {llms}를 읽고, 무엇을 만들고 싶은지 물어본 뒤 SimplePixelArt에서 가장 빠르게 만드는 방법을 단계별로 알려 주세요. 여기서 시작할게요: {url}"
   },
   "c_Header": {
     "openCommandPaletteThemesNavigation": "명령 팔레트 열기(테마, 이동 등)"

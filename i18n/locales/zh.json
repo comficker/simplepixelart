@@ -227,7 +227,10 @@
     "footer": "页脚",
     "privacy": "隐私",
     "terms": "条款",
-    "compare": "对比"
+    "compare": "对比",
+    "askAi": "问 AI",
+    "askAiWith": "在 {name} 中打开",
+    "askAiPrompt": "我想做像素画。请阅读 {llms}，先问我想做什么，然后一步步告诉我在 SimplePixelArt 里最快的做法。我从这里开始：{url}"
   },
   "c_Header": {
     "openCommandPaletteThemesNavigation": "打开命令面板（主题、导航等）"

@@ -227,7 +227,10 @@
     "footer": "Rodapé",
     "privacy": "Privacidade",
     "terms": "Termos",
-    "compare": "Comparar"
+    "compare": "Comparar",
+    "askAi": "Pergunte à IA",
+    "askAiWith": "Abrir no {name}",
+    "askAiPrompt": "Quero fazer pixel art. Leia {llms}, me pergunte o que quero criar e depois me mostre o jeito mais rápido de fazer isso no SimplePixelArt. Vou começar aqui: {url}"
   },
   "c_Header": {
     "openCommandPaletteThemesNavigation": "Abrir a paleta de comandos (temas, navegação e mais)"

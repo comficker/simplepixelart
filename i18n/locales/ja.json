@@ -227,7 +227,10 @@
     "footer": "フッター",
     "privacy": "プライバシー",
     "terms": "利用規約",
-    "compare": "比較"
+    "compare": "比較",
+    "askAi": "AI に聞く",
+    "askAiWith": "{name} で開く",
+    "askAiPrompt": "ドット絵を作りたいです。{llms} を読んで、何を作りたいか私に聞いてから、SimplePixelArt でいちばん早くできる方法を順に教えてください。ここから始めます：{url}"
   },
   "c_Header": {
     "openCommandPaletteThemesNavigation": "コマンドパレットを開く（テーマ、移動など）"

@@ -238,7 +238,10 @@
     "footer": "Footer",
     "privacy": "Privacy",
     "terms": "Terms",
-    "compare": "Compare"
+    "compare": "Compare",
+    "askAi": "Ask AI",
+    "askAiWith": "Open in {name}",
+    "askAiPrompt": "I'd like to make pixel art. Read {llms}, ask me what I want to make, then walk me through the quickest way to do it in SimplePixelArt. I'll start here: {url}"
   },
   "c_Header": {
     "openCommandPaletteThemesNavigation": "Open command palette (themes, navigation, more)"

@@ -227,7 +227,10 @@
     "footer": "Pie de página",
     "privacy": "Privacidad",
     "terms": "Términos",
-    "compare": "Comparar"
+    "compare": "Comparar",
+    "askAi": "Pregunta a la IA",
+    "askAiWith": "Abrir en {name}",
+    "askAiPrompt": "Quiero hacer pixel art. Lee {llms}, pregúntame qué quiero crear y luego guíame por la forma más rápida de hacerlo en SimplePixelArt. Empezaré aquí: {url}"
   },
   "c_Header": {
     "openCommandPaletteThemesNavigation": "Abrir la paleta de comandos (temas, navegación y más)"
