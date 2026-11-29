@@ -4344,7 +4344,15 @@ onUnmounted(() => {
   if (drawRafId !== null) cancelAnimationFrame(drawRafId);
   if (miniMapRafId !== null) cancelAnimationFrame(miniMapRafId);
   if (playbackTimer) clearTimeout(playbackTimer);
-  if (camSaveTimer) clearTimeout(camSaveTimer);
+  // A pan or zoom still waiting for its debounced save is written now:
+  // leaving within 400ms of it used to drop it, and the editor reopened on
+  // the view before.
+  if (camSaveTimer) {
+    clearTimeout(camSaveTimer);
+    try {
+      localStorage.setItem('workspace_camera', JSON.stringify({x: cam.value.x, y: cam.value.y, z: zoom.value}));
+    } catch {  }
+  }
   window.removeEventListener('mousemove', doResizeBoard);
   window.removeEventListener('mouseup', endResizeFromWindow);
   window.removeEventListener('mousemove', doGuideDrag);

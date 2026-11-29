@@ -234,7 +234,11 @@ useCustomSeoMeta({
             <NuxtLinkLocale to="/arts" class="btn primary">
               <span class="icon icon-explore"/><span>{{ $t('p_index.browsePixelArt') }}</span>
             </NuxtLinkLocale>
-            <NuxtLinkLocale to="/editor?new=true" class="btn">
+            <!-- Back to the open workspace, as a reload of /editor would be:
+                 ?new=true added a blank board and dropped the saved view,
+                 which read as the editor forgetting its state. The "New"
+                 tile below still starts a fresh canvas. -->
+            <NuxtLinkLocale to="/editor" class="btn">
               <span class="icon icon-pen"/><span>{{ $t('p_index.startDrawing') }}</span>
             </NuxtLinkLocale>
           </div>
