@@ -226,7 +226,8 @@
     "contact": "お問い合わせ",
     "footer": "フッター",
     "privacy": "プライバシー",
-    "terms": "利用規約"
+    "terms": "利用規約",
+    "compare": "比較"
   },
   "c_Header": {
     "openCommandPaletteThemesNavigation": "コマンドパレットを開く（テーマ、移動など）"
@@ -3001,5 +3002,262 @@
       "同期 · サインインで作品はついてくる",
       "プライバシー · あなたの作品を AI の学習には使いません"
     ]
+  },
+  "p_compare": {
+    "hubTitle": "ドット絵エディターを比較",
+    "hubIntro": "よく比べられるエディターと SimplePixelArt を並べ、それぞれの強みをはっきり書いています。",
+    "openEditor": "エディターを開く",
+    "browseGallery": "ギャラリーを見る",
+    "spaWins": "SimplePixelArt を選ぶ理由",
+    "otherWins": "{name} が優れている点",
+    "otherComparisons": "ほかの比較",
+    "sourcesNote": "{name} の情報は公式サイトより（{date} 確認）。「—」は記載なし。出典：",
+    "row_price": "価格",
+    "row_platforms": "プラットフォーム",
+    "row_signup": "アカウント",
+    "row_layers": "レイヤー",
+    "row_animation": "アニメーション / GIF",
+    "row_spritesheet": "スプライトシート",
+    "row_photo": "写真をドット絵に",
+    "row_ai": "AI",
+    "row_mcp": "MCP サーバー",
+    "row_community": "ギャラリー / リミックス",
+    "row_offline": "オフライン",
+    "row_openSource": "オープンソース",
+    "featureTable": "機能の比較",
+    "pickTool": "比較するツールを選ぶ",
+    "seeComparison": "比較を見る"
+  },
+  "compare_data": {
+    "hub": {
+      "title": "ドット絵エディタ比較：無料と有料",
+      "description": "SimplePixelArtとAseprite、Piskel、Pixilart、Pixelorama、Lospec、MakePixelを比較：価格、対応環境、アニメーション、AI、MCP、コミュニティ。"
+    },
+    "spa": {
+      "values": {
+        "price": "無料（広告あり）。AIはクレジット制で、クレジットは無料で獲得可能",
+        "platforms": "Web（最新のブラウザならどれでも）· Androidアプリ",
+        "signup": "不要 — ログインはクラウド保存、公開、AIを使うときだけ",
+        "layers": "あり",
+        "animation": "フレーム、オニオンスキン、GIF書き出し",
+        "spritesheet": "あり、PNG + JSON",
+        "photo": "あり、変換ツール内蔵",
+        "ai": "AIジェネレーター（クレジット制、毎日無料ボーナスあり）",
+        "mcp": "あり、無料のMCPサーバー",
+        "community": "4,200点以上の作品ギャラリー。どの作品もエディタで開いてリミックス可能",
+        "offline": "Webは作品をブラウザに保存 · Androidアプリはオフラインで使え、同期も可能",
+        "openSource": "いいえ（MCPサーバーはMIT）"
+      },
+      "wins": [
+        "4,200点以上の公開作品ギャラリー — どの作品もエディタで開いて、研究したりリミックスしたりできます。",
+        "Webなら無料でインストール不要。さらに、Web版と同期できるAndroidアプリもあります。",
+        "無料のMCPサーバーがあるので、ClaudeやCursorなどのAIアシスタントにドット絵の作成や編集を任せられます。"
+      ]
+    },
+    "items": {
+      "aseprite": {
+        "blurb": "多くのドット絵作家が知る有料デスクトップエディタ。アニメーション機能が充実。",
+        "title": "SimplePixelArt vs Aseprite: 無料の代替ツール",
+        "description": "SimplePixelArtとAsepriteを比較：価格、対応環境、レイヤー、アニメーション、スプライトシート、AI、MCPを並べて紹介。Asepriteのほうが向いている場合も解説します。",
+        "summary": "Asepriteは、アニメーションをよく作り、デスクトップアプリを使いたい人に向いています。SimplePixelArtは、ブラウザで無料で始めたい人、ギャラリーからリミックスしたい人、AIアシスタントと一緒に作業したい人に向いています。",
+        "values": {
+          "price": "最低$19.99、買い切り",
+          "platforms": "Windows、macOS、Linux",
+          "signup": "—",
+          "layers": "あり",
+          "animation": "あり、GIF書き出し",
+          "spritesheet": "あり、PNG + JSON",
+          "photo": "—",
+          "ai": "—",
+          "mcp": "—",
+          "community": "—",
+          "offline": "デスクトップアプリ（DRMなし）",
+          "openSource": "ソース公開。ビルド済みバイナリの再配布は不可（EULA）"
+        },
+        "otherWins": [
+          "より高度なアニメーション機能と、一括処理用のコマンドラインインターフェース。",
+          "買い切りで所有できるデスクトップアプリ。インストール後は接続不要。"
+        ],
+        "faq": [
+          {
+            "q": "オンラインで使える無料のAseprite代替ツールはありますか？",
+            "a": "はい。SimplePixelArtはダウンロードも登録も不要でブラウザで動き、レイヤー、アニメーション、GIFとスプライトシートの書き出しに対応しています。"
+          },
+          {
+            "q": "SimplePixelArtで.asepriteファイルを開けますか？",
+            "a": "いいえ。AsepriteからPNGかスプライトシートを書き出して、それを読み込んでください。"
+          }
+        ]
+      },
+      "piskel": {
+        "blurb": "スプライトやアニメーションGIF向けの、無料でオープンソースのブラウザエディタ。",
+        "title": "SimplePixelArt vs Piskel: ドット絵エディタ比較",
+        "description": "SimplePixelArtとPiskelを比較：無料のブラウザ用ドット絵エディタ2つを、対応環境、アニメーション、スプライトシート、写真変換、AI、MCP、コミュニティで比べます。",
+        "summary": "Piskelは、シンプルなオープンソースのエディタでアニメーションスプライトを手早く作りたい人に向いています。SimplePixelArtは、リミックスできるギャラリー、スマホアプリ、AIツールが欲しい人に向いています。",
+        "values": {
+          "price": "無料",
+          "platforms": "Web · Windows、macOS、Linux（オフラインアプリ）",
+          "signup": "—",
+          "layers": "—",
+          "animation": "あり、GIF書き出し",
+          "spritesheet": "あり、PNG / ZIP",
+          "photo": "—",
+          "ai": "—",
+          "mcp": "—",
+          "community": "ホームページでユーザーのスプライトを紹介",
+          "offline": "あり、デスクトップアプリ",
+          "openSource": "はい、Apache 2.0"
+        },
+        "otherWins": [
+          "完全なオープンソース（Apache 2.0）— 自分でホストしたり改造したりできます。",
+          "同じエディタのオフライン用デスクトップ版。"
+        ],
+        "faq": [
+          {
+            "q": "Piskelのおすすめの無料代替ツールは？",
+            "a": "SimplePixelArtはPiskelと同じくブラウザで無料で使え、アニメーションとGIF書き出しに対応。さらにリミックスできるギャラリー、Androidアプリ、MCPサーバーもあります。"
+          },
+          {
+            "q": "Piskelのアニメーションを移行できますか？",
+            "a": "PiskelからPNGスプライトシートとして書き出し、SimplePixelArtのエディタでその横並び画像をフレームとして読み込んでください。"
+          }
+        ]
+      },
+      "pixelorama": {
+        "blurb": "Godotエンジンで作られた、無料でオープンソースのドット絵エディタ。",
+        "title": "SimplePixelArt vs Pixelorama: 比較",
+        "description": "SimplePixelArtとPixeloramaを比較：2つのドット絵エディタを、価格、対応環境、レイヤー、アニメーション、スプライトシート、AI、MCP、オープンソースで比べます。",
+        "summary": "Pixeloramaは、強力なレイヤー機能を持つオープンソースのデスクトップエディタが欲しい人に向いています。SimplePixelArtは、ブラウザで始めたい人、ギャラリーからリミックスしたい人、AIツールを使いたい人に向いています。",
+        "values": {
+          "price": "価格は自由に設定（itch.io）",
+          "platforms": "Web · Windows、macOS、Linux · Android（試験版、タブレット）",
+          "signup": "—",
+          "layers": "あり、クリッピングマスク対応",
+          "animation": "あり、GIF、APNG、動画で書き出し",
+          "spritesheet": "あり",
+          "photo": "—",
+          "ai": "—",
+          "mcp": "—",
+          "community": "—",
+          "offline": "—",
+          "openSource": "はい、MIT"
+        },
+        "otherWins": [
+          "オープンソース（MIT）で、より豊富なレイヤー機能：クリッピングマスクと非破壊エフェクト。",
+          "Windows、macOS、Linux向けのデスクトップ版。"
+        ],
+        "faq": [
+          {
+            "q": "どちらも無料ですか？",
+            "a": "SimplePixelArtはWebで無料です。Pixeloramaはitch.ioで価格を自由に設定でき、オープンソースです。"
+          },
+          {
+            "q": "両者の間で作品を移せますか？",
+            "a": "PNGかスプライトシートを使ってください。SimplePixelArtはスプライトの横並び画像をフレームとして読み込め、どのエディタでも開けるシートを書き出せます。"
+          }
+        ]
+      },
+      "pixilart": {
+        "blurb": "非常に大きなドット絵コミュニティを持つ、無料のお絵かきサイトとアプリ。",
+        "title": "SimplePixelArt vs Pixilart: 比較",
+        "description": "SimplePixelArtとPixilartを比較：価格、透かし、対応環境、レイヤー、アニメーション、AI、MCP、コミュニティ。Pixilartのほうが向いている場合も解説します。",
+        "summary": "Pixilartは、チャレンジやコンテストのある大きなコミュニティを、Webや長く続くスマホアプリで楽しみたい人に向いています。SimplePixelArtは、透かしなしで無料で書き出したい人、リミックスできるギャラリーやAIツールが欲しい人に向いています。",
+        "values": {
+          "price": "無料（広告あり）。PRO（月$4.99）で広告、書き出し時の透かし、制限がなくなる",
+          "platforms": "Web · iOSアプリ · Androidアプリ",
+          "signup": "描くだけなら不要。投稿とクラウド保存には必要",
+          "layers": "あり、10種類以上の合成モードとクリッピングマスク",
+          "animation": "フレーム、オニオンスキン、FPS、アニメーションGIF",
+          "spritesheet": "—",
+          "photo": "—",
+          "ai": "—",
+          "mcp": "—",
+          "community": "大規模なコミュニティ（250万人以上）：ギャラリー、チャレンジ、コンテスト、グループ",
+          "offline": "—",
+          "openSource": "—"
+        },
+        "otherWins": [
+          "チャレンジ、コンテスト、グループ、フォーラムのある非常に大きなコミュニティ。",
+          "Androidに加えて、長く続くiOSアプリもあります。"
+        ],
+        "faq": [
+          {
+            "q": "SimplePixelArtは書き出した画像に透かしを入れますか？",
+            "a": "いいえ。書き出しは無料で、透かしは入りません。PixilartのPROプランでは、書き出し時の透かしの削除が機能のひとつとして挙げられています。"
+          },
+          {
+            "q": "他の人の作品をリミックスできますか？",
+            "a": "はい。SimplePixelArtのギャラリーにある作品はすべてエディタで開けるので、研究したり、それをもとに作ったりできます。"
+          }
+        ]
+      },
+      "lospec-pixel-editor": {
+        "blurb": "Lospecによる無料でオープンソースのブラウザエディタ。開発は終了しています。",
+        "title": "SimplePixelArt vs Lospec Pixel Editor",
+        "description": "SimplePixelArtとLospec Pixel Editorを比較：無料のブラウザ用ドット絵エディタ2つを、対応環境、アニメーション、スプライトシート、AI、MCP、オープンソースで比べます。",
+        "summary": "Lospec Pixel Editorは、デスクトップのブラウザで手早くシンプルに描きたい人に向いています。SimplePixelArtは、アニメーション、スマホアプリ、リミックスできるギャラリー、AIツールが欲しい人に向いています。",
+        "values": {
+          "price": "無料",
+          "platforms": "デスクトップのブラウザのみ",
+          "signup": "—",
+          "layers": "—",
+          "animation": "—",
+          "spritesheet": "—",
+          "photo": "—",
+          "ai": "—",
+          "mcp": "—",
+          "community": "—",
+          "offline": "—",
+          "openSource": "はい、GPL-3.0"
+        },
+        "otherWins": [
+          "オープンソース（GPL-3.0）で、機能を絞った小さなツールセット。"
+        ],
+        "faq": [
+          {
+            "q": "Lospec Pixel Editorは今もアップデートされていますか？",
+            "a": "Lospecによると、このエディタの開発は終了しています。現状のまま引き続き利用できます。"
+          },
+          {
+            "q": "SimplePixelArtはスマホで使えますか？",
+            "a": "はい。モバイルブラウザで動き、Webと同期できるAndroidアプリもあります。"
+          }
+        ]
+      },
+      "makepixel": {
+        "blurb": "AIとMCPサーバーを備えた、ゲーム素材向けの新しいブラウザエディタ。",
+        "title": "SimplePixelArt vs MakePixel: 比較",
+        "description": "SimplePixelArtとMakePixelを比較：2つのブラウザ用ドット絵エディタを、価格、対応環境、レイヤー、アニメーション、AI、MCP、コミュニティ、オフライン利用で比べます。",
+        "summary": "MakePixelは、ゲーム全体のアートを1つのキャンバスで作りたく、有料プランでAIを使いたいゲーム開発者に向いています。SimplePixelArtは、無料でリミックスできるギャラリー、Androidアプリ、無料のMCPサーバーが欲しい人に向いています。",
+        "values": {
+          "price": "無料プランあり。AIクレジット付きのProプラン（価格は非公開）",
+          "platforms": "Web（デスクトップ、タブレット、スマホのブラウザ）",
+          "signup": "最初のスプライトなら不要",
+          "layers": "あり、1枚につき最大64",
+          "animation": "最大1,024フレーム。GIFとAPNGで書き出し",
+          "spritesheet": "あり",
+          "photo": "あり、無料",
+          "ai": "AIジェネレーターとAIエージェント（クレジット制、Freeでは不可）",
+          "mcp": "あり（Pro）",
+          "community": "—（共有リンク）",
+          "offline": "オフラインでも使え、あとで同期",
+          "openSource": "—"
+        },
+        "otherWins": [
+          "より大きなキャンバスとフレーム数、多くのゲームエンジン向けの書き出し。",
+          "キャンバスを代わりに編集してくれるAIエージェント（有料プラン）。"
+        ],
+        "faq": [
+          {
+            "q": "どちらにもMCPサーバーがありますか？",
+            "a": "はい。SimplePixelArtのMCPサーバーは無料です。MakePixelはAIコーディングツールとの連携をProプランの機能として挙げています。"
+          },
+          {
+            "q": "無料なのはどちらですか？",
+            "a": "どちらも無料で描けます。SimplePixelArtは無料で広告付き、MakePixelには無料プランと有料のProプランがあります。"
+          }
+        ]
+      }
+    }
   }
 }

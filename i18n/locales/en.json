@@ -237,7 +237,8 @@
     "contact": "Contact",
     "footer": "Footer",
     "privacy": "Privacy",
-    "terms": "Terms"
+    "terms": "Terms",
+    "compare": "Compare"
   },
   "c_Header": {
     "openCommandPaletteThemesNavigation": "Open command palette (themes, navigation, more)"
@@ -3083,5 +3084,262 @@
       "sync · sign in and your work follows you",
       "privacy · we never use your art to train AI models"
     ]
+  },
+  "p_compare": {
+    "hubTitle": "Compare pixel art editors",
+    "hubIntro": "SimplePixelArt side by side with the editors people usually weigh it against, with each tool’s strengths stated plainly.",
+    "openEditor": "Open the editor",
+    "browseGallery": "Browse the gallery",
+    "spaWins": "Why SimplePixelArt",
+    "otherWins": "Where {name} is ahead",
+    "otherComparisons": "Other comparisons",
+    "sourcesNote": "{name} details from its official site, checked {date}; “—” means not stated there. Sources:",
+    "row_price": "Price",
+    "row_platforms": "Platforms",
+    "row_signup": "Account needed",
+    "row_layers": "Layers",
+    "row_animation": "Animation / GIF",
+    "row_spritesheet": "Sprite sheet",
+    "row_photo": "Photo to pixel art",
+    "row_ai": "AI",
+    "row_mcp": "MCP server",
+    "row_community": "Community gallery / remix",
+    "row_offline": "Offline",
+    "row_openSource": "Open source",
+    "featureTable": "Feature comparison",
+    "pickTool": "Pick a tool to compare",
+    "seeComparison": "See the comparison"
+  },
+  "compare_data": {
+    "hub": {
+      "title": "Compare Pixel Art Editors: Free vs Paid",
+      "description": "SimplePixelArt vs Aseprite, Piskel, Pixilart, Pixelorama, Lospec and MakePixel: price, platforms, animation, AI, MCP and community."
+    },
+    "spa": {
+      "values": {
+        "price": "Free, ad-supported; AI uses credits, earned free",
+        "platforms": "Web (any modern browser) · Android app",
+        "signup": "No — sign in only for cloud save, publishing and AI",
+        "layers": "Yes",
+        "animation": "Frames, onion skin, GIF export",
+        "spritesheet": "Yes, PNG + JSON",
+        "photo": "Yes, built-in converter",
+        "ai": "AI generator (credits, free daily bonus)",
+        "mcp": "Yes, free MCP server",
+        "community": "Gallery of 4,200+ pieces, each opens in the editor to remix",
+        "offline": "Web keeps work in the browser · Android app works offline and syncs",
+        "openSource": "No (the MCP server is MIT)"
+      },
+      "wins": [
+        "A gallery of 4,200+ public pieces — open any of them in the editor to study it or remix it.",
+        "Free on the web with nothing to install, plus an Android app that syncs with it.",
+        "A free MCP server, so AI assistants such as Claude or Cursor can make and edit pixel art for you."
+      ]
+    },
+    "items": {
+      "aseprite": {
+        "blurb": "The paid desktop editor most pixel artists know, deep on animation.",
+        "title": "SimplePixelArt vs Aseprite: Free Alternative",
+        "description": "SimplePixelArt vs Aseprite: price, platforms, layers, animation, sprite sheets, AI and MCP side by side, and when Aseprite is still the better pick.",
+        "summary": "Aseprite suits artists who animate a lot and want a desktop app. SimplePixelArt suits anyone who wants to start free in the browser, remix from a gallery, or work with an AI assistant.",
+        "values": {
+          "price": "$19.99 minimum, one-time",
+          "platforms": "Windows, macOS, Linux",
+          "signup": "—",
+          "layers": "Yes",
+          "animation": "Yes, GIF export",
+          "spritesheet": "Yes, PNG + JSON",
+          "photo": "—",
+          "ai": "—",
+          "mcp": "—",
+          "community": "—",
+          "offline": "Desktop app (DRM-free)",
+          "openSource": "Source available; compiled builds not redistributable (EULA)"
+        },
+        "otherWins": [
+          "Deeper animation tools and a command-line interface for batch work.",
+          "A desktop app you own outright, with no connection needed once installed."
+        ],
+        "faq": [
+          {
+            "q": "Is there a free Aseprite alternative online?",
+            "a": "Yes. SimplePixelArt runs in the browser with no download and no sign-up, with layers, animation, GIF and sprite sheet export."
+          },
+          {
+            "q": "Can SimplePixelArt open .aseprite files?",
+            "a": "No. Export a PNG or sprite sheet from Aseprite and import that instead."
+          }
+        ]
+      },
+      "piskel": {
+        "blurb": "A free, open-source browser editor for sprites and animated GIFs.",
+        "title": "SimplePixelArt vs Piskel: Pixel Art Editors",
+        "description": "SimplePixelArt vs Piskel: two free browser pixel art editors compared on platforms, animation, sprite sheets, photo conversion, AI, MCP and community.",
+        "summary": "Piskel suits quick animated sprites in a minimal, open-source editor. SimplePixelArt suits people who want a gallery to remix from, a phone app, or AI tools.",
+        "values": {
+          "price": "Free",
+          "platforms": "Web · Windows, macOS, Linux (offline apps)",
+          "signup": "—",
+          "layers": "—",
+          "animation": "Yes, GIF export",
+          "spritesheet": "Yes, PNG / ZIP",
+          "photo": "—",
+          "ai": "—",
+          "mcp": "—",
+          "community": "Featured user sprites on the home page",
+          "offline": "Yes, desktop apps",
+          "openSource": "Yes, Apache 2.0"
+        },
+        "otherWins": [
+          "Fully open source (Apache 2.0) — you can host or modify it yourself.",
+          "Offline desktop builds of the same editor."
+        ],
+        "faq": [
+          {
+            "q": "What is a good free alternative to Piskel?",
+            "a": "SimplePixelArt is free in the browser like Piskel, with animation and GIF export, plus a remixable gallery, an Android app and an MCP server."
+          },
+          {
+            "q": "Can I bring a Piskel animation over?",
+            "a": "Export it from Piskel as a PNG sprite sheet, then import the strip in the SimplePixelArt editor as frames."
+          }
+        ]
+      },
+      "pixelorama": {
+        "blurb": "A free, open-source pixel art editor built with the Godot engine.",
+        "title": "SimplePixelArt vs Pixelorama: Comparison",
+        "description": "SimplePixelArt vs Pixelorama: two pixel art editors compared on price, platforms, layers, animation, sprite sheets, AI, MCP and open source.",
+        "summary": "Pixelorama suits artists who want an open-source desktop editor with a strong layer system. SimplePixelArt suits people who want to start in the browser, remix from a gallery, or use AI tools.",
+        "values": {
+          "price": "Name your own price (itch.io)",
+          "platforms": "Web · Windows, macOS, Linux · Android (experimental, tablets)",
+          "signup": "—",
+          "layers": "Yes, with clipping masks",
+          "animation": "Yes, GIF, APNG and video export",
+          "spritesheet": "Yes",
+          "photo": "—",
+          "ai": "—",
+          "mcp": "—",
+          "community": "—",
+          "offline": "—",
+          "openSource": "Yes, MIT"
+        },
+        "otherWins": [
+          "Open source (MIT) with a richer layer system: clipping masks and non-destructive effects.",
+          "Desktop builds for Windows, macOS and Linux."
+        ],
+        "faq": [
+          {
+            "q": "Are both free?",
+            "a": "SimplePixelArt is free on the web. Pixelorama is name-your-own-price on itch.io and open source."
+          },
+          {
+            "q": "Can I move work between them?",
+            "a": "Use PNG or sprite sheets: SimplePixelArt imports a sprite strip as frames and exports sheets any editor can open."
+          }
+        ]
+      },
+      "pixilart": {
+        "blurb": "A free drawing site and app with a very large pixel art community.",
+        "title": "SimplePixelArt vs Pixilart: Comparison",
+        "description": "SimplePixelArt vs Pixilart: price, watermarks, platforms, layers, animation, AI, MCP and community compared, and where Pixilart is the better pick.",
+        "summary": "Pixilart suits people who want a big community with challenges and contests, on the web or a long-running phone app. SimplePixelArt suits people who want free exports with no watermark, a gallery to remix from, and AI tools.",
+        "values": {
+          "price": "Free with ads; PRO $4.99/month removes ads, the export watermark and limits",
+          "platforms": "Web · iOS app · Android app",
+          "signup": "Not to draw; needed to post and to save to the cloud",
+          "layers": "Yes, 10+ blend modes and clipping masks",
+          "animation": "Frames, onion skin, FPS, animated GIF",
+          "spritesheet": "—",
+          "photo": "—",
+          "ai": "—",
+          "mcp": "—",
+          "community": "Large community (2.5M+ users): gallery, challenges, contests, groups",
+          "offline": "—",
+          "openSource": "—"
+        },
+        "otherWins": [
+          "A very large community, with challenges, contests, groups and a forum.",
+          "A long-running iOS app as well as Android."
+        ],
+        "faq": [
+          {
+            "q": "Does SimplePixelArt add a watermark to exports?",
+            "a": "No. Exports are free and unmarked. Pixilart’s PRO plan lists removing the export watermark as one of its features."
+          },
+          {
+            "q": "Can I remix other people’s art?",
+            "a": "Yes. Every piece in the SimplePixelArt gallery opens in the editor, so you can study it or build on it."
+          }
+        ]
+      },
+      "lospec-pixel-editor": {
+        "blurb": "A free, open-source browser editor from Lospec, no longer developed.",
+        "title": "SimplePixelArt vs Lospec Pixel Editor",
+        "description": "SimplePixelArt vs the Lospec Pixel Editor: two free browser pixel art editors compared on platforms, animation, sprite sheets, AI, MCP and open source.",
+        "summary": "The Lospec Pixel Editor suits quick, simple drawing in a desktop browser. SimplePixelArt suits people who want animation, a phone app, a gallery to remix from, or AI tools.",
+        "values": {
+          "price": "Free",
+          "platforms": "Desktop browsers only",
+          "signup": "—",
+          "layers": "—",
+          "animation": "—",
+          "spritesheet": "—",
+          "photo": "—",
+          "ai": "—",
+          "mcp": "—",
+          "community": "—",
+          "offline": "—",
+          "openSource": "Yes, GPL-3.0"
+        },
+        "otherWins": [
+          "Open source (GPL-3.0), with a small, focused tool set."
+        ],
+        "faq": [
+          {
+            "q": "Is the Lospec Pixel Editor still updated?",
+            "a": "Lospec says the editor is no longer being developed; it remains available as it is."
+          },
+          {
+            "q": "Does SimplePixelArt work on a phone?",
+            "a": "Yes. It runs in mobile browsers and has an Android app that syncs with the web."
+          }
+        ]
+      },
+      "makepixel": {
+        "blurb": "A newer browser editor for game assets, with AI and an MCP server.",
+        "title": "SimplePixelArt vs MakePixel: Comparison",
+        "description": "SimplePixelArt vs MakePixel: two browser pixel art editors compared on price, platforms, layers, animation, AI, MCP, community and offline use.",
+        "summary": "MakePixel suits game developers who want one canvas for a whole game’s art, with AI on a paid plan. SimplePixelArt suits people who want a free gallery to remix from, an Android app, and a free MCP server.",
+        "values": {
+          "price": "Free tier; Pro plan with AI credits (price not shown)",
+          "platforms": "Web (desktop, tablet and phone browsers)",
+          "signup": "Not for a first sprite",
+          "layers": "Yes, up to 64 per image",
+          "animation": "Up to 1,024 frames; GIF and APNG export",
+          "spritesheet": "Yes",
+          "photo": "Yes, free",
+          "ai": "AI generator and AI agent (credits, not on Free)",
+          "mcp": "Yes (Pro)",
+          "community": "— (share links)",
+          "offline": "Keeps working offline, syncs later",
+          "openSource": "—"
+        },
+        "otherWins": [
+          "Bigger canvases and frame counts, and exports aimed at many game engines.",
+          "An AI agent that edits the canvas for you (on the paid plan)."
+        ],
+        "faq": [
+          {
+            "q": "Do both have an MCP server?",
+            "a": "Yes. SimplePixelArt’s MCP server is free; MakePixel lists its AI coding-tool connection on the Pro plan."
+          },
+          {
+            "q": "Which is free?",
+            "a": "Both have free drawing. SimplePixelArt is free and ad-supported; MakePixel has a free tier and a paid Pro plan."
+          }
+        ]
+      }
+    }
   }
 }

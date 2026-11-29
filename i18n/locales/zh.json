@@ -226,7 +226,8 @@
     "contact": "联系我们",
     "footer": "页脚",
     "privacy": "隐私",
-    "terms": "条款"
+    "terms": "条款",
+    "compare": "对比"
   },
   "c_Header": {
     "openCommandPaletteThemesNavigation": "打开命令面板（主题、导航等）"
@@ -3037,5 +3038,262 @@
       "同步 · 登录后作品随你走",
       "隐私 · 我们绝不用你的作品训练 AI 模型"
     ]
+  },
+  "p_compare": {
+    "hubTitle": "像素画编辑器对比",
+    "hubIntro": "把 SimplePixelArt 与常被拿来比较的编辑器并排列出，坦白写明各自的长处。",
+    "openEditor": "打开编辑器",
+    "browseGallery": "浏览作品库",
+    "spaWins": "为什么选 SimplePixelArt",
+    "otherWins": "{name} 更强的地方",
+    "otherComparisons": "其他对比",
+    "sourcesNote": "{name} 信息来自其官网，{date} 核对；“—”表示官网未说明。来源：",
+    "row_price": "价格",
+    "row_platforms": "平台",
+    "row_signup": "需要账号",
+    "row_layers": "图层",
+    "row_animation": "动画 / GIF",
+    "row_spritesheet": "精灵图",
+    "row_photo": "照片转像素画",
+    "row_ai": "AI",
+    "row_mcp": "MCP 服务器",
+    "row_community": "作品库 / 改编",
+    "row_offline": "离线",
+    "row_openSource": "开源",
+    "featureTable": "功能对比",
+    "pickTool": "选择要对比的工具",
+    "seeComparison": "查看对比"
+  },
+  "compare_data": {
+    "hub": {
+      "title": "像素画编辑器对比：免费与付费",
+      "description": "SimplePixelArt 与 Aseprite、Piskel、Pixilart、Pixelorama、Lospec 和 MakePixel 对比：价格、平台、动画、AI、MCP 和社区。"
+    },
+    "spa": {
+      "values": {
+        "price": "免费，靠广告支持；AI 使用点数，可免费获得",
+        "platforms": "网页（任何现代浏览器）· Android 应用",
+        "signup": "不需要 — 仅云端保存、发布和使用 AI 时需登录",
+        "layers": "支持",
+        "animation": "帧、洋葱皮、GIF 导出",
+        "spritesheet": "支持，PNG + JSON",
+        "photo": "支持，内置转换器",
+        "ai": "AI 生成器（点数，每日免费奖励）",
+        "mcp": "支持，免费 MCP 服务器",
+        "community": "画廊收录 4,200+ 件作品，每件都可在编辑器中打开再创作",
+        "offline": "网页版将作品保存在浏览器中 · Android 应用可离线使用并同步",
+        "openSource": "否（MCP 服务器为 MIT）"
+      },
+      "wins": [
+        "画廊收录 4,200+ 件公开作品 — 任意一件都可在编辑器中打开，用来学习或再创作。",
+        "网页版免费，无需安装，另有可与之同步的 Android 应用。",
+        "免费的 MCP 服务器，让 Claude 或 Cursor 等 AI 助手替你创作和编辑像素画。"
+      ]
+    },
+    "items": {
+      "aseprite": {
+        "blurb": "大多数像素画师都熟悉的付费桌面编辑器，动画功能深入。",
+        "title": "SimplePixelArt vs Aseprite: 免费替代品",
+        "description": "SimplePixelArt 与 Aseprite 对比：价格、平台、图层、动画、精灵图、AI 和 MCP 并列比较，以及 Aseprite 仍是更好选择的情况。",
+        "summary": "Aseprite 适合大量制作动画、想用桌面应用的画师。SimplePixelArt 适合想在浏览器中免费上手、从画廊再创作或与 AI 助手协作的人。",
+        "values": {
+          "price": "最低 $19.99，一次性付费",
+          "platforms": "Windows、macOS、Linux",
+          "signup": "—",
+          "layers": "支持",
+          "animation": "支持，GIF 导出",
+          "spritesheet": "支持，PNG + JSON",
+          "photo": "—",
+          "ai": "—",
+          "mcp": "—",
+          "community": "—",
+          "offline": "桌面应用（无 DRM）",
+          "openSource": "源代码公开；编译版本不可再分发（EULA）"
+        },
+        "otherWins": [
+          "更深入的动画工具，以及用于批量处理的命令行界面。",
+          "一次买断的桌面应用，安装后无需联网。"
+        ],
+        "faq": [
+          {
+            "q": "有免费的在线 Aseprite 替代品吗？",
+            "a": "有。SimplePixelArt 在浏览器中运行，无需下载和注册，支持图层、动画、GIF 和精灵图导出。"
+          },
+          {
+            "q": "SimplePixelArt 能打开 .aseprite 文件吗？",
+            "a": "不能。请先从 Aseprite 导出 PNG 或精灵图，再导入。"
+          }
+        ]
+      },
+      "piskel": {
+        "blurb": "免费开源的浏览器编辑器，用于制作精灵和 GIF 动画。",
+        "title": "SimplePixelArt vs Piskel: 像素画编辑器",
+        "description": "SimplePixelArt 与 Piskel：两款免费浏览器像素画编辑器，对比平台、动画、精灵图、照片转换、AI、MCP 和社区。",
+        "summary": "Piskel 适合在简洁的开源编辑器中快速制作动画精灵。SimplePixelArt 适合想要可再创作的画廊、手机应用或 AI 工具的人。",
+        "values": {
+          "price": "免费",
+          "platforms": "网页 · Windows、macOS、Linux（离线应用）",
+          "signup": "—",
+          "layers": "—",
+          "animation": "支持，GIF 导出",
+          "spritesheet": "支持，PNG / ZIP",
+          "photo": "—",
+          "ai": "—",
+          "mcp": "—",
+          "community": "首页展示精选用户精灵",
+          "offline": "支持，桌面应用",
+          "openSource": "是，Apache 2.0"
+        },
+        "otherWins": [
+          "完全开源（Apache 2.0）— 可以自行托管或修改。",
+          "同一编辑器的离线桌面版本。"
+        ],
+        "faq": [
+          {
+            "q": "有什么好用的免费 Piskel 替代品？",
+            "a": "SimplePixelArt 和 Piskel 一样在浏览器中免费使用，支持动画和 GIF 导出，另有可再创作的画廊、Android 应用和 MCP 服务器。"
+          },
+          {
+            "q": "能把 Piskel 动画搬过来吗？",
+            "a": "先从 Piskel 导出 PNG 精灵图，再在 SimplePixelArt 编辑器中把这条图导入为帧。"
+          }
+        ]
+      },
+      "pixelorama": {
+        "blurb": "用 Godot 引擎开发的免费开源像素画编辑器。",
+        "title": "SimplePixelArt vs Pixelorama: 对比",
+        "description": "SimplePixelArt 与 Pixelorama：两款像素画编辑器，对比价格、平台、图层、动画、精灵图、AI、MCP 和开源情况。",
+        "summary": "Pixelorama 适合想要图层系统强大的开源桌面编辑器的画师。SimplePixelArt 适合想在浏览器中上手、从画廊再创作或使用 AI 工具的人。",
+        "values": {
+          "price": "自定价格（itch.io）",
+          "platforms": "网页 · Windows、macOS、Linux · Android（实验性，平板）",
+          "signup": "—",
+          "layers": "支持，含剪贴蒙版",
+          "animation": "支持，GIF、APNG 和视频导出",
+          "spritesheet": "支持",
+          "photo": "—",
+          "ai": "—",
+          "mcp": "—",
+          "community": "—",
+          "offline": "—",
+          "openSource": "是，MIT"
+        },
+        "otherWins": [
+          "开源（MIT），图层系统更丰富：剪贴蒙版和非破坏性效果。",
+          "提供 Windows、macOS 和 Linux 桌面版本。"
+        ],
+        "faq": [
+          {
+            "q": "两者都免费吗？",
+            "a": "SimplePixelArt 网页版免费。Pixelorama 在 itch.io 上自定价格，并且开源。"
+          },
+          {
+            "q": "能在两者之间转移作品吗？",
+            "a": "使用 PNG 或精灵图：SimplePixelArt 可将精灵条导入为帧，导出的精灵图任何编辑器都能打开。"
+          }
+        ]
+      },
+      "pixilart": {
+        "blurb": "免费的绘画网站和应用，拥有非常庞大的像素画社区。",
+        "title": "SimplePixelArt vs Pixilart: 对比",
+        "description": "SimplePixelArt 与 Pixilart 对比：价格、水印、平台、图层、动画、AI、MCP 和社区，以及 Pixilart 更合适的情况。",
+        "summary": "Pixilart 适合想要大型社区、参加挑战和比赛的人，可用网页或运营多年的手机应用。SimplePixelArt 适合想要免费无水印导出、可再创作的画廊和 AI 工具的人。",
+        "values": {
+          "price": "免费，含广告；PRO $4.99/月，去除广告、导出水印和限制",
+          "platforms": "网页 · iOS 应用 · Android 应用",
+          "signup": "绘画无需注册；发布和云端保存需要",
+          "layers": "支持，10+ 种混合模式和剪贴蒙版",
+          "animation": "帧、洋葱皮、FPS、GIF 动画",
+          "spritesheet": "—",
+          "photo": "—",
+          "ai": "—",
+          "mcp": "—",
+          "community": "大型社区（2.5M+ 用户）：画廊、挑战、比赛、小组",
+          "offline": "—",
+          "openSource": "—"
+        },
+        "otherWins": [
+          "非常庞大的社区，有挑战、比赛、小组和论坛。",
+          "除 Android 外，还有运营多年的 iOS 应用。"
+        ],
+        "faq": [
+          {
+            "q": "SimplePixelArt 导出时会加水印吗？",
+            "a": "不会。导出免费且没有标记。Pixilart 的 PRO 方案将去除导出水印列为功能之一。"
+          },
+          {
+            "q": "可以再创作别人的作品吗？",
+            "a": "可以。SimplePixelArt 画廊中的每件作品都能在编辑器中打开，你可以学习或在其基础上创作。"
+          }
+        ]
+      },
+      "lospec-pixel-editor": {
+        "blurb": "Lospec 推出的免费开源浏览器编辑器，已停止开发。",
+        "title": "SimplePixelArt vs Lospec Pixel Editor",
+        "description": "SimplePixelArt 与 Lospec Pixel Editor：两款免费浏览器像素画编辑器，对比平台、动画、精灵图、AI、MCP 和开源情况。",
+        "summary": "Lospec Pixel Editor 适合在桌面浏览器中快速简单地绘画。SimplePixelArt 适合想要动画、手机应用、可再创作的画廊或 AI 工具的人。",
+        "values": {
+          "price": "免费",
+          "platforms": "仅限桌面浏览器",
+          "signup": "—",
+          "layers": "—",
+          "animation": "—",
+          "spritesheet": "—",
+          "photo": "—",
+          "ai": "—",
+          "mcp": "—",
+          "community": "—",
+          "offline": "—",
+          "openSource": "是，GPL-3.0"
+        },
+        "otherWins": [
+          "开源（GPL-3.0），工具集小而专注。"
+        ],
+        "faq": [
+          {
+            "q": "Lospec Pixel Editor 还在更新吗？",
+            "a": "Lospec 表示该编辑器已不再开发，但仍可按现状使用。"
+          },
+          {
+            "q": "SimplePixelArt 能在手机上用吗？",
+            "a": "能。它可在手机浏览器中运行，另有与网页版同步的 Android 应用。"
+          }
+        ]
+      },
+      "makepixel": {
+        "blurb": "较新的游戏素材浏览器编辑器，带 AI 和 MCP 服务器。",
+        "title": "SimplePixelArt vs MakePixel: 对比",
+        "description": "SimplePixelArt 与 MakePixel：两款浏览器像素画编辑器，对比价格、平台、图层、动画、AI、MCP、社区和离线使用。",
+        "summary": "MakePixel 适合想在一张画布上完成整个游戏美术的游戏开发者，AI 需付费方案。SimplePixelArt 适合想要免费可再创作画廊、Android 应用和免费 MCP 服务器的人。",
+        "values": {
+          "price": "Free 免费版；Pro 方案含 AI 点数（未显示价格）",
+          "platforms": "网页（桌面、平板和手机浏览器）",
+          "signup": "画第一个精灵无需注册",
+          "layers": "支持，每张图最多 64 个",
+          "animation": "最多 1,024 帧；GIF 和 APNG 导出",
+          "spritesheet": "支持",
+          "photo": "支持，免费",
+          "ai": "AI 生成器和 AI 代理（点数，Free 版不含）",
+          "mcp": "支持（Pro）",
+          "community": "—（分享链接）",
+          "offline": "离线可继续使用，之后同步",
+          "openSource": "—"
+        },
+        "otherWins": [
+          "更大的画布和帧数，导出面向多种游戏引擎。",
+          "可替你编辑画布的 AI 代理（付费方案）。"
+        ],
+        "faq": [
+          {
+            "q": "两者都有 MCP 服务器吗？",
+            "a": "都有。SimplePixelArt 的 MCP 服务器免费；MakePixel 将其 AI 编程工具连接列在 Pro 方案中。"
+          },
+          {
+            "q": "哪个免费？",
+            "a": "两者都可免费绘画。SimplePixelArt 免费并靠广告支持；MakePixel 有免费版和付费 Pro 方案。"
+          }
+        ]
+      }
+    }
   }
 }

@@ -34,7 +34,7 @@ const LABELS: Record<string, string> = {
   tilesets: 'crumb.tilesets', slicer: 'nav.slicer', tilemaps: 'crumb.tilemaps', worlds: 'crumb.tilemaps',
   palettes: 'nav.palettes', challenges: 'nav.challenges', creator: 'crumb.creators', settings: 'common.settings',
   'creator-program': 'crumb.creatorProgram',
-  collections: 'crumb.collections', missions: 'crumb.missions', tag: 'common.tags',
+  collections: 'crumb.collections', missions: 'crumb.missions', tag: 'common.tags', compare: 'c_FooterBar.compare',
   'easy-pixel-art': 'crumb.easyPixelArt', sizes: 'crumb.sizes', ideas: 'crumb.ideas', learn: 'crumb.learn', 'how-to-make-pixel-art': 'crumb.howToMakePixelArt', 'color-by-number': 'crumb.colorByNumber',
   'color-palette-from-image': 'nav.extract', 'color-palette-from-color': 'crumb.byColor',
 }

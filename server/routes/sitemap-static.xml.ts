@@ -34,13 +34,16 @@ const staticPages = [
     {loc: '/compare/aseprite', changefreq: 'monthly', priority: '0.7'},
     {loc: '/compare/piskel', changefreq: 'monthly', priority: '0.7'},
     {loc: '/compare/pixelorama', changefreq: 'monthly', priority: '0.7'},
+    {loc: '/compare/pixilart', changefreq: 'monthly', priority: '0.7'},
+    {loc: '/compare/lospec-pixel-editor', changefreq: 'monthly', priority: '0.7'},
+    {loc: '/compare/makepixel', changefreq: 'monthly', priority: '0.7'},
 ]
 
 // Locale codes are only listed for pages whose content is actually translated.
 // Submitting /ja/privacy while it still reads in English would be asking Google
 // to index a page that does not deliver what the URL promises.
 const LOCALES = ['ja', 'zh', 'ko', 'es', 'pt', 'ru']
-const TRANSLATED = new Set(['/', '/arts', '/arts/sizes', '/tags', '/palettes', '/easy-pixel-art', '/ideas', '/creator', '/collections', '/about', '/contact',
+const TRANSLATED = new Set(['/', '/arts', '/arts/sizes', '/tags', '/compare', '/compare/aseprite', '/compare/piskel', '/compare/pixelorama', '/compare/pixilart', '/compare/lospec-pixel-editor', '/compare/makepixel', '/palettes', '/easy-pixel-art', '/ideas', '/creator', '/collections', '/about', '/contact',
     '/color-by-number', '/color-by-number/christmas', '/color-by-number/thanksgiving', '/color-by-number/halloween',
     '/color-by-number/fall', '/color-by-number/for-kids', '/color-by-number/for-adults'])
 
