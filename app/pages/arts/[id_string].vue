@@ -324,9 +324,50 @@ useCustomSeoMeta({
 <template>
   <div class="page">
     <item-list :limit="24" show-filter :title="$t('p_arts_id_string.xPixelArt', {x: tagTitle})" :desc="localDesc || fallbackDesc">
-      <template v-if="pageCopy" #head>
-        <h1 class="screen-title">{{ $t(`${pageCopy}.h1`) }}</h1>
-        <p class="screen-desc" v-html="localHtml($t(`${pageCopy}.intro`))"/>
+      <template v-if="pageCopy || intro" #head>
+        <h1 class="screen-title">{{ pageCopy ? $t(`${pageCopy}.h1`) : $t('p_arts_id_string.xPixelArt', {x: tagTitle}) }}</h1>
+        <p v-if="pageCopy" class="screen-desc" v-html="localHtml($t(`${pageCopy}.intro`))"/>
+        <!-- A written description only when the tag has its own; the generic
+             "Browse … creations" line is dropped here, since the facts below
+             already say what the page holds. -->
+        <p v-else-if="localDesc" class="screen-desc">{{ localDesc }}</p>
+        <!-- The tag's own numbers, each said once: one line of facts, then
+             the tags its pieces share. -->
+        <div v-if="intro" class="tag-intro">
+          <ul class="tag-intro-stats">
+            <li><b>{{ fmtNum(intro.count) }}</b> {{ $t('p_arts_id_string.introStatPieces') }}</li>
+            <li v-if="intro.top">
+              <b>{{ intro.top.size }}</b> {{ $t('p_arts_id_string.introStatGrid') }}<template v-if="intro.others">{{ ' ' + $t('p_arts_id_string.introStatThen', {sizes: intro.others}) }}</template>
+            </li>
+            <li v-if="intro.colors"><b>{{ intro.colors }}</b> {{ $t('p_arts_id_string.introStatColors') }}</li>
+            <li v-if="intro.palette">
+              {{ $t('p_arts_id_string.introStatPalette') }}
+              <NuxtLinkLocale :to="`/palettes/${intro.palette.id_string}`" class="tag-intro-link">{{ intro.palette.name }}</NuxtLinkLocale>
+              <span class="tag-intro-dim">×{{ intro.palette.count }}</span>
+            </li>
+            <li v-if="intro.newest" class="tag-intro-newest">
+              {{ $t('p_arts_id_string.introStatNewest') }}
+              <NuxtLinkLocale :to="`/art/${intro.newest.id_string}`">
+                <img
+                    :src="artImage(intro.newest.id_string)"
+                    :alt="artAlt(intro.newest.name, tagTitle)"
+                    width="20"
+                    height="20"
+                    loading="lazy"
+                    decoding="async"
+                >
+                <span>{{ intro.newest.name || intro.newest.id_string }}</span>
+              </NuxtLinkLocale>
+              <span class="tag-intro-dim">{{ intro.newest.date }}</span>
+            </li>
+          </ul>
+          <div v-if="intro.related.length" class="tag-intro-related">
+            <span class="tag-intro-sub">{{ $t('p_arts_id_string.introRelated', {tag: tagTitle}) }}</span>
+            <NuxtLinkLocale v-for="r in intro.related" :key="r.id_string" :to="`/arts/${r.id_string}`" class="tag-intro-chip">
+              {{ r.title }}<span class="tag-intro-chip-n">{{ fmtNum(r.count) }}</span>
+            </NuxtLinkLocale>
+          </div>
+        </div>
       </template>
       <template v-if="sizeCanvas || locale === defaultLocale" #actions>
         <NuxtLinkLocale v-if="sizeCanvas" :to="sizeCanvas.to" rel="nofollow" class="btn primary">
@@ -342,66 +383,7 @@ useCustomSeoMeta({
           </BrowseOpt>
         </BrowseFilter>
       </template>
-      <template v-if="aboutKey || intro" #after>
-        <section v-if="intro" class="tag-about tag-intro">
-          <h2 class="tag-intro-h">{{ $t('p_arts_id_string.introH', {tag: tagTitle}) }}</h2>
-          <div class="tag-intro-body">
-            <div class="tag-intro-main">
-              <ul class="tag-intro-stats">
-                <li>
-                  <span class="tag-intro-num">{{ fmtNum(intro.count) }}</span>
-                  <span class="tag-intro-label">{{ $t('p_arts_id_string.introStatPieces') }}</span>
-                </li>
-                <li v-if="intro.top">
-                  <span class="tag-intro-num">{{ intro.top.size }}</span>
-                  <span class="tag-intro-label">{{ $t('p_arts_id_string.introStatGrid') }}</span>
-                </li>
-                <li v-if="intro.colors">
-                  <span class="tag-intro-num">{{ intro.colors }}</span>
-                  <span class="tag-intro-label">{{ $t('p_arts_id_string.introStatColors') }}</span>
-                </li>
-              </ul>
-              <!-- One sentence per span, each led by a real space: across the
-                   v-if seams the template dropped it ("24×24.A typical"). -->
-              <p class="tag-intro-text">
-                <span>{{ $t('p_arts_id_string.introCount', {tag: tagTitle, count: intro.count}, intro.count) }}</span>
-                <span v-if="intro.top">{{ ' ' + $t('p_arts_id_string.introTopSize', {size: intro.top.size, n: intro.top.n}, intro.top.n) }}</span>
-                <span v-if="intro.top && intro.others">{{ ' ' + $t('p_arts_id_string.introOtherSizes', {sizes: intro.others}) }}</span>
-                <span v-if="intro.colors">{{ ' ' + $t('p_arts_id_string.introColors', {n: intro.colors}, intro.colors) }}</span>
-                <template v-if="intro.palette">{{ ' ' }}</template><i18n-t v-if="intro.palette" keypath="p_arts_id_string.introPalette" tag="span" :plural="intro.palette.count">
-                  <template #palette><NuxtLinkLocale :to="`/palettes/${intro.palette.id_string}`">{{ intro.palette.name }}</NuxtLinkLocale></template>
-                  <template #n>{{ intro.palette.count }}</template>
-                </i18n-t>
-              </p>
-              <template v-if="intro.related.length">
-                <p class="tag-intro-sub">{{ $t('p_arts_id_string.introRelated', {tag: tagTitle}) }}</p>
-                <ul class="tag-intro-chips">
-                  <li v-for="r in intro.related" :key="r.id_string">
-                    <NuxtLinkLocale :to="`/arts/${r.id_string}`" class="tag-intro-chip">
-                      {{ r.title }}<span class="tag-intro-chip-n">{{ fmtNum(r.count) }}</span>
-                    </NuxtLinkLocale>
-                  </li>
-                </ul>
-              </template>
-            </div>
-            <NuxtLinkLocale v-if="intro.newest" :to="`/art/${intro.newest.id_string}`" class="tag-intro-newest">
-              <span class="tag-intro-thumb">
-                <img
-                    :src="artImage(intro.newest.id_string)"
-                    :alt="artAlt(intro.newest.name, tagTitle)"
-                    width="120"
-                    height="120"
-                    loading="lazy"
-                    decoding="async"
-                >
-              </span>
-              <i18n-t keypath="p_arts_id_string.introNewest" tag="span" class="tag-intro-newest-text">
-                <template #art><strong>{{ intro.newest.name || intro.newest.id_string }}</strong></template>
-                <template #date>{{ intro.newest.date }}</template>
-              </i18n-t>
-            </NuxtLinkLocale>
-          </div>
-        </section>
+      <template v-if="aboutKey" #after>
         <section v-if="aboutKey" class="tag-about prose">
           <h2>{{ $t(`${aboutKey}.h2`) }}</h2>
           <div v-html="localHtml($t(`${aboutKey}.body`))"/>
@@ -422,81 +404,97 @@ useCustomSeoMeta({
   margin-top: var(--space-3);
 }
 
-/* The tag's own numbers: a row of stat tiles, the same facts as sentences
-   (what search engines and screen readers read), co-tags as chips and the
-   newest piece as a small card beside them. */
-.tag-intro-h {
-  margin: 0 0 var(--space-3);
-  font-size: var(--text-base);
-}
-
-.tag-intro-body {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) 11rem;
-  gap: var(--space-5);
-  align-items: start;
+/* The tag's own numbers under the title, kept to a few compact lines. */
+.tag-intro {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  max-width: 48rem;
+  margin-top: var(--space-2);
 }
 
 .tag-intro-stats {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--space-2);
-  margin: 0 0 var(--space-3);
+  align-items: center;
+  gap: var(--space-1) var(--space-3);
+  margin: 0;
   padding: 0;
   list-style: none;
-}
-
-.tag-intro-stats li {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  min-width: 6.5rem;
-  padding: var(--space-2) var(--space-3);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-sm);
-  background: var(--surface);
-}
-
-.tag-intro-num {
-  font-family: var(--font-display);
-  font-size: var(--text-lg);
-  font-weight: 700;
-  line-height: 1.1;
-  font-variant-numeric: tabular-nums;
-}
-
-.tag-intro-label {
-  font-size: var(--text-2xs);
-  color: var(--muted);
-}
-
-.tag-intro-text {
-  max-width: 40rem;
-  margin: 0;
-  line-height: 1.6;
-  color: var(--muted-foreground, var(--foreground));
-}
-
-.tag-intro-sub {
-  margin: var(--space-4) 0 var(--space-2);
   font-size: var(--text-xs);
   color: var(--muted);
 }
 
-.tag-intro-chips {
+.tag-intro-stats b {
+  color: var(--foreground);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+
+.tag-intro-newest {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.tag-intro-newest a {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  max-width: 14rem;
+  color: var(--foreground);
+}
+
+.tag-intro-newest a span {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.tag-intro-newest img {
+  width: 20px;
+  height: 20px;
+  flex-shrink: 0;
+  object-fit: contain;
+  image-rendering: pixelated;
+  border: 1px solid var(--border);
+  border-radius: 3px;
+  background: var(--surface);
+}
+
+.tag-intro-dim {
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.tag-intro-link {
+  color: var(--foreground);
+}
+
+.tag-intro-link + .tag-intro-dim {
+  margin-left: 3px;
+}
+
+.tag-intro-related {
   display: flex;
   flex-wrap: wrap;
+  align-items: center;
   gap: var(--space-1);
-  margin: 0;
-  padding: 0;
-  list-style: none;
+}
+
+.tag-intro-sub {
+  margin-right: var(--space-1);
+  font-size: var(--text-xs);
+  color: var(--muted);
 }
 
 .tag-intro-chip {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  padding: 3px var(--space-2);
+  gap: 5px;
+  padding: 2px var(--space-2);
   border: 1px solid var(--border);
   border-radius: 999px;
   background: var(--surface);
@@ -511,67 +509,25 @@ useCustomSeoMeta({
   font-variant-numeric: tabular-nums;
 }
 
-.tag-intro-newest {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-2);
-  color: inherit;
-}
-
-.tag-intro-thumb {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  aspect-ratio: 1;
-  padding: 16%;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-sm);
-  background: var(--surface-2, var(--background));
-  transition: border-color var(--transition);
-}
-
-.tag-intro-thumb img {
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
-  image-rendering: pixelated;
-}
-
-.tag-intro-newest-text {
-  font-size: var(--text-xs);
-  color: var(--muted);
-  line-height: 1.4;
-}
-
-.tag-intro-newest-text strong {
-  color: var(--foreground);
-  font-weight: 600;
+@media (max-width: 640px) {
+  .tag-intro {
+    gap: 6px;
+  }
+  .tag-intro-sub {
+    flex-basis: 100%;
+  }
 }
 
 @media (hover: hover) and (pointer: fine) {
-  .tag-intro-chip:hover {
-    border-color: var(--foreground);
-  }
-  .tag-intro-newest:hover .tag-intro-thumb {
-    border-color: var(--foreground);
-  }
-  .tag-intro-newest:hover strong {
+  .tag-intro-link:hover {
     color: var(--primary);
   }
-}
-
-@media (max-width: 640px) {
-  .tag-intro-body {
-    grid-template-columns: minmax(0, 1fr);
+  .tag-intro-chip:hover,
+  .tag-intro-newest a:hover img {
+    border-color: var(--foreground);
   }
-  .tag-intro-newest {
-    flex-direction: row;
-    align-items: center;
-  }
-  .tag-intro-thumb {
-    width: 4.5rem;
-    flex-shrink: 0;
-    padding: var(--space-2); /* % padding reads the row's width here */
+  .tag-intro-newest a:hover span {
+    color: var(--primary);
   }
 }
 </style>

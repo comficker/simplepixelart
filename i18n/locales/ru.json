@@ -1132,17 +1132,13 @@
     "browseXPixelArtCreations": "Пиксель-арт {tag} от сообщества — спрайты, персонажи и иконки. Каждый ремикс указывает автора оригинала.",
     "xPixelArt": "Пиксель-арт: {x}",
     "drawOnXCanvas": "Рисовать на холсте {x}",
-    "introH": "О пиксель-арте «{tag}»",
-    "introCount": "В теге «{tag}» {count} публичная работа. | В теге «{tag}» {count} публичные работы. | В теге «{tag}» {count} публичных работ.",
-    "introTopSize": "Самая частая сетка — {size}: на ней {n} работа. | Самая частая сетка — {size}: на ней {n} работы. | Самая частая сетка — {size}: на ней {n} работ.",
-    "introOtherSizes": "Затем идут {sizes}.",
-    "introColors": "В типичной работе {n} цвет. | В типичной работе {n} цвета. | В типичной работе {n} цветов.",
-    "introPalette": "Палитра {palette} встречается в {n} работе. | Палитра {palette} встречается в {n} работах. | Палитра {palette} встречается в {n} работах.",
     "introRelated": "У работ с тегом «{tag}» часто есть и теги:",
-    "introNewest": "Самая новая работа — {art} (добавлена {date}).",
     "introStatPieces": "работ",
     "introStatGrid": "частая сетка",
-    "introStatColors": "цветов в работе"
+    "introStatColors": "цветов в работе",
+    "introStatThen": "затем {sizes}",
+    "introStatPalette": "палитра",
+    "introStatNewest": "новое"
   },
   "p_auth_callback": {
     "backHome": "На главную",

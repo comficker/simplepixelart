@@ -1132,17 +1132,13 @@
     "browseXPixelArtCreations": "コミュニティが描いた {tag} のドット絵 — スプライト、キャラクター、アイコン。リミックスには必ず元の作者のクレジットが付きます。",
     "xPixelArt": "{x}のドット絵",
     "drawOnXCanvas": "{x}のキャンバスで描く",
-    "introH": "{tag}のドット絵について",
-    "introCount": "{tag}には {count} 点の公開ドット絵があります。",
-    "introTopSize": "いちばん多いキャンバスは {size} で、{n} 点です。",
-    "introOtherSizes": "次いで {sizes} です。",
-    "introColors": "1 作品の色数はおよそ {n} 色です。",
-    "introPalette": "パレット「{palette}」は {n} 点で使われています。",
     "introRelated": "{tag}の作品によく一緒に付くタグ：",
-    "introNewest": "最新の作品は {art}（{date}）です。",
     "introStatPieces": "作品",
     "introStatGrid": "最多のキャンバス",
-    "introStatColors": "1作品の色数"
+    "introStatColors": "1作品の色数",
+    "introStatThen": "次いで {sizes}",
+    "introStatPalette": "パレット",
+    "introStatNewest": "最新"
   },
   "p_auth_callback": {
     "backHome": "ホームへ戻る",

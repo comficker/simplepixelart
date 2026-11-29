@@ -1165,17 +1165,13 @@
     "browseXPixelArtCreations": "Browse {tag} pixel art made by the community — sprites, characters and icons. Every remix credits the original artist.",
     "xPixelArt": "{x} Pixel Art",
     "drawOnXCanvas": "Draw on a {x} canvas",
-    "introH": "About {tag} pixel art",
-    "introCount": "{tag} has one public pixel art piece. | {tag} has {count} public pixel art pieces.",
-    "introTopSize": "The most common grid is {size}, used by one of them. | The most common grid is {size}, used by {n} of them.",
-    "introOtherSizes": "Next come {sizes}.",
-    "introColors": "A typical piece uses one color. | A typical piece uses {n} colors.",
-    "introPalette": "The palette {palette} is shared by {n} of them.",
     "introRelated": "Pieces tagged {tag} are often also tagged:",
-    "introNewest": "The newest piece is {art}, added {date}.",
     "introStatPieces": "pieces",
     "introStatGrid": "most common grid",
-    "introStatColors": "colors per piece"
+    "introStatColors": "colors per piece",
+    "introStatThen": "then {sizes}",
+    "introStatPalette": "palette",
+    "introStatNewest": "newest"
   },
   "p_auth_callback": {
     "backHome": "Back home",

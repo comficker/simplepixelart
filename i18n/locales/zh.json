@@ -1132,17 +1132,13 @@
     "browseXPixelArtCreations": "浏览社区创作的 {tag} 像素画——精灵图、角色和图标。每次改编都会署上原作者的名字。",
     "xPixelArt": "{x} 像素画",
     "drawOnXCanvas": "在 {x} 画布上绘制",
-    "introH": "关于{tag}像素画",
-    "introCount": "{tag}标签下有 {count} 件公开的像素画作品。",
-    "introTopSize": "最常见的画布尺寸是 {size}，共 {n} 件。",
-    "introOtherSizes": "其次是 {sizes}。",
-    "introColors": "一件作品通常使用 {n} 种颜色。",
-    "introPalette": "调色板 {palette} 被其中 {n} 件作品共用。",
     "introRelated": "带有{tag}标签的作品常同时带有：",
-    "introNewest": "最新的作品是 {art}，发布于 {date}。",
     "introStatPieces": "件作品",
     "introStatGrid": "最常见画布",
-    "introStatColors": "每件颜色数"
+    "introStatColors": "每件颜色数",
+    "introStatThen": "其次 {sizes}",
+    "introStatPalette": "调色板",
+    "introStatNewest": "最新"
   },
   "p_auth_callback": {
     "backHome": "返回首页",

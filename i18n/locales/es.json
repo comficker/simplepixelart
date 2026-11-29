@@ -1132,17 +1132,13 @@
     "browseXPixelArtCreations": "Explora pixel art de {tag} hecho por la comunidad: sprites, personajes e iconos. Cada remezcla da crédito al artista original.",
     "xPixelArt": "Pixel art de {x}",
     "drawOnXCanvas": "Dibujar en un lienzo de {x}",
-    "introH": "Sobre el pixel art de {tag}",
-    "introCount": "{tag} tiene una obra pública de pixel art. | {tag} tiene {count} obras públicas de pixel art.",
-    "introTopSize": "La cuadrícula más común es {size}, usada por una de ellas. | La cuadrícula más común es {size}, usada por {n} de ellas.",
-    "introOtherSizes": "Le siguen {sizes}.",
-    "introColors": "Una obra típica usa un color. | Una obra típica usa {n} colores.",
-    "introPalette": "La paleta {palette} la comparten {n} de ellas.",
     "introRelated": "Las obras con la etiqueta {tag} suelen llevar también:",
-    "introNewest": "La más reciente es {art}, añadida el {date}.",
     "introStatPieces": "obras",
     "introStatGrid": "cuadrícula más común",
-    "introStatColors": "colores por obra"
+    "introStatColors": "colores por obra",
+    "introStatThen": "luego {sizes}",
+    "introStatPalette": "paleta",
+    "introStatNewest": "más reciente"
   },
   "p_auth_callback": {
     "backHome": "Volver al inicio",
