@@ -3072,5 +3072,20 @@
     "allTags": "All tags ({count})",
     "browseArt": "Browse art",
     "intro": "Every theme in the gallery with at least a few public pieces. The most-used tags come first with a sample piece; the full list below runs A to Z. Each tag opens its own gallery, and any piece there opens in the pixel art maker to recolor or remix."
+  },
+  "c_WelcomeLog": {
+    "title": "Welcome",
+    "later": "Later",
+    "startDrawing": "Start drawing",
+    "lines": [
+      "boot ok · guest in this browser, no sign-up",
+      "draw · click a cell · space + drag to pan",
+      "zoom · ctrl/⌘ + scroll · scroll moves the canvas",
+      "keys · B brush · G fill · V move · M select",
+      "boards · more boards side by side · Tab hides windows",
+      "export · PNG, GIF or sprite sheet",
+      "sync · sign in and your work follows you",
+      "privacy · we never use your art to train AI models"
+    ]
   }
 }

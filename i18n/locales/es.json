@@ -3026,5 +3026,20 @@
     "allTags": "Todas las etiquetas ({count})",
     "browseArt": "Ver arte",
     "intro": "Cada tema de la galería con al menos unas pocas piezas públicas. Las etiquetas más usadas van primero con una pieza de muestra; la lista completa debajo va de la A a la Z. Cada etiqueta abre su propia galería, y cualquier pieza se abre en el editor para recolorearla o remezclarla."
+  },
+  "c_WelcomeLog": {
+    "title": "Bienvenido",
+    "later": "Más tarde",
+    "startDrawing": "Empezar a dibujar",
+    "lines": [
+      "inicio ok · invitado en este navegador, sin registro",
+      "dibujar · clic en una celda · espacio + arrastrar para mover",
+      "zoom · ctrl/⌘ + rueda · la rueda mueve el lienzo",
+      "teclas · B pincel · G relleno · V mover · M selección",
+      "tableros · más tableros lado a lado · Tab oculta ventanas",
+      "exportar · PNG, GIF o sprite sheet",
+      "sincro · inicia sesión y tu obra te sigue",
+      "privacidad · nunca usamos tu arte para entrenar modelos de IA"
+    ]
   }
 }

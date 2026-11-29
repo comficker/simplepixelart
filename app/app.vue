@@ -34,6 +34,28 @@ useHead({
           : m)),
 })
 const loginModal = useLoginModal()
+// First visit: the boot-log welcome (WelcomeLog), loaded on its own chunk
+// only when it will show, once the page has loaded and gone idle, so it never
+// weighs on a first render. Not on the editor (it opens on its own board
+// setup), the sign-in flow, nor for crawlers and audit tools.
+const showWelcome = ref(false)
+if (import.meta.client) {
+  onMounted(() => {
+    const skip = () => {
+      try { if (localStorage.getItem('welcome_seen')) return true } catch { return true }
+      if (/bot|crawl|spider|slurp|lighthouse|headless|preview/i.test(navigator.userAgent) || navigator.webdriver) return true
+      return /^\/(?:[a-z]{2}\/)?(?:editor|auth)(?:\/|$)/.test(route.path)
+    }
+    const open = () => {
+      if (skip()) return
+      const idle = (window as any).requestIdleCallback as ((cb: () => void, o?: object) => number) | undefined
+      const go = () => { if (!skip()) showWelcome.value = true }
+      setTimeout(() => (idle ? idle(go, {timeout: 2000}) : go()), 1200)
+    }
+    if (document.readyState === 'complete') open()
+    else window.addEventListener('load', open, {once: true})
+  })
+}
 const cmdk = useCommandPalette()
 const rebuildVeil = useRebuildVeil()
 const sideState = useStatefulCookie('dash_side')
@@ -91,6 +113,7 @@ if (import.meta.client) {
       <ClientOnly><PartialAndroidBar/></ClientOnly>
     </div>
     <LazyUiCommandPalette v-if="cmdk.loaded.value"/>
+    <LazyWelcomeLog v-if="showWelcome" @close="showWelcome = false"/>
     <PartialLoginModal v-if="loginModal.open.value" @close="loginModal.hide()" @success="loginModal.done()"/>
     <PartialSyncPrompt/>
     <PartialFeedbackCard/>

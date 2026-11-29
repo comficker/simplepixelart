@@ -3026,5 +3026,20 @@
     "allTags": "Todas as tags ({count})",
     "browseArt": "Ver artes",
     "intro": "Todos os temas da galeria com pelo menos algumas peças públicas. As tags mais usadas vêm primeiro com uma peça de exemplo; a lista completa abaixo vai de A a Z. Cada tag abre a própria galeria, e qualquer peça abre no editor para recolorir ou remixar."
+  },
+  "c_WelcomeLog": {
+    "title": "Bem-vindo",
+    "later": "Depois",
+    "startDrawing": "Começar a desenhar",
+    "lines": [
+      "boot ok · convidado neste navegador, sem cadastro",
+      "desenhar · clique numa célula · espaço + arrastar para mover",
+      "zoom · ctrl/⌘ + roda · a roda move a tela",
+      "teclas · B pincel · G balde · V mover · M seleção",
+      "pranchas · mais pranchas lado a lado · Tab esconde janelas",
+      "exportar · PNG, GIF ou sprite sheet",
+      "sync · entre e sua obra vai com você",
+      "privacidade · nunca usamos sua arte para treinar modelos de IA"
+    ]
   }
 }
