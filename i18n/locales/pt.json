@@ -1139,7 +1139,10 @@
     "introColors": "Uma arte típica usa uma cor. | Uma arte típica usa {n} cores.",
     "introPalette": "A paleta {palette} é compartilhada por {n} delas.",
     "introRelated": "Artes com a tag {tag} costumam ter também:",
-    "introNewest": "A mais recente é {art}, adicionada em {date}."
+    "introNewest": "A mais recente é {art}, adicionada em {date}.",
+    "introStatPieces": "artes",
+    "introStatGrid": "grade mais comum",
+    "introStatColors": "cores por arte"
   },
   "p_auth_callback": {
     "backHome": "Voltar ao início",

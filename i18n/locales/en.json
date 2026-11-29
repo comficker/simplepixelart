@@ -1172,7 +1172,10 @@
     "introColors": "A typical piece uses one color. | A typical piece uses {n} colors.",
     "introPalette": "The palette {palette} is shared by {n} of them.",
     "introRelated": "Pieces tagged {tag} are often also tagged:",
-    "introNewest": "The newest piece is {art}, added {date}."
+    "introNewest": "The newest piece is {art}, added {date}.",
+    "introStatPieces": "pieces",
+    "introStatGrid": "most common grid",
+    "introStatColors": "colors per piece"
   },
   "p_auth_callback": {
     "backHome": "Back home",

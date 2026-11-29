@@ -1139,7 +1139,10 @@
     "introColors": "1 作品の色数はおよそ {n} 色です。",
     "introPalette": "パレット「{palette}」は {n} 点で使われています。",
     "introRelated": "{tag}の作品によく一緒に付くタグ：",
-    "introNewest": "最新の作品は {art}（{date}）です。"
+    "introNewest": "最新の作品は {art}（{date}）です。",
+    "introStatPieces": "作品",
+    "introStatGrid": "最多のキャンバス",
+    "introStatColors": "1作品の色数"
   },
   "p_auth_callback": {
     "backHome": "ホームへ戻る",

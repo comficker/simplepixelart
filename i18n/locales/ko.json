@@ -1139,7 +1139,10 @@
     "introColors": "작품 하나에 보통 {n}가지 색을 씁니다.",
     "introPalette": "{palette} 팔레트는 {n}점에서 함께 쓰입니다.",
     "introRelated": "{tag} 작품에 자주 함께 붙는 태그:",
-    "introNewest": "가장 최근 작품은 {date}에 올라온 {art}입니다."
+    "introNewest": "가장 최근 작품은 {date}에 올라온 {art}입니다.",
+    "introStatPieces": "작품",
+    "introStatGrid": "가장 많은 캔버스",
+    "introStatColors": "작품당 색 수"
   },
   "p_auth_callback": {
     "backHome": "홈으로",

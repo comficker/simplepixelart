@@ -1139,7 +1139,10 @@
     "introColors": "Una obra típica usa un color. | Una obra típica usa {n} colores.",
     "introPalette": "La paleta {palette} la comparten {n} de ellas.",
     "introRelated": "Las obras con la etiqueta {tag} suelen llevar también:",
-    "introNewest": "La más reciente es {art}, añadida el {date}."
+    "introNewest": "La más reciente es {art}, añadida el {date}.",
+    "introStatPieces": "obras",
+    "introStatGrid": "cuadrícula más común",
+    "introStatColors": "colores por obra"
   },
   "p_auth_callback": {
     "backHome": "Volver al inicio",

@@ -1139,7 +1139,10 @@
     "introColors": "一件作品通常使用 {n} 种颜色。",
     "introPalette": "调色板 {palette} 被其中 {n} 件作品共用。",
     "introRelated": "带有{tag}标签的作品常同时带有：",
-    "introNewest": "最新的作品是 {art}，发布于 {date}。"
+    "introNewest": "最新的作品是 {art}，发布于 {date}。",
+    "introStatPieces": "件作品",
+    "introStatGrid": "最常见画布",
+    "introStatColors": "每件颜色数"
   },
   "p_auth_callback": {
     "backHome": "返回首页",

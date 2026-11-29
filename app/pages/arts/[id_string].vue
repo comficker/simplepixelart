@@ -4,6 +4,7 @@ import {KEEP_THIN_SIZES, MIN_SIZE_ARTS, MIN_TAG_ARTS} from '~/helper/thin-tags'
 const {t, locale, defaultLocale, getLocaleMessage} = useI18n()
 const localHtml = useLocalHtml()
 const artAlt = useArtAlt()
+const artImage = useArtImage()
 import type {APIResponse, SharedPage, TagSchema} from "~/types";
 
 const route = useRoute()
@@ -222,13 +223,17 @@ const seoDesc = computed(() => {
 // A written intro for every tag big enough for the sitemap, built only from
 // the tag's own numbers, so no two tags read alike and nothing is made up.
 // First page only, like the rest of the page copy.
+const fmtNum = (n: number) => new Intl.NumberFormat(locale.value).format(n)
 const intro = computed(() => {
   const st = tagStats.value
   if (!st || page.value > 1 || hasFilterQuery.value || st.count < MIN_TAG_ARTS) return null
   const list = (xs: string[]) => {
     try { return new Intl.ListFormat(locale.value, {style: 'long', type: 'conjunction'}).format(xs) } catch { return xs.join(', ') }
   }
-  const [top, ...rest] = st.sizes
+  // A runner-up grid or a co-tag with a single piece is noise ("next come
+  // 13×13 and 130×91" under 366 pieces at 24×24): only ones shared by two+.
+  const [top, ...more] = st.sizes
+  const rest = more.filter(r => r.count >= 2)
   const dateFmt = (iso: string | null) => {
     if (!iso) return ''
     try { return new Intl.DateTimeFormat(locale.value, {dateStyle: 'long'}).format(new Date(iso)) } catch { return '' }
@@ -239,7 +244,7 @@ const intro = computed(() => {
     others: rest.length ? list(rest.map(r => `${r.width}×${r.height}`)) : '',
     colors: st.median_colors,
     palette: st.palettes[0] || null,
-    related: st.related.slice(0, 6),
+    related: st.related.filter(r => r.count >= 2).slice(0, 8),
     newest: st.newest ? {...st.newest, date: dateFmt(st.newest.created)} : null,
   }
 })
@@ -338,32 +343,64 @@ useCustomSeoMeta({
         </BrowseFilter>
       </template>
       <template v-if="aboutKey || intro" #after>
-        <section v-if="intro" class="tag-about prose">
-          <h2>{{ $t('p_arts_id_string.introH', {tag: tagTitle}) }}</h2>
-          <!-- One sentence per span, each led by a real space: across the
-               v-if seams the template dropped it ("24×24.A typical"). -->
-          <p class="tag-intro-facts">
-            <span>{{ $t('p_arts_id_string.introCount', {tag: tagTitle, count: intro.count}, intro.count) }}</span>
-            <span v-if="intro.top">{{ ' ' + $t('p_arts_id_string.introTopSize', {size: intro.top.size, n: intro.top.n}, intro.top.n) }}</span>
-            <span v-if="intro.top && intro.others">{{ ' ' + $t('p_arts_id_string.introOtherSizes', {sizes: intro.others}) }}</span>
-            <span v-if="intro.colors">{{ ' ' + $t('p_arts_id_string.introColors', {n: intro.colors}, intro.colors) }}</span>
-            <template v-if="intro.palette">{{ ' ' }}</template><i18n-t v-if="intro.palette" keypath="p_arts_id_string.introPalette" tag="span" :plural="intro.palette.count">
-              <template #palette><NuxtLinkLocale :to="`/palettes/${intro.palette.id_string}`">{{ intro.palette.name }}</NuxtLinkLocale></template>
-              <template #n>{{ intro.palette.count }}</template>
-            </i18n-t>
-          </p>
-          <p v-if="intro.related.length">
-            {{ $t('p_arts_id_string.introRelated', {tag: tagTitle}) }}
-            <template v-for="(r, i) in intro.related" :key="r.id_string">
-              <NuxtLinkLocale :to="`/arts/${r.id_string}`">{{ r.title }}</NuxtLinkLocale><span v-if="i < intro.related.length - 1">, </span>
-            </template>
-          </p>
-          <p v-if="intro.newest">
-            <i18n-t keypath="p_arts_id_string.introNewest" tag="span">
-              <template #art><NuxtLinkLocale :to="`/art/${intro.newest.id_string}`">{{ intro.newest.name || intro.newest.id_string }}</NuxtLinkLocale></template>
-              <template #date>{{ intro.newest.date }}</template>
-            </i18n-t>
-          </p>
+        <section v-if="intro" class="tag-about tag-intro">
+          <h2 class="tag-intro-h">{{ $t('p_arts_id_string.introH', {tag: tagTitle}) }}</h2>
+          <div class="tag-intro-body">
+            <div class="tag-intro-main">
+              <ul class="tag-intro-stats">
+                <li>
+                  <span class="tag-intro-num">{{ fmtNum(intro.count) }}</span>
+                  <span class="tag-intro-label">{{ $t('p_arts_id_string.introStatPieces') }}</span>
+                </li>
+                <li v-if="intro.top">
+                  <span class="tag-intro-num">{{ intro.top.size }}</span>
+                  <span class="tag-intro-label">{{ $t('p_arts_id_string.introStatGrid') }}</span>
+                </li>
+                <li v-if="intro.colors">
+                  <span class="tag-intro-num">{{ intro.colors }}</span>
+                  <span class="tag-intro-label">{{ $t('p_arts_id_string.introStatColors') }}</span>
+                </li>
+              </ul>
+              <!-- One sentence per span, each led by a real space: across the
+                   v-if seams the template dropped it ("24×24.A typical"). -->
+              <p class="tag-intro-text">
+                <span>{{ $t('p_arts_id_string.introCount', {tag: tagTitle, count: intro.count}, intro.count) }}</span>
+                <span v-if="intro.top">{{ ' ' + $t('p_arts_id_string.introTopSize', {size: intro.top.size, n: intro.top.n}, intro.top.n) }}</span>
+                <span v-if="intro.top && intro.others">{{ ' ' + $t('p_arts_id_string.introOtherSizes', {sizes: intro.others}) }}</span>
+                <span v-if="intro.colors">{{ ' ' + $t('p_arts_id_string.introColors', {n: intro.colors}, intro.colors) }}</span>
+                <template v-if="intro.palette">{{ ' ' }}</template><i18n-t v-if="intro.palette" keypath="p_arts_id_string.introPalette" tag="span" :plural="intro.palette.count">
+                  <template #palette><NuxtLinkLocale :to="`/palettes/${intro.palette.id_string}`">{{ intro.palette.name }}</NuxtLinkLocale></template>
+                  <template #n>{{ intro.palette.count }}</template>
+                </i18n-t>
+              </p>
+              <template v-if="intro.related.length">
+                <p class="tag-intro-sub">{{ $t('p_arts_id_string.introRelated', {tag: tagTitle}) }}</p>
+                <ul class="tag-intro-chips">
+                  <li v-for="r in intro.related" :key="r.id_string">
+                    <NuxtLinkLocale :to="`/arts/${r.id_string}`" class="tag-intro-chip">
+                      {{ r.title }}<span class="tag-intro-chip-n">{{ fmtNum(r.count) }}</span>
+                    </NuxtLinkLocale>
+                  </li>
+                </ul>
+              </template>
+            </div>
+            <NuxtLinkLocale v-if="intro.newest" :to="`/art/${intro.newest.id_string}`" class="tag-intro-newest">
+              <span class="tag-intro-thumb">
+                <img
+                    :src="artImage(intro.newest.id_string)"
+                    :alt="artAlt(intro.newest.name, tagTitle)"
+                    width="120"
+                    height="120"
+                    loading="lazy"
+                    decoding="async"
+                >
+              </span>
+              <i18n-t keypath="p_arts_id_string.introNewest" tag="span" class="tag-intro-newest-text">
+                <template #art><strong>{{ intro.newest.name || intro.newest.id_string }}</strong></template>
+                <template #date>{{ intro.newest.date }}</template>
+              </i18n-t>
+            </NuxtLinkLocale>
+          </div>
         </section>
         <section v-if="aboutKey" class="tag-about prose">
           <h2>{{ $t(`${aboutKey}.h2`) }}</h2>
@@ -383,5 +420,158 @@ useCustomSeoMeta({
 
 .tag-about :deep(p + p) {
   margin-top: var(--space-3);
+}
+
+/* The tag's own numbers: a row of stat tiles, the same facts as sentences
+   (what search engines and screen readers read), co-tags as chips and the
+   newest piece as a small card beside them. */
+.tag-intro-h {
+  margin: 0 0 var(--space-3);
+  font-size: var(--text-base);
+}
+
+.tag-intro-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 11rem;
+  gap: var(--space-5);
+  align-items: start;
+}
+
+.tag-intro-stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin: 0 0 var(--space-3);
+  padding: 0;
+  list-style: none;
+}
+
+.tag-intro-stats li {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 6.5rem;
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+}
+
+.tag-intro-num {
+  font-family: var(--font-display);
+  font-size: var(--text-lg);
+  font-weight: 700;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+}
+
+.tag-intro-label {
+  font-size: var(--text-2xs);
+  color: var(--muted);
+}
+
+.tag-intro-text {
+  max-width: 40rem;
+  margin: 0;
+  line-height: 1.6;
+  color: var(--muted-foreground, var(--foreground));
+}
+
+.tag-intro-sub {
+  margin: var(--space-4) 0 var(--space-2);
+  font-size: var(--text-xs);
+  color: var(--muted);
+}
+
+.tag-intro-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tag-intro-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px var(--space-2);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--foreground);
+  font-size: var(--text-xs);
+  transition: border-color var(--transition), color var(--transition);
+}
+
+.tag-intro-chip-n {
+  font-size: var(--text-2xs);
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.tag-intro-newest {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  color: inherit;
+}
+
+.tag-intro-thumb {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  aspect-ratio: 1;
+  padding: 16%;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface-2, var(--background));
+  transition: border-color var(--transition);
+}
+
+.tag-intro-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  image-rendering: pixelated;
+}
+
+.tag-intro-newest-text {
+  font-size: var(--text-xs);
+  color: var(--muted);
+  line-height: 1.4;
+}
+
+.tag-intro-newest-text strong {
+  color: var(--foreground);
+  font-weight: 600;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .tag-intro-chip:hover {
+    border-color: var(--foreground);
+  }
+  .tag-intro-newest:hover .tag-intro-thumb {
+    border-color: var(--foreground);
+  }
+  .tag-intro-newest:hover strong {
+    color: var(--primary);
+  }
+}
+
+@media (max-width: 640px) {
+  .tag-intro-body {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .tag-intro-newest {
+    flex-direction: row;
+    align-items: center;
+  }
+  .tag-intro-thumb {
+    width: 4.5rem;
+    flex-shrink: 0;
+    padding: var(--space-2); /* % padding reads the row's width here */
+  }
 }
 </style>
