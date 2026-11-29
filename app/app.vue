@@ -1,7 +1,26 @@
 <script setup lang="ts">
 import useStatefulCookie from '~/composables/useStatefulCookie'
 const editorBoot = useEditorBoot()
-const {style: resultsColsStyle} = useResultsCols()
+const {style: resultsColsStyle, measure: measureResults} = useResultsCols()
+// The grid's page size follows the screen's shape when a column count is
+// picked in settings (useResultsCols): measure the content area once loaded
+// and again after a resize settles.
+if (import.meta.client) {
+  let t: ReturnType<typeof setTimeout> | null = null
+  const measure = () => {
+    const box = document.querySelector('.main > .container') as HTMLElement | null
+    measureResults(box?.clientWidth || window.innerWidth, window.innerHeight)
+  }
+  const onResize = () => {
+    if (t) clearTimeout(t)
+    t = setTimeout(measure, 400)
+  }
+  onMounted(() => {
+    measure()
+    window.addEventListener('resize', onResize)
+  })
+  onBeforeUnmount(() => window.removeEventListener('resize', onResize))
+}
 // html lang plus the hreflang set. Without it /ja served lang="en" and no
 // alternate links at all, so the localised URLs had nothing telling Google
 // what they were or who they were for.
