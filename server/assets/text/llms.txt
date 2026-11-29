@@ -1,46 +1,71 @@
 # SimplePixelArt
 
-> SimplePixelArt.com is a free, browser-based pixel art maker and community gallery. People draw pixel art on a grid, turn photos into pixel art, animate sprites and build game tilemaps, with no download and no sign-up needed to start. Every piece in the gallery opens in the editor, so it can be studied or remixed with credit to the original artist.
+> Free pixel art editor in the browser, with a gallery of 4,200+ pieces you can open and remix, an Android app, and a free MCP server for AI assistants.
 
-The site is available in English (default), Japanese (/ja), Chinese (/zh), Korean (/ko), Spanish (/es), Portuguese (/pt) and Russian (/ru). Gallery art is made by community members; character fan art is not official artwork.
+SimplePixelArt.com lets people draw pixel art on a grid, turn photos into pixel art, animate sprites and build game tilesets and tilemaps, with no download and no sign-up needed to start. Every piece in the community gallery opens in the editor, so it can be studied or remixed with credit to the original artist. Art made on SimplePixelArt is never used to train AI models. The site is in English (default), Japanese (/ja), Chinese (/zh), Korean (/ko), Spanish (/es), Portuguese (/pt) and Russian (/ru). Gallery art is made by community members; character fan art is not official artwork.
+
+- [Pixel art editor](https://simplepixelart.com/editor)
+- [Gallery](https://simplepixelart.com/arts)
+- [Tags](https://simplepixelart.com/tags)
+- [Compare with other editors](https://simplepixelart.com/compare)
+- [Free MCP server](https://simplepixelart.com/mcp)
+- [Full text for language models](https://simplepixelart.com/llms-full.txt): every section below in one file, with feature details, comparison tables and FAQ.
 
 ## Tools
 
-- [Image to pixel art converter](https://simplepixelart.com/converter): turn a photo, picture or PNG/JPG image into pixel art in the browser. Pick a grid size from 8×8 to 64×64 (or Auto, which recovers the grid of upscaled pixel art) and a 4–64 color palette, then fine-tune the result in the editor and export a PNG. Free, no sign-up, the image never leaves the browser.
-- [Pixel art resizer](https://simplepixelart.com/pixel-art-resizer): upscale pixel art 1× to 16× with nearest-neighbor scaling (no blur), or read an enlarged screenshot back to its real pixels.
-- [Minecraft pixel art generator](https://simplepixelart.com/minecraft-pixel-art-generator): turn an image into a concrete or wool block design 16–128 blocks wide, with a block count in stacks.
-- [Pixel art maker](https://simplepixelart.com/editor): the main editor. Brush, fill, layers, mirror mode, palettes, animation frames; export PNG, GIF or sprite sheet. Canvases up to 128×128.
-- [AI pixel art generator](https://simplepixelart.com/generator): describe a sprite and get editable pixel art from 16×16 to 128×128.
+- [Pixel art maker](https://simplepixelart.com/editor): the main editor. Brush, fill, layers, mirror mode, palettes, animation frames, several boards side by side; export PNG, GIF or sprite sheet. Canvases up to 128×128.
+- [Image to pixel art converter](https://simplepixelart.com/converter): turn a photo or PNG/JPG into pixel art in the browser, grid 8×8 to 64×64 (or Auto) and 4–64 colors, then fine-tune it in the editor. The image never leaves the browser.
+- [AI pixel art generator](https://simplepixelart.com/generator): describe a sprite and get editable pixel art from 16×16 to 128×128. Uses credits, which can be earned free.
 - [Sprite maker](https://simplepixelart.com/sprite-maker): draw and animate game sprites, export a sprite sheet for Unity, Godot or Phaser.
 - [Pixel art animation maker](https://simplepixelart.com/pixel-art-animation-maker): frame-by-frame animation with onion skin, exported as GIF or sprite sheet.
-- [Tilemap editor](https://simplepixelart.com/tilemaps/editor): paint game maps on a square or isometric grid with layers of tiles and sprites.
-- [Tileset slicer](https://simplepixelart.com/tilesets/slicer): cut a sprite sheet or tileset into separate sprites and download them as a ZIP.
-- [Color palettes](https://simplepixelart.com/palettes): ready-made pixel art palettes (retro, pastel, Game Boy and more), plus palettes from an image or a color.
-- [Pixel art color by number](https://simplepixelart.com/color-by-number): relaxing coloring of pixel pictures in the browser.
+- [Pixel art resizer](https://simplepixelart.com/pixel-art-resizer): upscale pixel art 1× to 16× without blur, or read an enlarged screenshot back to its real pixels.
+- [Minecraft pixel art generator](https://simplepixelart.com/minecraft-pixel-art-generator): turn an image into a concrete or wool block design with a block count.
+- [Color palettes](https://simplepixelart.com/palettes): ready-made pixel art palettes, plus palettes from an image or a color.
+- [Pixel art color by number](https://simplepixelart.com/color-by-number): relaxing coloring of pixel pictures.
+
+## Game dev
+
+- [Pixel art for Godot 4](https://simplepixelart.com/pixel-art-for-godot): draw tiles, build Wang 16 / blob 47 autotile terrains, export a Godot 4 TileSet (.tres) and a ready scene (.tscn).
+- [Tileset editor](https://simplepixelart.com/tilesets/editor) and [tilemap editor](https://simplepixelart.com/tilemaps/editor): autotile terrains; paint maps on square or isometric grids; Godot and Tiled export.
+- [GIF to sprite sheet](https://simplepixelart.com/gif-to-sprite-sheet): open an animated GIF as frames and export a PNG sheet or sheet + JSON; sprite sheet to GIF too.
+- [Sprite sheet splitter](https://simplepixelart.com/tilesets/slicer): cut a sprite sheet or tileset into separate sprites, downloaded as a ZIP.
+- [Free pixel art MCP server](https://simplepixelart.com/mcp): `npx -y simplepixelart-mcp` gives Claude, Cursor or VS Code tools to pixelate images, extract and remap palettes and upscale without blur. MIT, no API key.
 
 ## Learn and browse
 
-- [Easy pixel art](https://simplepixelart.com/easy-pixel-art): beginner guide with small grids, four steps and easy pieces to copy.
+- [Easy pixel art](https://simplepixelart.com/easy-pixel-art): beginner guide with small grids and easy pieces to copy.
 - [How to make pixel art](https://simplepixelart.com/learn/how-to-make-pixel-art): step-by-step tutorial.
-- [Pixel art ideas](https://simplepixelart.com/ideas): drawing ideas by theme (animals, food, characters, holidays).
-- [Pixel art sizes](https://simplepixelart.com/arts/sizes): every canvas size with its gallery, e.g. [16×16](https://simplepixelart.com/arts/size-16x16), [32×32](https://simplepixelart.com/arts/size-32x32).
+- [Pixel art ideas](https://simplepixelart.com/ideas): drawing ideas by theme.
 - [Pixel art tags](https://simplepixelart.com/tags): every theme tag, most-used first, then A to Z; each opens its gallery at /arts/<tag>.
+- [Pixel art sizes](https://simplepixelart.com/arts/sizes): every canvas size with its gallery, e.g. [16×16](https://simplepixelart.com/arts/size-16x16).
 - [Gallery](https://simplepixelart.com/arts): community pixel art, filterable by size, tag, animation and license.
 - [Tilesets](https://simplepixelart.com/tilesets): community tilesets for the tilemap editor.
+
+## Compare
+
+Side-by-side tables written from each tool's own website, with "—" where a fact is not stated there, and an honest note on where the other tool is the better pick.
+
+- [SimplePixelArt vs Aseprite](https://simplepixelart.com/compare/aseprite): free in the browser vs a paid desktop editor with deeper animation tools.
+- [SimplePixelArt vs Piskel](https://simplepixelart.com/compare/piskel): two free browser editors; Piskel is open source with offline desktop builds.
+- [SimplePixelArt vs Pixilart](https://simplepixelart.com/compare/pixilart): unwatermarked free exports and remixing vs a very large community with challenges.
+- [SimplePixelArt vs Pixelorama](https://simplepixelart.com/compare/pixelorama): browser and Android vs an open-source desktop editor with a richer layer system.
+- [SimplePixelArt vs Lospec Pixel Editor](https://simplepixelart.com/compare/lospec-pixel-editor): animation, gallery and AI tools vs a small open-source editor no longer developed.
+- [SimplePixelArt vs MakePixel](https://simplepixelart.com/compare/makepixel): free gallery and free MCP server vs a game-asset editor with AI on a paid plan.
+
+## What's new
+
+- 2026-11-29 — Welcome log for first visits; the editor reopens your workspace from the sidebar; gallery pages fill the screen with a custom column count; tag pages show their own facts. Comparison pages for six editors.
+- 2026-11-28 — Popular tags with cover art on the home page, and a new [tags page](https://simplepixelart.com/tags).
+- 2026-11-27 — Editor window titles in a pixel font; windows remember their stacking order.
+- 2026-11-26 — Arrow keys nudge the selection, layers or boards; double-click a board to rename it; boards snap to each other while dragged.
+- 2026-11-26 — Tab hides every editor window for a clear canvas; several layers can be picked, moved and merged together.
+- 2026-11-26 — New four-crayon logo and app icons.
 
 ## 中文
 
 - [在线像素画制作工具](https://simplepixelart.com/zh/editor)：免费像素画网站，在浏览器里画像素画、做动画，导出 PNG、GIF 或精灵图表。
 - [图片转像素画](https://simplepixelart.com/zh/converter)：把照片或图片转换成像素画。
 - [简单像素画](https://simplepixelart.com/zh/easy-pixel-art)：新手入门和可临摹的小尺寸作品。
-
-## Game dev
-
-- [Pixel art for Godot 4](https://simplepixelart.com/pixel-art-for-godot): draw tiles, build Wang 16 / blob 47 autotile terrains, export a Godot 4 TileSet (.tres) and a ready scene (.tscn).
-- [GIF to sprite sheet](https://simplepixelart.com/gif-to-sprite-sheet): open an animated GIF as frames (timings kept, upscaled GIFs read back to real pixels) and export a PNG sheet or sheet + JSON; sprite sheet to GIF too.
-- [Sprite sheet splitter](https://simplepixelart.com/tilesets/slicer): cut a sprite sheet or tileset into separate sprites by grid, auto-detection or hand selection, downloaded as a ZIP of PNGs.
-- [Free pixel art MCP server](https://simplepixelart.com/mcp): `npx -y simplepixelart-mcp` gives Claude, Cursor or VS Code tools to pixelate images, extract and remap palettes and upscale without blur. MIT, no API key.
-- [Compare pixel art editors](https://simplepixelart.com/compare): SimplePixelArt vs Aseprite, Piskel and Pixelorama.
 
 ## Optional
 
