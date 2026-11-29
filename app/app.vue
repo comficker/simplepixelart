@@ -6,6 +6,9 @@ const {style: resultsColsStyle} = useResultsCols()
 // alternate links at all, so the localised URLs had nothing telling Google
 // what they were or who they were for.
 const localeHead = useLocaleHead({dir: true, lang: true, seo: true})
+const OG_LOCALE: Record<string, string> = {
+  en: 'en_US', ja: 'ja_JP', zh_Hans: 'zh_CN', ko: 'ko_KR', es: 'es_ES', pt_BR: 'pt_BR', ru: 'ru_RU',
+}
 const seoAltFlag = useSeoAlternatesFlag()
 const route = useRoute()
 useHead({
@@ -23,7 +26,12 @@ useHead({
     if (!flag || flag.path !== route.path || !flag.hide()) return links
     return links.filter((l: any) => !l.hreflang || l.hreflang === 'x-default' || l.hreflang === 'en')
   }),
-  meta: computed(() => localeHead.value?.meta || []),
+  // og:locale wants language_TERRITORY (ogp.me); the i18n module writes the
+  // bare language ("en", "ja", "zh_Hans"), which onpage-minimum flags.
+  meta: computed(() => (localeHead.value?.meta || []).map((m: any) =>
+      m.property === 'og:locale' || m.property === 'og:locale:alternate'
+          ? {...m, content: OG_LOCALE[m.content] || m.content}
+          : m)),
 })
 const loginModal = useLoginModal()
 const cmdk = useCommandPalette()

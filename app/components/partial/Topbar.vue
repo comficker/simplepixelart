@@ -25,7 +25,7 @@ const CRUMB_TARGET: Record<string, string> = {
   tilemaps: '/worlds',
 }
 
-const {t, locales} = useI18n()
+const {t, locales, locale} = useI18n()
 const LOCALE_SEGMENTS = new Set((locales.value as {code: string}[]).map(l => l.code))
 
 const LABELS: Record<string, string> = {
@@ -64,6 +64,14 @@ if (import.meta.server) {
     const url = d.url(slug)
     const {data} = await useAuthFetch<any>(url, {key: `detail:${url}`, ...(d.query ? {query: d.query} : {})})
     const name = (data.value?.name || data.value?.title || '').trim()
+    if (name) crumbTitle.value = name
+  }
+  // A tag page: the same request and key as the page's own, so its localised
+  // title names the crumb in the server render too. Size, colour and "new"
+  // slugs are not tags.
+  if (base === 'arts-id_string' && slug && !/^(size-|color-)/.test(slug) && slug !== 'new') {
+    const {data} = await useAuthFetch<any>(`/coloring/tags/${slug}/`, {key: `tag-${locale.value}-${slug}`})
+    const name = (data.value?.title || data.value?.name || '').trim()
     if (name) crumbTitle.value = name
   }
 }

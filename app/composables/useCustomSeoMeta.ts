@@ -43,6 +43,12 @@ export const useCustomSeoMeta = (options: UseSeoMetaOptions) => {
 
   if (!options.title) return
   const v = (g: V) => () => toValue(g)
+  // The <title> gets " - SimplePixelArt.com" from nuxt.config's titleTemplate;
+  // with it the whole title stays within 70 characters (onpage-minimum), so
+  // the page's own part has TITLE_MAX. A long one sheds its trailing
+  // " — …" / " · …" / " | …" parts first ("Snow Leopard Pixel Art — Free
+  // Sprites" keeps the name), and only then is cut on a word.
+  const title = () => fitTitle(toValue(options.title))
   // Search engines cut descriptions near 160 characters; end on a whole word.
   const desc = () => {
     const s = toValue(options.description)
@@ -80,7 +86,7 @@ export const useCustomSeoMeta = (options: UseSeoMetaOptions) => {
   }
 
   useHead({
-    title: v(options.title),
+    title,
     meta: [
       { name: 'description', content: desc },
       { name: 'keywords', content: v(options.keywords) },
@@ -117,3 +123,18 @@ export const useCustomSeoMeta = (options: UseSeoMetaOptions) => {
     ]
   });
 };
+
+const TITLE_SUFFIX = ' - SimplePixelArt.com'
+const TITLE_MAX = 70 - TITLE_SUFFIX.length
+
+export function fitTitle(s: string | undefined): string | undefined {
+  if (!s || s.length <= TITLE_MAX) return s
+  let out = s
+  while (out.length > TITLE_MAX) {
+    const cut = Math.max(out.lastIndexOf(' — '), out.lastIndexOf(' – '), out.lastIndexOf(' | '), out.lastIndexOf(' · '))
+    if (cut <= 0) break
+    out = out.slice(0, cut)
+  }
+  if (out.length <= TITLE_MAX) return out
+  return out.slice(0, TITLE_MAX - 1).replace(/\s+\S*$/, '').replace(/[\s,.;:—–·|-]+$/, '') + '…'
+}
