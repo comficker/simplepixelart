@@ -1,6 +1,6 @@
 import {ofetch} from "ofetch";
 import {APIResponse, SharedPage} from "~/types";
-import {KEEP_THIN_TAGS, MIN_TAG_ARTS} from "~/helper/thin-tags";
+import {MIN_TAG_ARTS} from "~/helper/thin-tags";
 
 const domain = "simplepixelart.com"
 const LOCALES = ['ja', 'zh', 'ko', 'es', 'pt', 'ru']
@@ -24,15 +24,12 @@ export default defineEventHandler(async (event) => {
         }
         return out
     }
-    // Thin tags (fewer than MIN_TAG_ARTS pieces) are noindex on the page, so
-    // they stay out of here too -- except the ones in KEEP_THIN_TAGS.
-    const [all, full] = await Promise.all([walk({}), walk({min_pages: MIN_TAG_ARTS})])
-    const fullIds = new Set(full.map((t: any) => t.id_string))
-    // An empty `full` means the request failed; listing every tag beats an
-    // empty sitemap.
-    const tags = fullIds.size
-        ? all.filter((t: any) => fullIds.has(t.id_string) || KEEP_THIN_TAGS.has(t.id_string))
-        : all
+    // Only tags with at least MIN_TAG_ARTS public pieces. Smaller tag pages
+    // stay live and indexable, reached through links; they are just not
+    // advertised here. An empty `full` means the request failed; listing
+    // every tag beats an empty sitemap.
+    const full = await walk({min_pages: MIN_TAG_ARTS})
+    const tags = full.length ? full : await walk({})
     // Tag pages are index,follow with a self canonical in every locale, so each
     // locale goes in as a page of its own with the full set of alternates --
     // only for tags that have public artworks, the same set as English.

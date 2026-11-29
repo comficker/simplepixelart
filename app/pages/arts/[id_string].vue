@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import {CBN_COLLECTIONS} from '~/helper/cbn-collections'
-import {KEEP_THIN_SIZES, KEEP_THIN_TAGS, MIN_SIZE_ARTS, MIN_TAG_ARTS} from '~/helper/thin-tags'
+import {KEEP_THIN_SIZES, MIN_SIZE_ARTS, MIN_TAG_ARTS} from '~/helper/thin-tags'
 const {t, locale, defaultLocale, getLocaleMessage} = useI18n()
 const localHtml = useLocalHtml()
 const artAlt = useArtAlt()
@@ -58,7 +58,23 @@ const relatedFetch = isColorSlug.value ? null : useAuthFetch<APIResponse<TagSche
 // every render hit the backend twice for the same slug.
 const gridFetch = useArtListFetch({limit: 24}).fetch
 
-await Promise.all([tagFetch, relatedFetch, gridFetch].filter(Boolean))
+// Facts for the tag's intro (count, common grids, palettes, co-tags, newest
+// piece), read by the API from the tag's own public pieces. A failed or
+// missing answer only drops the intro.
+type TagStats = {
+  count: number
+  sizes: { width: number, height: number, count: number }[]
+  related: { id_string: string, title: string, count: number }[]
+  palettes: { id_string: string, name: string, count: number }[]
+  median_colors: number | null
+  newest: { id_string: string, name: string, created: string | null } | null
+}
+const tagStatsFetch = tagFetch
+    ? useAuthFetch<TagStats>(`/coloring/tags/${idString.value}/stats/`, {key: `tag-stats-${locale.value}-${idString.value}`})
+    : null
+
+await Promise.all([tagFetch, relatedFetch, gridFetch, tagStatsFetch].filter(Boolean))
+const tagStats = tagStatsFetch ? tagStatsFetch.data : ref<TagStats | null>(null)
 const tag = tagFetch ? tagFetch.data : ref<TagSchema | null>(null)
 const tagError = tagFetch ? tagFetch.error : ref<any>(null)
 const {data: stats, error: statsError} = gridFetch
@@ -70,6 +86,9 @@ const tagTitle = computed(() => {
   if (sizeFromSlug.value) return sizeFromSlug.value
   return idString.value.replace(/-/g, ' ').replace(/\b\w/g, c => c.toUpperCase())
 })
+// The last crumb is the tag's own (localised) title, not its slug: /ja/arts/marine
+// read "Marine" beside an H1 of "海洋のドット絵".
+useCrumbTitle(() => tag.value ? tagTitle.value : '')
 // The tag row's `desc` is written in English only -- there is no
 // desc_translations to go with title_translations -- so outside /arts/x it is
 // dropped rather than stranding an English sentence in Japanese.
@@ -125,11 +144,8 @@ const robotsValue = computed(() => {
   // Only when the count is actually known: a failed request reads as zero, and
   // noindexing a good page over an API blip is the worse mistake.
   if (!statsError.value && stats.value && totalCount.value === 0) return 'noindex, follow'
-  // A tag with only a piece or two is a thin page that reads like every other
-  // one; keep it out of the index until it grows, unless it already earns
-  // search impressions.
-  if (tag.value && !statsError.value && stats.value
-      && totalCount.value < MIN_TAG_ARTS && !KEEP_THIN_TAGS.has(idString.value)) return 'noindex, follow'
+  // A small tag (under MIN_TAG_ARTS) stays indexable: it is only left out of
+  // the tag sitemap (onpage-minimum: no noindex for thin pages).
   if (isSizeSlug.value && !statsError.value && stats.value
       && totalCount.value < MIN_SIZE_ARTS && !KEEP_THIN_SIZES.has(idString.value)) return 'noindex, follow'
   return 'index, follow'
@@ -201,6 +217,31 @@ const seoDesc = computed(() => {
   return n > 1 ? t('seo.tag.description', args)
       : n === 1 ? t('seo.tag.descriptionOne', args)
           : t('seo.tag.descriptionEmpty', args)
+})
+
+// A written intro for every tag big enough for the sitemap, built only from
+// the tag's own numbers, so no two tags read alike and nothing is made up.
+// First page only, like the rest of the page copy.
+const intro = computed(() => {
+  const st = tagStats.value
+  if (!st || page.value > 1 || hasFilterQuery.value || st.count < MIN_TAG_ARTS) return null
+  const list = (xs: string[]) => {
+    try { return new Intl.ListFormat(locale.value, {style: 'long', type: 'conjunction'}).format(xs) } catch { return xs.join(', ') }
+  }
+  const [top, ...rest] = st.sizes
+  const dateFmt = (iso: string | null) => {
+    if (!iso) return ''
+    try { return new Intl.DateTimeFormat(locale.value, {dateStyle: 'long'}).format(new Date(iso)) } catch { return '' }
+  }
+  return {
+    count: st.count,
+    top: top ? {size: `${top.width}×${top.height}`, n: top.count} : null,
+    others: rest.length ? list(rest.map(r => `${r.width}×${r.height}`)) : '',
+    colors: st.median_colors,
+    palette: st.palettes[0] || null,
+    related: st.related.slice(0, 6),
+    newest: st.newest ? {...st.newest, date: dateFmt(st.newest.created)} : null,
+  }
 })
 
 // A longer write-up under the grid, for the slugs that have one in this
@@ -296,8 +337,35 @@ useCustomSeoMeta({
           </BrowseOpt>
         </BrowseFilter>
       </template>
-      <template v-if="aboutKey" #after>
-        <section class="tag-about prose">
+      <template v-if="aboutKey || intro" #after>
+        <section v-if="intro" class="tag-about prose">
+          <h2>{{ $t('p_arts_id_string.introH', {tag: tagTitle}) }}</h2>
+          <!-- One sentence per span, each led by a real space: across the
+               v-if seams the template dropped it ("24×24.A typical"). -->
+          <p class="tag-intro-facts">
+            <span>{{ $t('p_arts_id_string.introCount', {tag: tagTitle, count: intro.count}, intro.count) }}</span>
+            <span v-if="intro.top">{{ ' ' + $t('p_arts_id_string.introTopSize', {size: intro.top.size, n: intro.top.n}, intro.top.n) }}</span>
+            <span v-if="intro.top && intro.others">{{ ' ' + $t('p_arts_id_string.introOtherSizes', {sizes: intro.others}) }}</span>
+            <span v-if="intro.colors">{{ ' ' + $t('p_arts_id_string.introColors', {n: intro.colors}, intro.colors) }}</span>
+            <template v-if="intro.palette">{{ ' ' }}</template><i18n-t v-if="intro.palette" keypath="p_arts_id_string.introPalette" tag="span" :plural="intro.palette.count">
+              <template #palette><NuxtLinkLocale :to="`/palettes/${intro.palette.id_string}`">{{ intro.palette.name }}</NuxtLinkLocale></template>
+              <template #n>{{ intro.palette.count }}</template>
+            </i18n-t>
+          </p>
+          <p v-if="intro.related.length">
+            {{ $t('p_arts_id_string.introRelated', {tag: tagTitle}) }}
+            <template v-for="(r, i) in intro.related" :key="r.id_string">
+              <NuxtLinkLocale :to="`/arts/${r.id_string}`">{{ r.title }}</NuxtLinkLocale><span v-if="i < intro.related.length - 1">, </span>
+            </template>
+          </p>
+          <p v-if="intro.newest">
+            <i18n-t keypath="p_arts_id_string.introNewest" tag="span">
+              <template #art><NuxtLinkLocale :to="`/art/${intro.newest.id_string}`">{{ intro.newest.name || intro.newest.id_string }}</NuxtLinkLocale></template>
+              <template #date>{{ intro.newest.date }}</template>
+            </i18n-t>
+          </p>
+        </section>
+        <section v-if="aboutKey" class="tag-about prose">
           <h2>{{ $t(`${aboutKey}.h2`) }}</h2>
           <div v-html="localHtml($t(`${aboutKey}.body`))"/>
         </section>
