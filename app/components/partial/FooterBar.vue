@@ -14,6 +14,11 @@ const AI_LINKS = [
   {key: 'perplexity', name: 'Perplexity', url: 'https://www.perplexity.ai/search?q='},
   {key: 'google', name: 'Google AI Mode', url: 'https://www.google.com/search?udm=50&q='},
 ] as const
+const SB = 'https://startupbase.io/products/simple-pixel-art?utm_source=startupbase&utm_medium=badge&utm_campaign=launch-badge-'
+const SB_BADGES = [
+  {tone: 'light', href: SB + 'light', img: 'https://statics.startupbase.io/site/badges/launched-on-sb.svg'},
+  {tone: 'dark', href: SB + 'dark', img: 'https://statics.startupbase.io/site/badges/launched-on-sb-dark.svg'},
+] as const
 const askAi = computed(() => {
   const prompt = t('c_FooterBar.askAiPrompt', {llms: 'https://simplepixelart.com/llms.txt', url: `https://simplepixelart.com${route.path}`})
   return AI_LINKS.map(a => ({...a, href: a.url + encodeURIComponent(prompt)}))
@@ -46,6 +51,18 @@ const askAi = computed(() => {
             :aria-label="$t('c_FooterBar.askAiWith', {name: a.name})"
         ><span class="icon" :class="`icon-ai-${a.key}`" aria-hidden="true"/></a>
       </div>
+      <span class="footer-sep" aria-hidden="true"/>
+      <!-- StartupBase launch badge: plain links in the SSR HTML so their
+           crawler can verify it; CSS shows the one that suits the theme. -->
+      <a
+          v-for="b in SB_BADGES"
+          :key="b.tone"
+          :href="b.href"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="footer-badge"
+          :class="`is-${b.tone}`"
+      ><img :src="b.img" alt="Launched on StartupBase" width="150" height="40" loading="lazy" decoding="async"></a>
       <span class="footer-sep" aria-hidden="true"/>
       <span class="footer-copy">© {{ year }} SimplePixelArt.com</span>
     </div>
@@ -136,6 +153,30 @@ const askAi = computed(() => {
 .footer-ai-link .icon {
   width: 14px;
   height: 14px;
+}
+
+.footer-badge {
+  display: inline-flex;
+  line-height: 0;
+}
+
+.footer-badge img {
+  width: auto;
+  height: 40px;
+}
+
+/* Light badge by default; the dark one on the dark themes. */
+.footer-badge.is-dark,
+:global([data-theme="dark"] .footer-badge.is-light),
+:global([data-theme="lofi"] .footer-badge.is-light),
+:global([data-theme="gameboy"] .footer-badge.is-light) {
+  display: none;
+}
+
+:global([data-theme="dark"] .footer-badge.is-dark),
+:global([data-theme="lofi"] .footer-badge.is-dark),
+:global([data-theme="gameboy"] .footer-badge.is-dark) {
+  display: inline-flex;
 }
 
 @media (hover: hover) and (pointer: fine) {
