@@ -50,6 +50,11 @@ const SECTIONS = [
   },
   {key: 'c_Sidebar.gameDev', items: [tool('tileset'), tool('tilemap')]},
 ]
+const SB = 'https://startupbase.io/products/simple-pixel-art?utm_source=startupbase&utm_medium=badge&utm_campaign=launch-badge-'
+const SB_BADGES = [
+  {tone: 'light', href: SB + 'light', img: 'https://statics.startupbase.io/site/badges/launched-on-sb.svg'},
+  {tone: 'dark', href: SB + 'dark', img: 'https://statics.startupbase.io/site/badges/launched-on-sb-dark.svg'},
+] as const
 </script>
 
 <template>
@@ -140,6 +145,19 @@ const SECTIONS = [
           <span class="dash-label">{{ $t(l.key) }}</span>
         </a>
       </nav>
+      <!-- StartupBase launch badge: plain links in the SSR HTML so their
+           crawler can verify it; CSS shows the one that suits the theme. -->
+      <div class="dash-badge">
+        <a
+            v-for="b in SB_BADGES"
+            :key="b.tone"
+            :href="b.href"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="sb-badge"
+            :class="`is-${b.tone}`"
+        ><img :src="b.img" alt="Launched on StartupBase" width="150" height="40" loading="lazy" decoding="async"></a>
+      </div>
     </section>
 
     <div class="dash-foot">
@@ -311,6 +329,35 @@ const SECTIONS = [
 
 .dash-group:last-of-type {
   border-bottom: 0;
+}
+
+/* Launch badge under the community links; no room for it collapsed. */
+.dash-badge {
+  padding: 0 var(--space-1) var(--space-3);
+}
+
+.sb-badge {
+  display: inline-flex;
+  line-height: 0;
+}
+
+.sb-badge img {
+  width: auto;
+  height: 40px;
+}
+
+.sb-badge.is-dark,
+[data-theme="dark"] .sb-badge.is-light,
+[data-theme="lofi"] .sb-badge.is-light,
+[data-theme="gameboy"] .sb-badge.is-light,
+.dash-side.is-collapsed .dash-badge {
+  display: none;
+}
+
+[data-theme="dark"] .sb-badge.is-dark,
+[data-theme="lofi"] .sb-badge.is-dark,
+[data-theme="gameboy"] .sb-badge.is-dark {
+  display: inline-flex;
 }
 
 /* Rows: a muted glyph and label; the current page is a raised card. */
