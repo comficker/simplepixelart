@@ -187,6 +187,10 @@ onBeforeUnmount(() => {
   display: grid;
   width: 100%;
   flex: 1;
+  /* A fixed 728x90 unit that comes back unfilled collapses its <ins> to 0px
+     but leaves AdSense's 728px host centred on it, hanging half off the
+     right edge: the page grew a horizontal scroll and a white strip. */
+  overflow: hidden;
 }
 
 .ad-hold::before {
