@@ -1,8 +1,9 @@
 // Uncaught errors go to GA as `app_exception` (same name as the mobile app),
 // so a funnel step that loses people can be told apart from one that breaks
 // for them. Each message once per page, ten per visit; noise from browser
-// extensions and third-party scripts is dropped.
-const NOISE = /ResizeObserver loop|chrome-extension:|moz-extension:|safari-extension:|googlesyndication|googletagmanager|adsbygoogle|Script error\.?$|Load failed$|Failed to fetch dynamically imported module/i
+// extensions, third-party scripts and web proxies that rewrite our chunks
+// (CroxyProxy's `?__cpo=`) is dropped.
+const NOISE = /ResizeObserver loop|chrome-extension:|moz-extension:|safari-extension:|googlesyndication|googletagmanager|adsbygoogle|Script error\.?$|Load failed$|Failed to fetch dynamically imported module|__cpo=/i
 const MAX_PER_VISIT = 10
 
 export default defineNuxtPlugin((nuxtApp) => {
@@ -18,7 +19,7 @@ export default defineNuxtPlugin((nuxtApp) => {
     if (seen.has(message) || sent >= MAX_PER_VISIT) return
     seen.add(message)
     sent++
-    track('app_exception', {message, source, route, fatal, frame: topFrame(err, file)})
+    track('app_exception', {message, source, route, fatal, frame: topFrame(err, file), translated: translated()})
   }
 
   // Where it was thrown, as "/_nuxt/<chunk>.js:<line>:<col>" -- the message
@@ -29,6 +30,15 @@ export default defineNuxtPlugin((nuxtApp) => {
     const stack = String((err as any)?.stack ?? '').replace(String((err as any)?.message ?? ''), '')
     const m = stack.match(/(?:https?:\/\/[^/\s)]+)?(\/[^\s)]*:\d+:\d+)/) || stack.match(/<anonymous>|\(native\)/)
     return (m?.[1] || m?.[0] || file || '(none)').slice(0, 100)
+  }
+
+  // Was a page translator rewriting the DOM? Chrome marks <html>, Edge tags
+  // the elements it translated. Tells DOM-mismatch errors from real bugs.
+  function translated() {
+    const html = document.documentElement
+    if (/\btranslated-(?:ltr|rtl)\b/.test(html.className)) return 'google'
+    if (document.querySelector('[_msttexthash],[_msthash]')) return 'edge'
+    return 'no'
   }
 
   // Nuxt owns vueApp.config.errorHandler (it drives the error page); its
