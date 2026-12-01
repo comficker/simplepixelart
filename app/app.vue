@@ -56,14 +56,16 @@ const loginModal = useLoginModal()
 // First visit: the boot-log welcome (WelcomeLog), loaded on its own chunk
 // only when it will show, once the page has loaded and gone idle, so it never
 // weighs on a first render. Not on the editor (it opens on its own board
-// setup), the sign-in flow, nor for crawlers and audit tools.
+// setup), nor on the other workspaces -- tileset, tilemap, slicer: it talks
+// about the pixel editor and its "Start drawing" sent someone who came to
+// build a tileset off to /editor. Nor the sign-in flow, crawlers, audit tools.
 const showWelcome = ref(false)
 if (import.meta.client) {
   onMounted(() => {
     const skip = () => {
       try { if (localStorage.getItem('welcome_seen')) return true } catch { return true }
       if (/bot|crawl|spider|slurp|lighthouse|headless|preview/i.test(navigator.userAgent) || navigator.webdriver) return true
-      return /^\/(?:[a-z]{2}\/)?(?:editor|auth)(?:\/|$)/.test(route.path)
+      return /^\/(?:[a-z]{2}\/)?(?:editor|auth|tilesets\/(?:editor|slicer)|tilemaps\/editor)(?:\/|$)/.test(route.path)
     }
     const open = () => {
       if (skip()) return
