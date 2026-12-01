@@ -220,9 +220,9 @@ const BADGES = [
   }
 }
 
-/* A raised card: the same lift for the active row (and the brand on the
-   home page), and search. Hover gives the rows and the brand the same card. */
-.dash-brand.router-link-exact-active,
+/* A raised card: the same lift for the brand (always), the active row and
+   search. Hover gives the rows the same card. */
+.dash-brand,
 .dash-side .dash-link.router-link-active,
 .dash-side .dash-foot .cmdk-trigger {
   background: var(--surface);
@@ -251,13 +251,6 @@ const BADGES = [
   border-radius: var(--radius-sm);
   color: var(--foreground);
   transition: background var(--transition);
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .dash-brand:hover {
-    background: var(--surface);
-    box-shadow: 0 0 0 1px var(--border), 0 1px 2px rgba(0, 0, 0, 0.06);
-  }
 }
 
 .dash-brand:focus-visible {
@@ -399,7 +392,7 @@ const BADGES = [
 .dash-side .dash-link {
   display: flex;
   width: 100%;
-  min-height: 34px;
+  min-height: 28px;
   gap: var(--space-3);
   padding: 0 var(--space-2);
   border-radius: var(--radius-sm);
