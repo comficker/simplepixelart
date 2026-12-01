@@ -353,6 +353,7 @@ async function saveArt() {
   }
   if (editorData.value.is_public && !wasPublic) {
     track('publish', {width: editorData.value.width, height: editorData.value.height})
+    sendToolUsage('publish')
   }
   if (isAdmin.value && boostOnPublish.value && heldForReview.value) {
     toast.error(BOOST_ERRORS.PAGE_NOT_PUBLIC)
@@ -1605,6 +1606,7 @@ async function confirmImport() {
   try {
     const dest = importDest.value;
     const picked = importPicked.value;
+    const before = new Set(store.boards.map(b => b.id));
     let res: {added: number; skipped: number};
     try {
       res = await store.importFiles(importPicked.value, {process: importProcess.value, dest});
@@ -1617,6 +1619,8 @@ async function confirmImport() {
     showImportModal.value = false;
     importPicked.value = [];
     if (res.added) {
+      for (const b of store.boards) if (!before.has(b.id)) importedBoards.add(b.id);
+      if (dest !== 'boards') importedBoards.add(store.activeBoardId);
       if (dest === 'boards' && store.boards.length > 1) fitAllBoards();
       const imported = dest === 'frames'
           ? t('c_PXEditor.importedNFrames', {count: res.added}, res.added)
@@ -2006,6 +2010,7 @@ function startDraw(e: any) {
     return;
   }
   const {x, y} = getPixelPos(e);
+  noteStroke(store.currentTool);
   if (store.currentTool === 'picker') {
     const ci = store.colorIndexAt(x, y);
     if (ci >= 0) store.pickColorAt(ci);
@@ -2542,6 +2547,7 @@ function handleKeyDown(e: any) {
 }
 
 function flushOnHide() {
+  sendToolUsage('hide');
   if (camSaveTimer) { clearTimeout(camSaveTimer); camSaveTimer = null; }
   try { localStorage.setItem('workspace_camera', JSON.stringify({x: cam.value.x, y: cam.value.y, z: zoom.value})); } catch {  }
   store.flush();
@@ -4001,6 +4007,7 @@ const {openFeedback} = useFeedback()
 // to rate. Remembered in localStorage, so a cleared browser may ask again.
 function afterExport() {
   exportedThisVisit = true
+  sendToolUsage('export')
   try {
     if (localStorage.getItem('feedback_asked')) return androidNudge()
     localStorage.setItem('feedback_asked', '1')
@@ -4032,6 +4039,7 @@ function androidNudge() {
 let drewThisVisit = false;
 let exportedThisVisit = false;
 onBeforeUnmount(() => {
+  sendToolUsage('leave')
   if (!drewThisVisit || exportedThisVisit) return
   try {
     if (localStorage.getItem('feedback_asked') || localStorage.getItem('feedback_leave_asked')) return
@@ -4041,6 +4049,45 @@ onBeforeUnmount(() => {
   }
   setTimeout(() => openFeedback('leave'), 600)
 })
+
+// How people use the editor, in two events GA can afford. `first_draw` fires
+// once per visit, on the first stroke that lays pixels, so "opened the editor
+// but never drew" is countable (new_canvas only covers the 10% who made one).
+// Tool use is tallied locally and sent as one `tool_usage` when the visit
+// ends or the work goes out (export, publish), never per stroke.
+const PLACES_PIXELS = new Set(['brush', 'bucket', 'stamp', 'iso-line']);
+const importedBoards = new Set<string>();
+let firstDrawSent = false;
+let toolCounts: Record<string, number> = {};
+let strokeCount = 0;
+
+function noteStroke(tool: string) {
+  if (!tool) return;
+  toolCounts[tool] = (toolCounts[tool] || 0) + 1;
+  strokeCount++;
+  if (firstDrawSent || !PLACES_PIXELS.has(tool)) return;
+  firstDrawSent = true;
+  // Read before this stroke lands: the pixels are not on the board yet.
+  const source = importedBoards.has(store.activeBoardId) ? 'import'
+      : editorData.value.template ? 'remix'
+          : store.isBlank() ? 'blank' : 'existing';
+  track('first_draw', {tool, width: editorData.value.width, height: editorData.value.height, source});
+}
+
+// "brush:40,bucket:3", busiest first, cut at GA's 100-character limit on a
+// whole entry so no tool is sent half-named.
+function sendToolUsage(trigger: string) {
+  if (!strokeCount) return;
+  let tools = '';
+  for (const [k, n] of Object.entries(toolCounts).sort((a, b) => b[1] - a[1])) {
+    const part = (tools ? ',' : '') + `${k}:${n}`;
+    if (tools.length + part.length > 100) break;
+    tools += part;
+  }
+  track('tool_usage', {tools, strokes: strokeCount, trigger});
+  toolCounts = {};
+  strokeCount = 0;
+}
 
 function exportFailed(format: string, e: unknown) {
   track('export_failed', {format, reason: failReason(e)})
