@@ -6,6 +6,11 @@ export function useArtListFetch(opts: {
     ordering?: string
     exact?: boolean
     originalsOnly?: boolean
+    /** At most this many pieces per creator (Home's What's new). One artist
+     *  posting a batch of variants filled the whole strip, so the list is
+     *  over-fetched and thinned: default names ("Untitled", "Board 2") go
+     *  behind named pieces and each creator keeps only their newest few. */
+    perCreator?: number
 } = {}) {
     const route = useRoute()
     // Route identity, not URL building: on /ja/arts/size-16x16 the raw
@@ -66,7 +71,7 @@ export function useArtListFetch(opts: {
         status: isNewView.value ? 'public,pending' : status,
         slug: isNewView.value ? '/arts' : path.value,
         page: route.query.page ? Number.parseInt(route.query.page.toString()) : 1,
-        page_size: effectiveLimit.value,
+        page_size: opts.perCreator ? Math.min(100, effectiveLimit.value * 4) : effectiveLimit.value,
         search: search.value,
         ordering: ordering || (isNewView.value ? '-updated'
             : isGallery.value && sort.value === 'popular' ? '-score,-id' : undefined),
@@ -83,20 +88,12 @@ export function useArtListFetch(opts: {
         template__isnull: opts.originalsOnly ? 'true' : undefined,
     }))
 
-
-
-
-
-
-
-
-
-
-
-
     const fetch = useAuthFetch<ResponseSharedPage>(`/coloring/shared-pages/`, {
         query: params,
-        key: `item-list:${encodeURIComponent(route.fullPath)}:${ordering || 'default'}:${limit}${opts.originalsOnly ? ':orig' : ''}`,
+        key: `item-list:${encodeURIComponent(route.fullPath)}:${ordering || 'default'}:${limit}${opts.originalsOnly ? ':orig' : ''}${opts.perCreator ? `:pc${opts.perCreator}` : ''}`,
+        // Thinned here rather than in the template so the server payload
+        // carries 24 pieces, not the 96 fetched to choose from.
+        ...(opts.perCreator ? {transform: (res: ResponseSharedPage) => thinByCreator(res, effectiveLimit.value, opts.perCreator!)} : {}),
         // A page may start this list early and render item-list after (home,
         // art page). By default Nuxt's second call aborts the first request and
         // sends its own, and on the server it never reuses one that has
@@ -110,4 +107,27 @@ export function useArtListFetch(opts: {
     })
 
     return {fetch, isNewView, sizeSlugMatch, currentSize, isoActive, openLicense, animOnly, made, sort, search, effectiveLimit}
+}
+
+const DEFAULT_NAME = /^\s*(untitled|board \d+)?\s*$/i
+
+function thinByCreator(res: ResponseSharedPage, limit: number, cap: number): ResponseSharedPage {
+    if (!res?.results) return res
+    const perUser = new Map<string, number>()
+    const take = (list: typeof res.results, out: typeof res.results) => {
+        for (const item of list) {
+            if (out.length >= limit) break
+            const who = (item as any).creator?.username || `#${item.id}`
+            const n = perUser.get(who) || 0
+            if (n >= cap) continue
+            perUser.set(who, n + 1)
+            out.push(item)
+        }
+    }
+    const named = res.results.filter(i => !DEFAULT_NAME.test(i.name || ''))
+    const out: typeof res.results = []
+    take(named, out)
+    // A slow week: fill up with the default-named ones, newest first.
+    if (out.length < limit) take(res.results.filter(i => !out.includes(i) && DEFAULT_NAME.test(i.name || '')), out)
+    return {...res, results: out}
 }

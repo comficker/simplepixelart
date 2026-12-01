@@ -3,7 +3,7 @@ const {t} = useI18n()
 const localePath = useLocalePath()
 import BrowseLayout from "~/components/BrowseLayout.vue";
 
-const {limit, showFilter, status, exactLimit, ordering, hidePaginator, title, desc, originalsOnly} = defineProps({
+const {limit, showFilter, status, exactLimit, ordering, hidePaginator, title, desc, originalsOnly, perCreator} = defineProps({
   title: {
     type: String,
     default: ''
@@ -40,6 +40,11 @@ const {limit, showFilter, status, exactLimit, ordering, hidePaginator, title, de
   originalsOnly: {
     type: Boolean,
     default: false
+  },
+  // Cap per creator (Home): see useArtListFetch.
+  perCreator: {
+    type: Number,
+    default: 0
   }
 });
 
@@ -62,7 +67,7 @@ watch(search, v => {
 
 const {
   fetch: listFetch, isNewView, sizeSlugMatch, currentSize, isoActive, openLicense, animOnly, made, sort, effectiveLimit,
-} = useArtListFetch({limit, status, ordering, exact: exactLimit, originalsOnly})
+} = useArtListFetch({limit, status, ordering, exact: exactLimit, originalsOnly, perCreator: perCreator || undefined})
 
 const SIZE_PRESETS = [
   {width: 8, height: 8},

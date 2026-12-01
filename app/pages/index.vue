@@ -81,7 +81,7 @@ const faq = computed(() => [
 // item-list further down calls useArtListFetch with the same key, so it joins
 // this in-flight request instead of opening a second round trip — on a
 // client-side navigation each round trip costs about a second of latency.
-useArtListFetch({limit: 24, ordering: '-updated', originalsOnly: true})
+useArtListFetch({limit: 24, ordering: '-id', originalsOnly: true, perCreator: 2})
 
 /* Up to this many rows. Placeholders pad the list only while it loads; once
    loaded, a short list shows just its real rows -- a permanent skeleton reads
@@ -420,7 +420,9 @@ useCustomSeoMeta({
             <span class="widget-ctl-name">{{ $t('p_index.viewAll') }}</span><span class="icon icon-angle-right"/>
           </NuxtLinkLocale>
         </template>
-        <item-list :limit="24" hide-paginator ordering="-updated" originals-only/>
+        <!-- Newest by first publish (-id), not last save: a re-save no longer
+             bumps an old piece back to the top. -->
+        <item-list :limit="24" hide-paginator ordering="-id" originals-only :per-creator="2"/>
       </Widget>
     </div>
 
