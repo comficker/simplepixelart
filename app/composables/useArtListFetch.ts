@@ -8,8 +8,8 @@ export function useArtListFetch(opts: {
     originalsOnly?: boolean
     /** At most this many pieces per creator (Home's What's new). One artist
      *  posting a batch of variants filled the whole strip, so the list is
-     *  over-fetched and thinned: default names ("Untitled", "Board 2") go
-     *  behind named pieces and each creator keeps only their newest few. */
+     *  over-fetched and thinned: low-effort pieces (see isLowEffort) go
+     *  behind the rest and each creator keeps only their newest few. */
     perCreator?: number
 } = {}) {
     const route = useRoute()
@@ -109,7 +109,20 @@ export function useArtListFetch(opts: {
     return {fetch, isNewView, sizeSlugMatch, currentSize, isoActive, openLicense, animOnly, made, sort, search, effectiveLimit}
 }
 
-const DEFAULT_NAME = /^\s*(untitled|board \d+)?\s*$/i
+const DEFAULT_NAME = /^(untitled|board \d+|art \d+)?$/i
+// Slugs the backend makes when nothing better was given: untitled-12812,
+// board-1-14381, art-1000250471.
+const DEFAULT_SLUG = /^(untitled|board-\d+|art)-\d+$/i
+
+/** A sloppy title on a default slug: "Untitled", "Board 2", or a name with
+ *  under two letters ("6", "..", "x") on untitled-12812. A real title on a
+ *  default slug ("Lugar nevado" on untitled-14716, renamed later) is fine,
+ *  and so is a short name the slug backs up. */
+function isLowEffort(item: {name?: string, id_string?: string}): boolean {
+    const name = (item.name || '').trim()
+    const sloppyName = DEFAULT_NAME.test(name) || (name.match(/\p{L}/gu)?.length || 0) < 2
+    return sloppyName && DEFAULT_SLUG.test(item.id_string || '')
+}
 
 function thinByCreator(res: ResponseSharedPage, limit: number, cap: number): ResponseSharedPage {
     if (!res?.results) return res
@@ -124,10 +137,10 @@ function thinByCreator(res: ResponseSharedPage, limit: number, cap: number): Res
             out.push(item)
         }
     }
-    const named = res.results.filter(i => !DEFAULT_NAME.test(i.name || ''))
+    const named = res.results.filter(i => !isLowEffort(i))
     const out: typeof res.results = []
     take(named, out)
-    // A slow week: fill up with the default-named ones, newest first.
-    if (out.length < limit) take(res.results.filter(i => !out.includes(i) && DEFAULT_NAME.test(i.name || '')), out)
+    // A slow week: fill up with the low-effort ones, newest first.
+    if (out.length < limit) take(res.results.filter(i => !out.includes(i) && isLowEffort(i)), out)
     return {...res, results: out}
 }
