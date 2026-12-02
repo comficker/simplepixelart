@@ -120,6 +120,23 @@ html:not(.editor-fullscreen) .k3-skin .editor > .editor-toolbar {
     font-size: var(--text-xs);
 }
 
+/* Touch screens: a 32px target, the size the other heads' controls get.
+   The menu buttons (file, settings, fullscreen) sit in a dropdown trigger
+   that the touch rule also makes 32px tall; centred in it, they line up
+   with the rest instead of riding 5px high. */
+.k3-skin .k3-head .dropdown-trigger-wrap {
+    align-items: center;
+}
+
+@media (pointer: coarse) {
+    .k3-skin .k3-head .toolbar-btn {
+        width: 32px;
+        height: 32px;
+        min-width: 32px;
+        min-height: 32px;
+    }
+}
+
 .k3-skin .k3-head .toolbar-btn.zoom-readout {
     width: auto;
     padding: 0 var(--space-1);
@@ -145,6 +162,15 @@ html:not(.editor-fullscreen) .k3-skin .editor > .editor-toolbar {
     letter-spacing: 0;
     text-transform: uppercase;
     -webkit-font-smoothing: none;
+}
+
+@media (pointer: coarse) {
+    .k3-skin .k3-head .publish-toolbar-btn {
+        height: 32px;
+        min-width: 32px;
+        min-height: 32px;
+        justify-content: center;
+    }
 }
 
 /* ---- Windows on the desk ---------------------------------------------- */
@@ -325,7 +351,7 @@ html:not(.editor-fullscreen) .k3-skin .editor > .editor-toolbar {
 .k3-skin .k3-desk .palette-widget .items {
     flex-wrap: wrap;
     gap: 2px;
-    padding: 6px;
+    padding: 0;
 }
 
 .k3-skin .k3-desk .palette-widget .item {
@@ -624,14 +650,13 @@ html:not(.editor-fullscreen) .k3-skin .editor > .editor-toolbar {
 }
 
 /* Colour window head: the colour in hand, its hex and slot, above the
-   swatch well (the K3 colour window's top row). */
+   swatches (the K3 colour window's top row). Flush with the swatches'
+   left edge, 8px above them, no rule between. */
 .k3-skin .k3-colour-head {
     display: flex;
     align-items: center;
     gap: 10px;
-    padding: 2px 2px 8px;
-    margin-bottom: 6px;
-    border-bottom: 2px solid var(--k3-ink);
+    margin-bottom: 8px;
 }
 
 .k3-skin .k3-colour-cur {
@@ -664,12 +689,6 @@ html:not(.editor-fullscreen) .k3-skin .editor > .editor-toolbar {
    rows, the timeline's controls). */
 .k3-skin .k3-desk .widget-body .tools-sep {
     background: transparent;
-}
-
-.k3-skin .k3-colour-head {
-    border-bottom: 0;
-    padding-bottom: 4px;
-    margin-bottom: 4px;
 }
 
 .k3-skin .k3-desk .widget-body :is(.palette-merge, .tl-divider) {
@@ -773,9 +792,9 @@ html:not(.editor-fullscreen) .k3-skin .editor > .editor-toolbar {
 }
 
 /* Until resized by hand, the colours window shows two rows of swatches and
-   scrolls the rest inside the well: 2 x 28px + the 2px gap + 6px padding. */
+   scrolls the rest: 2 x 28px + the 2px gap. */
 .k3-skin .k3-desk .k3-win.palette-widget:not([style*="height"]) .palette-row {
-    max-height: calc(2 * 28px + 2px + 2 * 6px);
+    max-height: calc(2 * 28px + 2px);
     overflow-y: auto;
     scrollbar-width: none;
 }

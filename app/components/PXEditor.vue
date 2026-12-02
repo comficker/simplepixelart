@@ -1723,9 +1723,8 @@ onMounted(() => { k3Mounted.value = true });
 const k3desk = props.k3 ? provideK3Desk(deskEl, (desk, sizes) => {
     const G = 8
     const CHIP = 44
-    // Six 28px swatches a row: 2px gaps, the swatches' 6px padding, the
-    // window's 8px gutter.
-    const COLOURS_W = 6 * 28 + 5 * 2 + 2 * 6 + 2 * 8
+    // Six 28px swatches a row: 2px gaps, the window's 8px gutter.
+    const COLOURS_W = 6 * 28 + 5 * 2 + 2 * 8
     const out: Record<string, {x: number, y: number, folded?: boolean}> = {}
     const sz = (id: string) => sizes[id] || {w: 0, h: 0}
     out.tools = {x: G, y: G}
