@@ -153,10 +153,12 @@ html:not(.editor-fullscreen) .k3-skin .editor > .editor-toolbar {
    dropdowns. */
 /* Sizes follow the shared K3 standard (simplepixelart_mobile/docs/
    k3-design-system.md): an 8px gutter that the band and the body share,
-   the band 4 from the top, a hard 4,4 shadow at 30%. */
+   a hard 4,4 shadow at 30%. The same 8 on all four sides and between the
+   band and the body: the band sat 4 from the top and the body 12 under it,
+   so the sides read wider than the top and the gap under the title. */
 .k3-skin .k3-desk .widget {
     position: relative;
-    padding: 4px 8px 8px;
+    padding: 8px;
     overflow: visible;
     background: var(--k3-cream);
     border: 0;
@@ -214,14 +216,14 @@ html:not(.editor-fullscreen) .k3-skin .editor > .editor-toolbar {
 
 /* Bodies sit on the window's cream; the preview sits in a dark well. */
 .k3-skin .k3-desk .widget > .widget-body {
-    padding: 12px 0 0;
+    padding: 8px 0 0;
     background: transparent;
     border: 0;
 }
 
 .k3-skin .k3-desk .preview-widget > .widget-body {
     padding: 8px;
-    margin-top: 12px;
+    margin-top: 8px;
     background: var(--k3-well);
     box-shadow: inset 0 0 0 2px var(--k3-well-edge);
 }
@@ -441,11 +443,8 @@ html:not(.editor-fullscreen) .k3-skin .editor > .editor-toolbar {
         linear-gradient(var(--k3-desk), var(--k3-desk)) bottom right / 2px 2px no-repeat;
 }
 
-/* Resize grip: K3's corner dots, live here. Every open window has one. */
-.k3-skin .k3-desk .k3-win:not(.k3-folded) {
-    padding-bottom: 12px;
-}
-
+/* Resize grip: K3's corner dots, live here. Every open window has one.
+   The dots fit the 8px gutter, so the window needs no extra bottom room. */
 .k3-skin .k3-grip {
     position: absolute;
     right: 0;
@@ -460,13 +459,13 @@ html:not(.editor-fullscreen) .k3-skin .editor > .editor-toolbar {
 .k3-skin .k3-grip::before {
     content: "";
     position: absolute;
-    right: 12px;
-    bottom: 12px;
+    right: 8px;
+    bottom: 8px;
     width: 2px;
     height: 2px;
     background: transparent;
-    box-shadow: 8px 0 0 0 var(--k3-grip), 4px 4px 0 0 var(--k3-grip), 8px 4px 0 0 var(--k3-grip),
-        0 8px 0 0 var(--k3-grip), 4px 8px 0 0 var(--k3-grip), 8px 8px 0 0 var(--k3-grip);
+    /* Three dots, a 1px gap between, inside the 8px corner. */
+    box-shadow: 6px 3px 0 0 var(--k3-grip), 3px 6px 0 0 var(--k3-grip), 6px 6px 0 0 var(--k3-grip);
 }
 
 /* A resized window: the body takes the room and scrolls. */
