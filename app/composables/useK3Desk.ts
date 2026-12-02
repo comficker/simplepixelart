@@ -383,16 +383,21 @@ export function provideK3Desk(desk: Ref<HTMLElement | null>, layout: K3Layout, s
   }
 
   // The desk shrinking (window resize, docs rail dragged wider) never strands
-  // a window off its edge.
+  // a window off its edge. Watched, not read once on mount: the tilemap and
+  // tileset editors render their desk only once they have loaded, and a desk
+  // that arrived after mount was never observed -- windows that registered
+  // before it had a size stayed hidden for good.
   let ro: ResizeObserver | null = null
-  onMounted(() => {
-    if (typeof ResizeObserver === 'undefined' || !desk.value) return
+  watch(desk, (el) => {
+    ro?.disconnect()
+    ro = null
+    if (!el || typeof ResizeObserver === 'undefined') return
     ro = new ResizeObserver(() => {
       placeNew(true)
       for (const id of els.keys()) if (places[id]?.moved) clampLoose(id)
     })
-    ro.observe(desk.value)
-  })
+    ro.observe(el)
+  }, {immediate: true, flush: 'post'})
   onBeforeUnmount(() => ro?.disconnect())
 
   const api: K3Desk = {places, guides, register, unregister, lift, startDrag, startResize, toggleFold, resetLayout}
