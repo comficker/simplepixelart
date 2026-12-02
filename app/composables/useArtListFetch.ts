@@ -25,7 +25,7 @@ export function useArtListFetch(opts: {
     // this request's key, so a value only one of them held never reached it.
     const search = computed(() => route.query.search?.toString() || undefined)
 
-    const {pageSize} = useResultsCols()
+    const {pageSize, current: resultsCols} = useResultsCols()
 
     const effectiveLimit = computed(() => (exact ? limit : pageSize(limit)))
 
@@ -71,7 +71,9 @@ export function useArtListFetch(opts: {
         status: isNewView.value ? 'public,pending' : status,
         slug: isNewView.value ? '/arts' : path.value,
         page: route.query.page ? Number.parseInt(route.query.page.toString()) : 1,
-        page_size: opts.perCreator ? Math.min(100, effectiveLimit.value * 4) : effectiveLimit.value,
+        // Four times the page to choose from; up to 300, so even 12 columns
+        // (a 144-piece page) has enough left once each creator is capped.
+        page_size: opts.perCreator ? Math.min(300, effectiveLimit.value * 4) : effectiveLimit.value,
         search: search.value,
         ordering: ordering || (isNewView.value ? '-updated'
             : isGallery.value && sort.value === 'popular' ? '-score,-id' : undefined),
@@ -93,7 +95,10 @@ export function useArtListFetch(opts: {
         key: `item-list:${encodeURIComponent(route.fullPath)}:${ordering || 'default'}:${limit}${opts.originalsOnly ? ':orig' : ''}${opts.perCreator ? `:pc${opts.perCreator}` : ''}`,
         // Thinned here rather than in the template so the server payload
         // carries 24 pieces, not the 96 fetched to choose from.
-        ...(opts.perCreator ? {transform: (res: ResponseSharedPage) => thinByCreator(res, effectiveLimit.value, opts.perCreator!)} : {}),
+        ...(opts.perCreator ? {transform: (res: ResponseSharedPage) => thinByCreator(
+            res, effectiveLimit.value, opts.perCreator!,
+            resultsCols.value === 'auto' ? 0 : resultsCols.value,
+        )} : {}),
         // A page may start this list early and render item-list after (home,
         // art page). By default Nuxt's second call aborts the first request and
         // sends its own, and on the server it never reuses one that has
@@ -124,23 +129,40 @@ function isLowEffort(item: {name?: string, id_string?: string}): boolean {
     return sloppyName && DEFAULT_SLUG.test(item.id_string || '')
 }
 
-function thinByCreator(res: ResponseSharedPage, limit: number, cap: number): ResponseSharedPage {
+/** Pick `limit` pieces, newest first within each tier: named pieces, then
+ *  low-effort ones, at most `cap` per creator. When that leaves the page
+ *  short, the cap rises a step at a time rather than the page coming up
+ *  short -- a visitor who set eight columns wants whole rows -- so the fill
+ *  is still spread across creators. With a set column count (`row`), the
+ *  result is cut to whole rows. */
+function thinByCreator(res: ResponseSharedPage, limit: number, cap: number, row = 0): ResponseSharedPage {
     if (!res?.results) return res
     const perUser = new Map<string, number>()
-    const take = (list: typeof res.results, out: typeof res.results) => {
+    const out: typeof res.results = []
+    const picked = new Set<number>()
+    const take = (list: typeof res.results, max: number) => {
         for (const item of list) {
-            if (out.length >= limit) break
+            if (out.length >= limit) return
+            if (picked.has(item.id)) continue
             const who = (item as any).creator?.username || `#${item.id}`
             const n = perUser.get(who) || 0
-            if (n >= cap) continue
+            if (n >= max) continue
             perUser.set(who, n + 1)
+            picked.add(item.id)
             out.push(item)
         }
     }
     const named = res.results.filter(i => !isLowEffort(i))
-    const out: typeof res.results = []
-    take(named, out)
+    const lowEffort = res.results.filter(i => isLowEffort(i))
+    take(named, cap)
     // A slow week: fill up with the low-effort ones, newest first.
-    if (out.length < limit) take(res.results.filter(i => !out.includes(i) && isLowEffort(i)), out)
-    return {...res, results: out}
+    take(lowEffort, cap)
+    // Still short: one more per creator each round, named pieces first. These
+    // go last, after the low-effort ones -- variety first, then fill.
+    for (let max = cap + 1; out.length < limit && picked.size < res.results.length; max++) {
+        take(named, max)
+        take(lowEffort, max)
+    }
+    const whole = row > 0 && out.length >= row ? out.length - (out.length % row) : out.length
+    return {...res, results: out.slice(0, whole)}
 }
