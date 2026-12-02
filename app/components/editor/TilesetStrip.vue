@@ -276,6 +276,7 @@ defineExpose({removeItem, refresh, siblingId})
 
 <template>
   <Widget label class="cstrip" :title="$t('common.tileset')">
+    <template #chip><span class="icon icon-grid"/></template>
     <template #ctl>
       <ui-dropdown-menu>
         <button type="button" class="widget-ctl-btn" :class="{active: boundId != null}" :title="`${$t('c_TilesetStrip.chooseTileset')} (${selectedTitle})`">
