@@ -1930,12 +1930,9 @@
     "cellWidthPx": "セルの幅（px）",
     "clearXRemoveEveryTile": "{x}をクリア — このレイヤーのタイルをすべて消します",
     "clickTheMapToPlaceAPoint": "マップをクリックしてポイントを置きます。",
-    "collapseLayers": "レイヤーを畳む",
     "collection": "コレクション",
-    "currentBrush": "現在のブラシ",
     "editThisTilesetOpensInA": "このタイルセットを編集（新しいタブ）",
     "eraserEOrRightClickDrag": "消しゴム（E） — 右クリックや⌘ドラッグでも",
-    "expandLayers": "レイヤーを開く",
     "exportForGodot": "Godot 4 用に書き出し",
     "exportForGodotHint": "そのまま使える Godot 4 シーン：タイルセット上の TileMapLayer（テレイン・当たり判定・アニメタイル）、スプライト、マーカー",
     "exportForTiled": "Tiled / Phaser 用に書き出し",
@@ -2014,7 +2011,6 @@
     "thisTilesetHasNoTilesYet": "このタイルセットにはまだタイルがありません。追加は",
     "tileGroup": "タイルグループ",
     "tileSourcePickATileset": "タイルの元 — タイルセットを選ぶ",
-    "tileZoom": "タイルの拡大",
     "tiledTmjTilesetPngsLoadsIn": "Tiled の .tmj + タイルセットPNG — Phaser、Tiled、Godot（インポータ経由）、Unity で読み込めます",
     "tilemap": "タイルマップ",
     "tilemapEditor": "タイルマップエディタ",
@@ -2071,7 +2067,8 @@
     "width": "幅",
     "random": "ランダム",
     "none": "なし",
-    "fitMapInView": "マップ全体を表示"
+    "fitMapInView": "マップ全体を表示",
+    "fitSheetToWindow": "シートをウィンドウに合わせる"
   },
   "p_tilesets_editor": {
     "searchTiles": "タイルを検索",

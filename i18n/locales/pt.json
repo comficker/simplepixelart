@@ -1930,12 +1930,9 @@
     "cellWidthPx": "Largura da célula (px)",
     "clearXRemoveEveryTile": "Limpar {x} — remove todos os tiles desta camada",
     "clickTheMapToPlaceAPoint": "Clique no mapa para colocar um ponto.",
-    "collapseLayers": "Recolher as camadas",
     "collection": "coleção",
-    "currentBrush": "Pincel atual",
     "editThisTilesetOpensInA": "Editar este tileset (abre em outra aba)",
     "eraserEOrRightClickDrag": "Borracha (E) — ou clique direito / ⌘+arrastar",
-    "expandLayers": "Expandir as camadas",
     "exportForGodot": "Exportar para Godot 4",
     "exportForGodotHint": "Uma cena do Godot 4 pronta: TileMapLayers no tileset (terrenos, colisão, tiles animados), sprites e marcadores",
     "exportForTiled": "Exportar para Tiled / Phaser",
@@ -2014,7 +2011,6 @@
     "thisTilesetHasNoTilesYet": "Este tileset ainda não tem tiles — adicione alguns no",
     "tileGroup": "Grupo de tiles",
     "tileSourcePickATileset": "Origem dos tiles — escolha um tileset",
-    "tileZoom": "Zoom dos tiles",
     "tiledTmjTilesetPngsLoadsIn": ".tmj do Tiled + PNGs do tileset — carrega no Phaser, Tiled, Godot (via importador) e Unity",
     "tilemap": "Tilemap",
     "tilemapEditor": "Editor de tilemaps",
@@ -2071,7 +2067,8 @@
     "width": "Largura",
     "random": "aleatório",
     "none": "Nenhum",
-    "fitMapInView": "Ajustar o mapa à tela"
+    "fitMapInView": "Ajustar o mapa à tela",
+    "fitSheetToWindow": "Ajustar a folha à janela"
   },
   "p_tilesets_editor": {
     "searchTiles": "Buscar tiles",

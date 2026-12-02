@@ -288,44 +288,83 @@ const zoom = ref(1)
 const stageEl = ref<HTMLElement | null>(null)
 const dispW = computed(() => Math.max(1, Math.round(geom.value.width * zoom.value)))
 const dispH = computed(() => Math.max(1, Math.round(geom.value.height * zoom.value)))
+// Quarter steps, so Fit can fill the free desk: on whole steps a 480px map
+// in a 790px-tall desk sat at 1x with dark bands above and below, and one
+// a touch too big for it dropped to 0.5x.
 function snapScale(s: number): number {
-  return s >= 1 ? Math.max(1, Math.round(s)) : 1 / Math.max(1, Math.round(1 / s))
+  return Math.max(ZMIN, Math.round(s * 4) / 4)
 }
 function setZoom(z: number) { zoom.value = Math.max(ZMIN, Math.min(ZMAX, snapScale(z))) }
 function zoomIn() {
   const s = zoom.value
-  setZoom(s >= 1 ? s + 1 : 1 / Math.max(1, Math.round(1 / s) - 1))
+  setZoom(s >= 1 ? Math.floor(s) + 1 : Math.floor(s * 4) / 4 + 0.25)
 }
 function zoomOut() {
   const s = zoom.value
-  setZoom(s > 1 ? s - 1 : 1 / (Math.round(1 / s) + 1))
+  setZoom(s > 1 ? Math.ceil(s) - 1 : Math.ceil(s * 4) / 4 - 0.25)
 }
+// Fit before the windows are placed would size the map under them; it runs
+// again once they land (the watch on their places below).
+let fitPending = false
 function fitZoom() {
+  if (!k3desk.places['tm-tools']?.placed || !k3desk.places['tm-tiles']?.placed) fitPending = true
   const el = stageEl.value
   const g = geom.value
   if (!el || !g.width || !g.height) { setZoom(1); return }
-  const aw = el.clientWidth - 32, ah = el.clientHeight - 32
+  updateStagePad()
+  const pad = stagePad.value
+  const aw = el.clientWidth - pad.l - pad.r - 32, ah = el.clientHeight - 32
   if (aw <= 0 || ah <= 0) return
   const fit = Math.min(aw / g.width, ah / g.height)
-  zoom.value = Math.max(ZMIN, Math.min(ZMAX, fit >= 1 ? Math.floor(fit) : 1 / Math.ceil(1 / fit)))
+  zoom.value = Math.max(ZMIN, Math.min(ZMAX, Math.floor(fit * 4) / 4))
+}
+
+// The room the open windows take at the desk's sides: the map centres (and
+// Fit sizes it) in the free space between them, not under the Tiles window.
+const stagePad = ref({l: 0, r: 0})
+function updateStagePad() {
+  const desk = deskEl.value
+  if (!desk) return
+  const dw = desk.clientWidth
+  let l = 0, r = 0
+  const WINS: Record<string, string> = {'tm-tools': '.tool-rail', 'tm-tiles': '.tm-tiles-win'}
+  for (const [id, sel] of Object.entries(WINS)) {
+    const p = k3desk.places[id]
+    const el = desk.querySelector<HTMLElement>(sel)
+    if (!p?.placed || p.folded || !el) continue
+    const w = el.offsetWidth
+    if (p.x + w / 2 < dw / 2) l = Math.max(l, p.x + w)
+    else r = Math.max(r, dw - p.x)
+  }
+  // Never squeeze the map below half the desk.
+  if (l + r > dw / 2) { const k = dw / 2 / (l + r); l *= k; r *= k }
+  stagePad.value = {l: Math.round(l), r: Math.round(r)}
 }
 
 // K3 "pixel windows", as the pixel editor: the map fills the desk, and the
 // tools, layers and tiles float over it as windows that drag, fold to a
 // chip and resize (useK3Desk). Wide desks open all three: tools top-left,
-// layers beside them, tiles down the right. Narrow desks open the tools
-// and fold the other two to chips along the top.
+// layers and tiles stacked down the right. Narrow desks open the tools and
+// fold the other two to chips along the top.
 const deskEl = ref<HTMLElement | null>(null)
-const k3desk = provideK3Desk(deskEl, (desk, sizes) => {
+const k3desk = provideK3Desk(deskEl, (desk) => {
   const G = 8
   const CHIP = 44
-  const sz = (id: string) => sizes[id] || {w: 0, h: 0}
   const out: Record<string, {x: number, y: number, folded?: boolean, w?: number, h?: number}> = {}
   out['tm-tools'] = {x: G, y: G}
-  if (desk.w >= 840) {
-    const tilesW = Math.min(320, Math.max(240, Math.round(desk.w * 0.26)))
-    out['tm-tiles'] = {x: desk.w - tilesW - G, y: G, w: tilesW, h: desk.h - 2 * G}
-    out['tm-layers'] = {x: G + sz('tm-tools').w + G, y: G}
+  // 640, not the pixel editor's 840: tiles are what this editor paints with,
+  // so they stay open on a laptop-sized desk.
+  if (desk.w >= 640) {
+    // One column down the right, as the pixel editor stacks its panels:
+    // layers on top, the tiles filling the rest. Tools stay on the left.
+    const colW = Math.min(240, Math.max(200, Math.round(desk.w * 0.2)))
+    const x = desk.w - colW - G
+    // A set height (its list scrolls), not its own: a map with 16 layers
+    // grew the window down over the tiles laid out under its first height.
+    const layersH = 176
+    out['tm-layers'] = {x, y: G, w: colW, h: layersH}
+    const tilesY = G + layersH + G
+    out['tm-tiles'] = {x, y: tilesY, w: colW, h: Math.max(200, desk.h - tilesY - G)}
   } else {
     out['tm-tiles'] = {x: desk.w - G - CHIP, y: G, folded: true}
     out['tm-layers'] = {x: desk.w - 2 * (G + CHIP), y: G, folded: true}
@@ -340,6 +379,20 @@ const k3desk = provideK3Desk(deskEl, (desk, sizes) => {
   if (id === 'tm-layers') return {x: 24, y: (el.querySelector('.tm-layer') as HTMLElement | null)?.offsetHeight || 32}
   return {x: 16, y: 16}
 })
+
+// Placed, folded or opened -- not dragged: moving a window must not slide
+// the map under the pen. Fit takes the windows' new places into account.
+watch(() => ['tm-tools', 'tm-tiles'].map(id => {
+  const p = k3desk.places[id]
+  return p ? `${p.placed}${p.folded}` : ''
+}).join('|'), () => nextTick(() => {
+  if (fitPending && k3desk.places['tm-tools']?.placed && k3desk.places['tm-tiles']?.placed) {
+    fitPending = false
+    fitZoom()
+  } else {
+    updateStagePad()
+  }
+}))
 
 // The tile-in-hand button on the tools opens (or folds) the Tiles window.
 const tilesOpen = computed(() => !k3desk.places['tm-tiles']?.folded)
@@ -358,13 +411,6 @@ const toolChipIcon = computed(() => brush.value === 'erase' ? 'icon-eraser' : `i
 onMounted(() => document.documentElement.classList.add('k3-editor'))
 onBeforeUnmount(() => document.documentElement.classList.remove('k3-editor'))
 
-// Open beside the map on a desk, folded on a phone, where the open list sat
-// across a third of the map. A saved view state wins either way.
-const layersOpen = ref(true)
-onMounted(() => {
-  if (window.matchMedia('(max-width: 767px)').matches) layersOpen.value = false
-})
-
 const viewKey = () => `tm_view:${world.value?.id_string || 'freestyle'}`
 function saveViewState() {
   if (typeof localStorage === 'undefined') return
@@ -372,7 +418,6 @@ function saveViewState() {
     localStorage.setItem(viewKey(), JSON.stringify({
       t: Date.now(),
       zoom: zoom.value,
-      layersOpen: layersOpen.value,
       tool: tool.value,
       brushSize: brushSize.value,
       sl: stageEl.value?.scrollLeft || 0,
@@ -387,7 +432,6 @@ function restoreViewState(): boolean {
   try { v = JSON.parse(localStorage.getItem(viewKey()) || 'null') } catch {  }
   if (!v) return false
   if (typeof v.zoom === 'number') zoom.value = Math.max(ZMIN, Math.min(ZMAX, v.zoom))
-  if (typeof v.layersOpen === 'boolean') layersOpen.value = v.layersOpen
   if (['paint', 'select', 'fill', 'line', 'rect', 'pick'].includes(v.tool)) {
     tool.value = (v.tool === 'select' && config.mode !== 'grid') ? 'paint' : v.tool
   }
@@ -399,7 +443,7 @@ function restoreViewState(): boolean {
   })
   return true
 }
-watch([zoom, layersOpen, tool, brushSize], () => debouncedViewSave())
+watch([zoom, tool, brushSize], () => debouncedViewSave())
 
 const localThumbs = reactive<Record<string, string>>({})
 const tileRev = ref(0)
@@ -479,7 +523,40 @@ const TILE_ZOOM_KEY = 'spa_tilemap_tile_zoom'
 const tileZoomPref = ref<number | null>(null)
 const tileZoom = computed(() => tileZoomPref.value
     ?? Math.min(TILE_ZOOM_MAX, Math.max(1, Math.round(32 / Math.max(1, config.cellW)))))
-const sheetZoom = tileZoom
+// The sheet's zoom: the chosen step, or -- with Fit on -- the quarter step
+// that shows the whole sheet across the window (a 1365-tile sheet at 1x ran
+// off the right edge, and a tile picked there was out of sight). Fit never
+// zooms past the chosen step, so it is on unless turned off: a small sheet
+// looks the same either way. Settled each time the sheet is built.
+const TILE_FIT_KEY = 'spa_tilemap_tile_fit'
+const SHEET_MIN_CELL_PX = 12
+const tileFit = ref(true)
+let sheetZ = 1
+const sheetZoom = {get value() { return sheetZ }}
+function toggleTileFit() {
+  tileFit.value = !tileFit.value
+  try { localStorage.setItem(TILE_FIT_KEY, tileFit.value ? '1' : '0') } catch { /* private mode */ }
+}
+watch(tileFit, () => { sheet = null; nextTick(scheduleSheet) })
+let sheetWrapRo: ResizeObserver | null = null
+let sheetWrapEl: HTMLElement | null = null
+let sheetWrapW = 0
+onMounted(() => {
+  try { tileFit.value = localStorage.getItem(TILE_FIT_KEY) !== '0' } catch { /* private mode */ }
+})
+onBeforeUnmount(() => sheetWrapRo?.disconnect())
+
+// The sheet's "click a tile, drag a stamp" line shows until the first pick.
+const SHEET_HINT_KEY = 'spa_tilemap_sheet_hint_seen'
+const sheetHintSeen = ref(false)
+onMounted(() => {
+  try { sheetHintSeen.value = localStorage.getItem(SHEET_HINT_KEY) === '1' } catch { /* private mode */ }
+})
+function markSheetHintSeen() {
+  if (sheetHintSeen.value) return
+  sheetHintSeen.value = true
+  try { localStorage.setItem(SHEET_HINT_KEY, '1') } catch { /* private mode */ }
+}
 function setTileZoom(z: number) {
   tileZoomPref.value = Math.min(TILE_ZOOM_MAX, Math.max(1, z))
   try { localStorage.setItem(TILE_ZOOM_KEY, String(tileZoomPref.value)) } catch { /* private mode */ }
@@ -532,6 +609,27 @@ function buildSheet(g: TileBrowseGroup) {
   sheet = {group: g, rects, w, h, drawn: new Set()}
   const cv = sheetEl.value
   if (!cv) return
+  const wrap = cv.parentElement
+  if (wrap && typeof ResizeObserver !== 'undefined' && sheetWrapEl !== wrap) {
+    sheetWrapRo?.disconnect()
+    sheetWrapEl = wrap
+    sheetWrapRo = new ResizeObserver(() => {
+      const w = wrap.clientWidth
+      if (!tileFit.value || Math.abs(w - sheetWrapW) < 2) return
+      sheetWrapW = w
+      sheet = null
+      scheduleSheet()
+    })
+    sheetWrapRo.observe(wrap)
+  }
+  sheetWrapW = wrap?.clientWidth || 0
+  // Never below 12 screen px a cell: a 16px tile fitted down to 8px could not
+  // be told apart, let alone picked. A sheet still too wide scrolls across.
+  const cellPx = Number(tilesetMeta.value?.cell?.w) || config.cellW
+  const minZ = Math.ceil((SHEET_MIN_CELL_PX / Math.max(1, cellPx)) * 4) / 4
+  sheetZ = tileFit.value && sheetWrapW
+      ? Math.min(tileZoom.value, Math.max(minZ, Math.floor((sheetWrapW / w) * 4) / 4))
+      : tileZoom.value
   const z = sheetZoom.value
   // Device pixels are not multiplied in: at a whole-number zoom the browser's
   // pixelated upscale is already exact, and the canvas is a quarter the size.
@@ -717,6 +815,7 @@ function onSheetUp(e: PointerEvent) {
   const g = sheetGroup.value
   if (!d || !g || !sheet) return
   const {c0, c1, r0, r1} = dragCells(d)
+  markSheetHintSeen()
   if (c0 === c1 && r0 === r1) {
     const id = sheetTileAt(e)
     if (id != null) pickBrush(id)
@@ -2622,6 +2721,10 @@ const faq = computed(() => [
                   <button class="file-menu-item" @click="exportJSON">
                     <span class="icon icon-download"/><span>{{ $t('common.exportJson') }}</span>
                   </button>
+                  <div class="file-menu-sep"/>
+                  <button class="file-menu-item" @click="k3desk.resetLayout()">
+                    <span class="icon icon-window-maximize"/><span>{{ $t('c_PXEditor.resetWindowLayout') }}</span>
+                  </button>
                 </div>
               </template>
             </ui-dropdown-menu>
@@ -2696,6 +2799,11 @@ const faq = computed(() => [
           </div>
 
           <div class="toolbar-end">
+            <ui-tooltip v-if="world" :text="$t('p_tilemaps_editor.openThisWorldSPublicPage')">
+              <NuxtLinkLocale :to="`/worlds/${world.id_string}`" class="toolbar-btn" :aria-label="$t('common.openPublicPage')">
+                <span class="icon icon-link"/>
+              </NuxtLinkLocale>
+            </ui-tooltip>
             <ui-tooltip :text="$t('p_tilemaps_editor.clearXRemoveEveryTile', {x: activeLayer?.name || $t('common.scope_layer')})">
               <button
                   class="toolbar-btn"
@@ -2733,7 +2841,7 @@ const faq = computed(() => [
 
     <div v-else ref="deskEl" class="tm-editor editor-body k3-desk">
       <div class="tm-desk-stage">
-          <div ref="stageEl" class="tm-stage no-scrollbar" @scroll.passive="debouncedViewSave()">
+          <div ref="stageEl" class="tm-stage no-scrollbar" :style="{paddingLeft: `${stagePad.l + 20}px`, paddingRight: `${stagePad.r + 20}px`}" @scroll.passive="debouncedViewSave()">
           <div v-if="loadingDetail" class="skeleton skel-board"/>
 
           <template v-else>
@@ -2756,13 +2864,6 @@ const faq = computed(() => [
                 <span>{{ $t('p_tilemaps_editor.loadingTiles') }}</span>
               </div>
             </transition>
-            <div v-if="world" class="tm-stage-fab">
-              <ui-tooltip :text="$t('p_tilemaps_editor.openThisWorldSPublicPage')" position="left">
-                <NuxtLinkLocale :to="`/worlds/${world.id_string}`" class="tm-stage-fab-btn" :aria-label="$t('common.openPublicPage')">
-                  <span class="icon icon-link"/>
-                </NuxtLinkLocale>
-              </ui-tooltip>
-            </div>
           </template>
         </div>
       </div>
@@ -2925,59 +3026,106 @@ const faq = computed(() => [
           <img v-if="currentBrush.src" :src="currentBrush.src" alt="" class="k3-chip-thumb">
           <span v-else class="icon icon-grid"/>
         </template>
+        <template #ctl>
+          <div class="widget-ctl-group">
+            <button
+                v-if="sheetGroup"
+                type="button"
+                class="widget-ctl-btn tm-fit-btn"
+                :class="{active: tileFit}"
+                :aria-pressed="tileFit"
+                :title="$t('p_tilemaps_editor.fitSheetToWindow')"
+                :aria-label="$t('p_tilemaps_editor.fitSheetToWindow')"
+                @click="toggleTileFit"
+            >{{ $t('common.fit') }}</button>
+            <button
+                type="button"
+                class="widget-ctl-btn"
+                :disabled="(tileFit && !!sheetGroup) || tileZoom <= 1"
+                :title="`${$t('common.zoomOut')} (${tileZoom}×)`"
+                :aria-label="$t('common.zoomOut')"
+                @click="setTileZoom(tileZoom - 1)"
+            ><span class="icon icon-zoom-out"/></button>
+            <button
+                type="button"
+                class="widget-ctl-btn"
+                :disabled="(tileFit && !!sheetGroup) || tileZoom >= TILE_ZOOM_MAX"
+                :title="`${$t('common.zoomIn')} (${tileZoom}×)`"
+                :aria-label="$t('common.zoomIn')"
+                @click="setTileZoom(tileZoom + 1)"
+            ><span class="icon icon-zoom-in"/></button>
+            <button
+                v-if="hasTilesSource && paletteMode === 'tiles'"
+                type="button"
+                class="widget-ctl-btn"
+                :title="$t('p_tilemaps_editor.refreshTilesReloadTheArtAfter')"
+                :aria-label="$t('p_tilemaps_editor.refreshTiles')"
+                @click="refreshTiles"
+            ><span class="icon icon-sync"/></button>
+          </div>
+        </template>
       <div class="tm-tilesbar" :style="{'--tm-tile': `${tileBtnPx}px`}">
         <div class="tm-tp-head">
-          <div v-if="hasSeg" class="tm-seg tm-palette-seg">
-            <button :class="{active: paletteTab === 'tiles'}" @click="paletteTab = 'tiles'">
-              <span class="icon icon-grid"/> {{ $t('common.tiles') }}
-            </button>
-            <button :class="{active: paletteTab === 'search'}" :title="$t('p_tilemaps_editor.paintWithAnyPublicPixelArt')" @click="paletteTab = 'search'">
-              <span class="icon icon-search"/> {{ $t('p_tilemaps_editor.search') }}
-            </button>
+          <div class="tm-tp-row">
+            <div v-if="hasSeg" class="tm-seg tm-palette-seg" role="group">
+              <button
+                  :class="{active: paletteTab === 'tiles'}"
+                  :title="$t('common.tiles')"
+                  :aria-label="$t('common.tiles')"
+                  :aria-pressed="paletteTab === 'tiles'"
+                  @click="paletteTab = 'tiles'"
+              ><span class="icon icon-grid"/></button>
+              <button
+                  :class="{active: paletteTab === 'search'}"
+                  :title="$t('p_tilemaps_editor.paintWithAnyPublicPixelArt')"
+                  :aria-label="$t('p_tilemaps_editor.search')"
+                  :aria-pressed="paletteTab === 'search'"
+                  @click="paletteTab = 'search'"
+              ><span class="icon icon-search"/></button>
+            </div>
+            <template v-if="hasSeg && paletteTab === 'tiles'">
+              <select
+                  class="tm-world-select tm-src-select"
+                  :value="paletteId"
+                  :title="$t('p_tilemaps_editor.tileSourcePickATileset')"
+                  @change="onSourceSelect(($event.target as HTMLSelectElement).value, $event.target as HTMLSelectElement)"
+              >
+                <option value="">{{ $t('p_tilemaps_editor.freeStyleSearchAnyArt') }}</option>
+                <option v-for="t in myTilesets" :key="t.id_string" :value="t.id_string">
+                  {{ $t('p_tilemaps_editor.tilesetOption', {name: t.name, count: t.count}, t.count) }}
+                </option>
+                <option value="__manage__">{{ $t('p_tilemaps_editor.manageTilesets') }}</option>
+              </select>
+              <a
+                  v-if="editTilesetUrl"
+                  :href="editTilesetUrl"
+                  target="_blank"
+                  rel="noopener"
+                  class="tm-pager-btn"
+                  :title="$t('p_tilemaps_editor.editThisTilesetOpensInA')"
+                  :aria-label="$t('common.editTileset')"
+              ><span class="icon icon-pen"/></a>
+            </template>
+            <div v-if="paletteMode === 'search'" class="tm-search">
+              <span class="icon icon-search"/>
+              <input
+                  v-model="searchQuery"
+                  type="search"
+                  :placeholder="$t('p_tilemaps_editor.searchPixelArt')"
+                  @input="onSearchInput"
+                  @keydown.enter.prevent="runSearch(1)"
+              />
+            </div>
           </div>
-          <div v-if="hasSeg && paletteTab === 'tiles'" class="tm-tp-row">
-            <select
-                class="tm-world-select tm-src-select"
-                :value="paletteId"
-                :title="$t('p_tilemaps_editor.tileSourcePickATileset')"
-                @change="onSourceSelect(($event.target as HTMLSelectElement).value, $event.target as HTMLSelectElement)"
-            >
-              <option value="">{{ $t('p_tilemaps_editor.freeStyleSearchAnyArt') }}</option>
-              <option v-for="t in myTilesets" :key="t.id_string" :value="t.id_string">
-                {{ $t('p_tilemaps_editor.tilesetOption', {name: t.name, count: t.count}, t.count) }}
-              </option>
-              <option value="__manage__">{{ $t('p_tilemaps_editor.manageTilesets') }}</option>
-            </select>
-            <a
-                v-if="editTilesetUrl"
-                :href="editTilesetUrl"
-                target="_blank"
-                rel="noopener"
-                class="tm-pager-btn"
-                :title="$t('p_tilemaps_editor.editThisTilesetOpensInA')"
-                :aria-label="$t('common.editTileset')"
-            ><span class="icon icon-pen"/></a>
-          </div>
-          <div v-if="paletteMode === 'search'" class="tm-search">
-            <span class="icon icon-search"/>
-            <input
-                v-model="searchQuery"
-                type="search"
-                :placeholder="$t('p_tilemaps_editor.searchPixelArt')"
-                @input="onSearchInput"
-                @keydown.enter.prevent="runSearch(1)"
-            />
-          </div>
-          <div class="tm-tp-current" :aria-label="$t('p_tilemaps_editor.currentBrush')">
-            <span class="tm-tp-current-thumb">
-              <img v-if="currentBrush.src" :src="currentBrush.src" alt="">
-              <span v-else class="icon" :class="currentBrush.icon"/>
-            </span>
-            <span class="tm-tp-current-text">
-              <span class="tm-tp-current-name">{{ currentBrush.name }}</span>
-              <span class="tm-tp-current-kind">{{ currentBrush.kind }}</span>
-            </span>
-          </div>
+          <select
+              v-if="paletteMode === 'tiles' && browseGroups.length > 1"
+              v-model="tileGroupId"
+              class="tm-world-select tm-src-select tm-tp-group"
+              :title="$t('p_tilemaps_editor.tileGroup')"
+          >
+            <option v-for="g in browseGroups" :key="g.id" :value="g.id">{{ g.name }} ({{ g.tiles.length }})</option>
+            <option value="">{{ $t('p_tilemaps_editor.allTilesN', {count: items.length}) }}</option>
+          </select>
         </div>
 
         <section v-if="paletteMode === 'tiles' && (terrains.length || variantGroups.length || stamp)" class="tm-tp-sec">
@@ -3021,31 +3169,7 @@ const faq = computed(() => [
         </section>
 
         <section class="tm-tp-sec">
-          <div class="tm-tp-row">
-            <span class="tm-label">{{ $t('common.tiles') }}</span>
-            <div class="tm-tp-zoom" role="group" :aria-label="$t('p_tilemaps_editor.tileZoom')">
-              <button class="tm-pager-btn" :disabled="tileZoom <= 1" :aria-label="$t('common.zoomOut')" @click="setTileZoom(tileZoom - 1)">−</button>
-              <span class="tm-tp-zoom-val">{{ tileZoom }}×</span>
-              <button class="tm-pager-btn" :disabled="tileZoom >= TILE_ZOOM_MAX" :aria-label="$t('common.zoomIn')" @click="setTileZoom(tileZoom + 1)">+</button>
-            </div>
-            <button
-                v-if="hasTilesSource && paletteMode === 'tiles'"
-                class="tm-pager-btn"
-                :title="$t('p_tilemaps_editor.refreshTilesReloadTheArtAfter')"
-                :aria-label="$t('p_tilemaps_editor.refreshTiles')"
-                @click="refreshTiles"
-            ><span class="icon icon-sync"/></button>
-          </div>
-          <select
-              v-if="paletteMode === 'tiles' && browseGroups.length > 1"
-              v-model="tileGroupId"
-              class="tm-world-select tm-src-select tm-tp-group"
-              :title="$t('p_tilemaps_editor.tileGroup')"
-          >
-            <option v-for="g in browseGroups" :key="g.id" :value="g.id">{{ g.name }} ({{ g.tiles.length }})</option>
-            <option value="">{{ $t('p_tilemaps_editor.allTilesN', {count: items.length}) }}</option>
-          </select>
-          <p v-if="sheetGroup && !paletteLoading" class="tm-hint">{{ $t('p_tilemaps_editor.sheetHint') }}</p>
+          <p v-if="sheetGroup && !paletteLoading && !sheetHintSeen" class="tm-hint">{{ $t('p_tilemaps_editor.sheetHint') }}</p>
 
           <div v-if="paletteLoading" class="tm-tiles-grid">
             <div v-for="n in 12" :key="n" class="skeleton tm-tile-skel"/>
@@ -3306,8 +3430,6 @@ const faq = computed(() => [
 
 .tm-editor, .tm-skeleton { touch-action: pan-x pan-y; }
 
-.tm-palette-seg button { flex: 1; }
-
 .tm-src-select {
   max-width: 100%;
 }
@@ -3340,18 +3462,60 @@ const faq = computed(() => [
 .tm-tiles-tool-img { width: 100%; height: 100%; object-fit: contain; image-rendering: pixelated; }
 
 /* Window widths until the visitor resizes them. */
-.k3-desk .tm-layers-win.k3-win { width: 260px; }
-.k3-desk .tm-tiles-win.k3-win { width: 280px; }
-.tm-layers-win .tm-layers { max-height: none; }
+.k3-desk :is(.tm-layers-win, .tm-tiles-win).k3-win { width: 220px; }
 
-/* Inside its window the picker drops its own frame; the window body scrolls. */
-.tm-tiles-win .tm-tilesbar { padding: 0; gap: var(--space-2); }
-.tm-tiles-win .tm-tp-head {
-  position: sticky; top: 0;
-  margin: 0; padding: 0 0 var(--space-2);
-  background: var(--surface);
-}
+/* Inside a window the sheet and grid drop their own frames and scroll
+   with the window body. */
+.tm-layers-win .tm-objects { margin-top: 8px; }
 .tm-tiles-win :is(.tm-sheet-wrap, .tm-tiles-grid) { max-height: none; overflow-y: visible; }
+.tm-tiles-win .tm-sheet-wrap { background: transparent; box-shadow: none; border-radius: 0; }
+
+/* Scrollbars in the windows (the sheet across, with Fit off; the lists
+   down): thin, the grip's colour on no track, square -- not the browser's
+   grey bar in a cream window. */
+/* .widget-body belongs to the Widget component, hence :deep. */
+:is(.tm-tiles-win, .tm-layers-win) :deep(.widget-body),
+.tm-sheet-wrap {
+  scrollbar-width: thin;
+  scrollbar-color: var(--k3-grip) transparent;
+}
+:is(.tm-tiles-win, .tm-layers-win) :deep(.widget-body::-webkit-scrollbar),
+.tm-sheet-wrap::-webkit-scrollbar { width: 6px; height: 6px; }
+:is(.tm-tiles-win, .tm-layers-win) :deep(.widget-body::-webkit-scrollbar-track),
+.tm-sheet-wrap::-webkit-scrollbar-track { background: transparent; }
+:is(.tm-tiles-win, .tm-layers-win) :deep(.widget-body::-webkit-scrollbar-thumb),
+.tm-sheet-wrap::-webkit-scrollbar-thumb { background: var(--k3-grip); border-radius: 0; }
+
+/* The window's controls in K3 dress: square, a 2px ink edge on cream, the
+   pressed one in the accent. One disabled look for all of them. */
+.tm-tiles-win .tm-seg {
+  flex: none; height: var(--tm-ctl); padding: 0; gap: 0;
+  background: transparent; border-radius: 0;
+}
+.tm-tiles-win .tm-seg button {
+  width: var(--tm-ctl); padding: 0;
+  border: 2px solid var(--k3-ink); border-radius: 0;
+  background: var(--k3-light); color: var(--k3-ink);
+  box-shadow: none;
+}
+.tm-tiles-win .tm-seg button + button { border-left: 0; }
+.tm-tiles-win .tm-seg button.active { background: var(--k3-accent); }
+.tm-tiles-win :is(.tm-world-select, .tm-search, .tm-pager-btn) {
+  height: var(--tm-ctl);
+  border: 2px solid var(--k3-ink); border-radius: 0;
+  background-color: var(--k3-light); color: var(--k3-ink);
+}
+.tm-tiles-win :is(.tm-world-select, .tm-search input) { font-size: var(--text-2xs); font-weight: 600; }
+.tm-tiles-win .tm-world-select { padding-left: var(--space-2); }
+.tm-tiles-win :is(.tm-seg, .tm-pager-btn, .tm-search) .icon { width: var(--icon-sm); height: var(--icon-sm); }
+.tm-tiles-win .tm-hint { font-size: var(--text-2xs); line-height: 1.4; }
+.tm-tiles-win .tm-search { flex: 1; min-width: 0; margin: 0; }
+.tm-tiles-win .tm-pager-btn { width: var(--tm-ctl); flex: none; }
+.tm-tiles-win .tm-pager-btn:disabled,
+.tm-tiles-win .widget-ctl-btn:disabled { opacity: 0.35; cursor: default; }
+/* Text, not a glyph: it speaks the band's pixel face, as the title does. */
+.tm-fit-btn { width: auto; text-transform: uppercase; }
+
 
 /* A phone pinches to zoom; the steps gave their room to Fit and to flipping
    the tile in hand, which ran off the bar. */
@@ -3424,112 +3588,64 @@ const faq = computed(() => [
 
 .tm-hint { font-size: var(--text-xs); color: var(--muted); margin: 0; }
 
-.tm-layers {
-  display: flex; flex-direction: column; gap: 2px;
-
-  max-height: 106px; overflow-y: auto;
-  border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 3px;
-}
+/* The Layers window is the frame and scrolls the list. */
+.tm-layers { display: flex; flex-direction: column; gap: 2px; }
 .tm-objects .tm-layer-input { flex: 1; min-width: 0; }
-.tm-objects-empty { margin: 0; padding: var(--space-1) var(--space-2); }
+.tm-objects-empty { margin: 0; padding: 4px; }
+/* Layer rows, as the pixel editor's K3 layers: small type, small muted
+   glyphs that turn ink only when their setting is on, the active row in the
+   accent. Move and delete show on hover and on the active row. */
 .tm-layer {
-  display: flex; align-items: center; gap: var(--space-2);
-  padding: var(--space-2) var(--space-2); border-radius: calc(var(--radius-sm) - 2px);
-  cursor: pointer; font-size: var(--text-xs); color: var(--foreground);
+  display: flex; align-items: center; gap: 4px;
+  min-height: 28px; padding: 0 4px;
+  cursor: pointer; font-size: var(--text-2xs); color: var(--foreground);
 }
-.tm-layer:hover { background: var(--surface-2); }
-.tm-layer.active { background: color-mix(in oklab, var(--primary) 12%, var(--surface)); }
+@media (hover: hover) and (pointer: fine) {
+  .tm-layer:hover { background: var(--k3-paper); }
+}
+.tm-layer.active { background: var(--k3-accent); }
 .tm-layer.hidden .tm-layer-name, .tm-layer.hidden .tm-layer-count { opacity: 0.45; }
-.tm-layer-eye {
-  width: 22px; height: 22px; flex: none; display: inline-flex; align-items: center; justify-content: center;
-  border: 0; background: transparent; cursor: pointer; color: var(--muted); border-radius: var(--radius-sm);
+:is(.tm-layer-eye, .tm-layer-kind, .tm-la-btn) {
+  width: 18px; height: 18px; flex: none; display: inline-flex; align-items: center; justify-content: center;
+  padding: 0; border: 0; background: transparent; cursor: pointer; color: var(--muted);
 }
-.tm-layer-eye:hover { color: var(--foreground); background: var(--surface-2); }
-.tm-layer-kind {
-  width: 20px; height: 20px; flex: none; display: inline-flex; align-items: center; justify-content: center;
-  border: 0; background: transparent; cursor: pointer; color: var(--muted); border-radius: var(--radius-sm); font-size: 0.82em;
-}
-.tm-layer-kind:hover { color: var(--foreground); background: var(--surface-2); }
-.tm-layer.active .tm-layer-kind { color: var(--primary); }
-
-.tm-layer-ysort { color: var(--muted); }
-.tm-layer-ysort.tm-layer-ysort-on,
-.tm-layer.active .tm-layer-ysort.tm-layer-ysort-on { color: var(--primary); }
-.tm-layer.active .tm-layer-ysort:not(.tm-layer-ysort-on) { color: var(--muted); }
+:is(.tm-layer-eye, .tm-layer-kind, .tm-la-btn) .icon { width: var(--icon-sm); height: var(--icon-sm); }
+:is(.tm-layer-eye, .tm-layer-kind, .tm-la-btn):hover:not(:disabled) { color: var(--foreground); }
+.tm-layer-ysort.tm-layer-ysort-on { color: var(--foreground); }
+.tm-la-btn:disabled { visibility: hidden; }
+.tm-la-btn.danger:hover:not(:disabled) { color: var(--danger); }
 .tm-layer-name { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-weight: 600; }
 .tm-layer-input {
-  flex: 1; min-width: 0; height: 22px; padding: 0 var(--space-1);
-  border: 1px solid var(--primary); border-radius: var(--radius-sm); background: var(--surface);
-  font-weight: 600; font-size: var(--text-xs); color: var(--foreground); outline: none;
+  flex: 1; min-width: 0; height: 20px; padding: 0 var(--space-1);
+  border: 2px solid var(--k3-ink); border-radius: 0; background: var(--k3-light);
+  font-weight: 600; font-size: var(--text-2xs); color: var(--foreground); outline: none;
 }
-.tm-layer-count { font-size: var(--text-2xs); color: var(--muted); flex: none; }
-
-.tm-layer-add {
-  display: inline-flex; align-items: center; gap: var(--space-1); height: 22px; padding: 0 var(--space-3);
-  border: 1px solid var(--border); background: transparent; border-radius: var(--radius-pill);
-  cursor: pointer; font-size: var(--text-2xs); font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase;
-  color: var(--foreground);
-}
-.tm-layer-add:hover:not(:disabled) { color: var(--primary); }
-.tm-layer-add:disabled { opacity: 0.4; cursor: default; }
+.tm-layer-count { font-size: var(--text-2xs); color: var(--muted); flex: none; font-variant-numeric: tabular-nums; }
 
 .tm-layer-actions { display: none; align-items: center; gap: 2px; flex: none; }
 .tm-layer:hover .tm-layer-actions, .tm-layer.active .tm-layer-actions { display: flex; }
 .tm-layer:hover .tm-layer-count, .tm-layer.active .tm-layer-count { display: none; }
-.tm-la-btn {
-  width: 20px; height: 20px; flex: none; display: inline-flex; align-items: center; justify-content: center;
-  border: 0; background: transparent; border-radius: var(--radius-sm); cursor: pointer; color: var(--muted);
-}
-.tm-la-btn:hover:not(:disabled) { background: var(--surface-2); color: var(--foreground); }
-.tm-la-btn:disabled { opacity: 0.3; cursor: default; }
-.tm-la-btn.danger:hover:not(:disabled) { color: #ef4444; }
 
+/* The tile picker, inside the Tiles window. One spacing scale, the K3
+   gutter: 8px between blocks, 4px between the controls of a row and under
+   a section label; every control 26px tall. The window is the frame and its
+   body scrolls, so the picker adds no padding or rules of its own. */
 .tm-tilesbar {
-  --tm-ctl: 34px;
-  display: flex; flex-direction: column; gap: var(--space-3);
-  padding: var(--space-3);
+  --tm-ctl: 26px;
+  display: flex; flex-direction: column; gap: 8px;
 }
-/* The source, the search and the brush in hand stay put while a long list
-   of tiles scrolls under them. */
+/* The source and the search stay put while a long sheet scrolls under.
+   The picker's gap spaces it from what follows; it adds none of its own. */
 .tm-tp-head {
-  position: sticky; top: calc(var(--space-3) * -1); z-index: 1;
-  display: flex; flex-direction: column; gap: var(--space-2);
-  margin: calc(var(--space-3) * -1) calc(var(--space-3) * -1) 0;
-  padding: var(--space-3);
+  position: sticky; top: 0; z-index: 1;
+  display: flex; flex-direction: column; gap: 4px;
   background: var(--surface);
-  border-bottom: 1px solid var(--border);
 }
-.tm-tp-head .tm-search { margin-bottom: 0; }
-.tm-tp-row { display: flex; align-items: center; gap: var(--space-2); }
+.tm-tp-row { display: flex; align-items: center; gap: 4px; }
 .tm-tp-row > .tm-src-select { flex: 1 1 0; min-width: 0; max-width: none; }
-.tm-tp-row > .tm-label { margin-right: auto; }
-.tm-tp-group { width: 100%; max-width: none; }
+.tm-tp-group { flex: none; width: 100%; max-width: none; }
 
-/* The brush in hand: what a click on the map will place. */
-.tm-tp-current {
-  display: flex; align-items: center; gap: var(--space-3);
-  padding: var(--space-2);
-  border-radius: var(--radius-sm);
-  background: var(--surface-2);
-}
-.tm-tp-current-thumb {
-  display: inline-flex; align-items: center; justify-content: center; flex: none;
-  width: calc(var(--space-6) + var(--space-4)); height: calc(var(--space-6) + var(--space-4));
-  border-radius: var(--radius-sm);
-  background: var(--surface);
-  box-shadow: inset 0 0 0 1px var(--border);
-  color: var(--primary);
-}
-.tm-tp-current-thumb img { width: 100%; height: 100%; padding: var(--space-1); object-fit: contain; image-rendering: pixelated; }
-.tm-tp-current-text { display: flex; flex-direction: column; min-width: 0; }
-.tm-tp-current-name {
-  font-size: var(--text-sm); font-weight: 600; color: var(--foreground);
-  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
-}
-.tm-tp-current-kind { font-size: var(--text-2xs); color: var(--muted); }
-
-.tm-tp-sec { display: flex; flex-direction: column; gap: var(--space-2); }
-.tm-tp-sec + .tm-tp-sec { padding-top: var(--space-3); border-top: 1px solid var(--border); }
+.tm-tp-sec { display: flex; flex-direction: column; gap: 4px; }
 
 /* Brushes carry their names: the auto-tile and random ones are picked by
    what they paint, and an 8px caption under an icon could not be read. */
@@ -3559,31 +3675,30 @@ const faq = computed(() => [
   font-family: inherit;
 }
 
-.tm-brushes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-2); }
+.tm-brushes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; }
+/* The K3 control dress, as the window's other buttons; the brush in hand
+   in the accent. */
 .tm-brush {
-  display: flex; align-items: center; gap: var(--space-2); min-width: 0;
-  height: var(--tm-ctl, 34px); padding: 0 var(--space-2);
-  border: 0; border-radius: var(--radius-sm);
-  background: var(--surface-2); color: var(--foreground);
-  box-shadow: inset 0 0 0 1px var(--border);
-  font-size: var(--text-xs); font-weight: 600; text-align: left; cursor: pointer;
-  transition: box-shadow var(--transition);
+  display: flex; align-items: center; gap: 4px; min-width: 0;
+  height: var(--tm-ctl, 26px); padding: 0 6px;
+  border: 2px solid var(--k3-ink); border-radius: 0;
+  background: var(--k3-light); color: var(--k3-ink);
+  font-size: var(--text-2xs); font-weight: 600; text-align: left; cursor: pointer;
 }
-.tm-brush img { width: var(--icon-lg); height: var(--icon-lg); flex: none; object-fit: contain; image-rendering: pixelated; }
-.tm-brush .icon { color: var(--primary); }
+.tm-brush img { width: var(--icon-md); height: var(--icon-md); flex: none; object-fit: contain; image-rendering: pixelated; }
+.tm-brush .icon { width: var(--icon-sm); height: var(--icon-sm); flex: none; }
 .tm-brush-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.tm-brush.active { box-shadow: inset 0 0 0 2px var(--primary); color: var(--primary); }
+.tm-brush.active { background: var(--k3-accent); }
 @media (hover: hover) and (pointer: fine) {
-  .tm-brush:not(.active):hover { box-shadow: inset 0 0 0 1px var(--muted); }
+  .tm-brush:not(.active):hover { background: var(--k3-paper); }
 }
 
-.tm-tp-zoom { display: flex; align-items: center; gap: var(--space-1); }
 .tm-tp-zoom-val {
   min-width: var(--space-6); text-align: center;
   font-size: var(--text-xs); font-weight: 600; font-variant-numeric: tabular-nums; color: var(--muted);
 }
 .tm-tiles-grid {
-  display: grid; gap: var(--space-2); padding: 2px;
+  display: grid; gap: 4px; padding: 2px;
   grid-template-columns: repeat(auto-fill, minmax(var(--tm-tile, calc(var(--space-6) * 2)), 1fr));
 }
 .tm-tiles-grid:empty { display: none; }
@@ -3599,16 +3714,23 @@ const faq = computed(() => [
 .tm-sheet { display: block; max-width: none; image-rendering: pixelated; cursor: pointer; }
 /* Same indigo as the board's own hover, so the two read as one tool. Moved
    by transform from script; never in the way of the pointer. */
+/* Marks on the sheet in the K3 ink, with a light inner line so they read on
+   dark tiles as well as light ones; the picked tile also takes the accent. */
 .tm-sheet-mark {
   display: none; position: absolute; top: 0; left: 0; pointer-events: none;
-  box-shadow: inset 0 0 0 2px rgba(99, 102, 241, 0.6);
-  background: rgba(99, 102, 241, 0.18);
+  box-shadow: inset 0 0 0 1px var(--k3-ink), inset 0 0 0 2px var(--k3-light);
 }
-.tm-sheet-mark.is-pick { box-shadow: inset 0 0 0 2px rgb(99, 102, 241); background: rgba(99, 102, 241, 0.12); }
-.tm-sheet-mark.is-drag { box-shadow: inset 0 0 0 2px rgba(99, 102, 241, 0.9); }
+.tm-sheet-mark.is-pick {
+  box-shadow: inset 0 0 0 2px var(--k3-ink), inset 0 0 0 3px var(--k3-light);
+  background: color-mix(in srgb, var(--k3-accent) 35%, transparent);
+}
+.tm-sheet-mark.is-drag {
+  box-shadow: inset 0 0 0 2px var(--k3-ink), inset 0 0 0 3px var(--k3-light);
+  background: color-mix(in srgb, var(--k3-accent) 25%, transparent);
+}
 .tm-tiles-empty { grid-column: 1 / -1; margin: 0; }
 
-.tm-pager { display: flex; align-items: center; justify-content: center; gap: var(--space-2); }
+.tm-pager { display: flex; align-items: center; justify-content: center; gap: 4px; }
 .tm-pager-btn {
   width: var(--tm-ctl, 34px); height: var(--tm-ctl, 34px);
   display: inline-flex; align-items: center; justify-content: center;
@@ -3617,22 +3739,22 @@ const faq = computed(() => [
 }
 .tm-pager-btn:disabled { opacity: 0.4; cursor: default; }
 
+/* Tile buttons (search and plain lists): K3 cells, the one in hand in the
+   accent with the ink edge. */
 .tm-tile {
   aspect-ratio: 1; display: flex; align-items: center; justify-content: center;
-  padding: var(--space-1); border: 0; border-radius: var(--radius-sm);
-  background: var(--surface-2); cursor: pointer; overflow: hidden; color: var(--muted);
-  box-shadow: inset 0 0 0 1px var(--border);
-  transition: box-shadow var(--transition);
+  padding: 2px; border: 0; border-radius: 0;
+  background: var(--k3-light); cursor: pointer; overflow: hidden; color: var(--muted);
+  box-shadow: inset 0 0 0 1px var(--k3-faint);
 }
-.tm-tile:hover { box-shadow: inset 0 0 0 1px var(--muted); }
+@media (hover: hover) and (pointer: fine) {
+  .tm-tile:hover { box-shadow: inset 0 0 0 1px var(--k3-ink); }
+}
 .tm-tile img { width: 100%; height: 100%; object-fit: contain; image-rendering: pixelated; }
-.tm-tile.active { box-shadow: inset 0 0 0 2px var(--primary); }
-.tm-tile-skel { aspect-ratio: 1; border-radius: var(--radius-sm); }
+.tm-tile.active { background: var(--k3-accent); box-shadow: inset 0 0 0 2px var(--k3-ink); }
+.tm-tile-skel { aspect-ratio: 1; border-radius: 0; }
 
 @media (max-width: 767px) {
-
-  .tm-tile { padding: 2px; }
-
   .tm-cell-input, .tm-search input, .tm-layer-input { font-size: var(--text-base); }
 }
 .tm-board {
@@ -3668,19 +3790,8 @@ const faq = computed(() => [
 .tm-fade-enter-active, .tm-fade-leave-active { transition: opacity 0.2s ease; }
 .tm-fade-enter-from, .tm-fade-leave-to { opacity: 0; }
 
-/* The loading view is the editor's own frame with its contents greyed out,
-   so nothing moves when the real one arrives. Shapes only -- the shimmer and
-   the reduced-motion handling come from .skeleton in main.css. */
-.skel-btn { width: calc(var(--bar-h) - var(--space-2)); }
-.skel-title { flex: 0 1 25%; margin-left: var(--space-2); }
-/* The rail runs across the top on phones and down the side from 768, the
-   same way the real one does. */
-.skel-rail { display: flex; gap: var(--space-1); padding: var(--space-1); }
-.skel-rail-btn { flex: 0 0 auto; height: calc(var(--bar-h) - var(--space-2)); aspect-ratio: 1; }
-@media (min-width: 768px) {
-  .skel-rail { flex-direction: column; }
-  .skel-rail-btn { width: 100%; height: auto; }
-}
+/* The loading view is the desk with a greyed board, so nothing moves when
+   the editor arrives. The shimmer comes from .skeleton in main.css. */
 .skel-board { width: 100%; height: 100%; }
 </style>
 

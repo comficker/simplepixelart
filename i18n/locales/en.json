@@ -1964,12 +1964,9 @@
     "cellWidthPx": "Cell width (px)",
     "clearXRemoveEveryTile": "Clear {x} — remove every tile on this layer",
     "clickTheMapToPlaceAPoint": "Click the map to place a point.",
-    "collapseLayers": "Collapse layers",
     "collection": "collection",
-    "currentBrush": "Current brush",
     "editThisTilesetOpensInA": "Edit this tileset (opens in a new tab)",
     "eraserEOrRightClickDrag": "Eraser (E) — or right-click / ⌘-drag",
-    "expandLayers": "Expand layers",
     "exportForGodot": "Export for Godot 4",
     "exportForGodotHint": "A ready Godot 4 scene: TileMapLayers on the tileset (terrains, collision, animated tiles), sprites and markers",
     "exportForTiled": "Export for Tiled / Phaser",
@@ -2048,7 +2045,6 @@
     "thisTilesetHasNoTilesYet": "This tileset has no tiles yet — add some in the",
     "tileGroup": "Tile group",
     "tileSourcePickATileset": "Tile source — pick a tileset",
-    "tileZoom": "Tile zoom",
     "tiledTmjTilesetPngsLoadsIn": "Tiled .tmj + tileset PNGs — loads in Phaser, Tiled, Godot (via importer), Unity",
     "tilemap": "Tilemap",
     "tilemapEditor": "Tilemap Editor",
@@ -2105,7 +2101,8 @@
     "width": "Width",
     "random": "random",
     "none": "None",
-    "fitMapInView": "Fit the map in view"
+    "fitMapInView": "Fit the map in view",
+    "fitSheetToWindow": "Fit the sheet to the window"
   },
   "p_tileset": {},
   "p_tilesets_editor": {

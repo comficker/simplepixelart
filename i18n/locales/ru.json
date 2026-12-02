@@ -1930,12 +1930,9 @@
     "cellWidthPx": "Ширина клетки (px)",
     "clearXRemoveEveryTile": "Очистить {x} — убрать все тайлы с этого слоя",
     "clickTheMapToPlaceAPoint": "Щёлкните по карте, чтобы поставить точку.",
-    "collapseLayers": "Свернуть слои",
     "collection": "коллекция",
-    "currentBrush": "Текущая кисть",
     "editThisTilesetOpensInA": "Править этот тайлсет (в новой вкладке)",
     "eraserEOrRightClickDrag": "Ластик (E) — или правый клик / ⌘+перетаскивание",
-    "expandLayers": "Развернуть слои",
     "exportForGodot": "Экспорт для Godot 4",
     "exportForGodotHint": "Готовая сцена Godot 4: TileMapLayer на тайлсете (террейны, коллизии, анимированные тайлы), спрайты и маркеры",
     "exportForTiled": "Экспорт для Tiled / Phaser",
@@ -2014,7 +2011,6 @@
     "thisTilesetHasNoTilesYet": "В этом тайлсете пока нет тайлов — добавьте их в",
     "tileGroup": "Группа тайлов",
     "tileSourcePickATileset": "Источник тайлов — выберите тайлсет",
-    "tileZoom": "Масштаб тайлов",
     "tiledTmjTilesetPngsLoadsIn": ".tmj Tiled + PNG тайлсета — открывается в Phaser, Tiled, Godot (через импортёр) и Unity",
     "tilemap": "Тайлмап",
     "tilemapEditor": "Редактор тайлмапов",
@@ -2071,7 +2067,8 @@
     "width": "Ширина",
     "random": "случайно",
     "none": "Нет",
-    "fitMapInView": "Вписать карту в экран"
+    "fitMapInView": "Вписать карту в экран",
+    "fitSheetToWindow": "Вписать лист в окно"
   },
   "p_tilesets_editor": {
     "searchTiles": "Поиск тайлов",

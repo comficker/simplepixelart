@@ -744,20 +744,6 @@ input[type=number] {
         min-height: 0;
     }
 
-    .main-wrapper.dash .tool-main .tm-editor > .tm-layout {
-        flex: 1;
-        min-height: 0;
-    }
-
-    .main-wrapper.dash .tool-main .tm-stage-wrap {
-        display: flex;
-        min-height: 0;
-    }
-
-    .main-wrapper.dash .tool-main .tm-tilesbar {
-        flex: 0 0 auto;
-    }
-
     .main-wrapper.dash .tool-main > .tool-card {
         grid-template-rows: minmax(0, 1fr) auto;
     }
@@ -2481,23 +2467,9 @@ html.editor-fullscreen .editor .canvas-col > .widget:not(:first-child) {
 
 }
 
-:is(.editor, .flat-editor) .tm-panel {
-    background: transparent;
-    border: 0;
-    border-right: 1px solid var(--border);
-    border-radius: 0;
-}
-
 :is(.editor, .flat-editor) .tm-stage {
     border: 0;
     border-radius: 0;
-}
-
-@media (max-width: 767px) {
-    :is(.editor, .flat-editor) .tm-panel {
-        border-right: 0;
-        border-bottom: 1px solid var(--border);
-    }
 }
 
 .canvas-col > .widget + .widget {
@@ -4318,12 +4290,6 @@ html.editor-fullscreen .consent {
 }
 .tm-seg button.active em { background: color-mix(in oklab, var(--primary) 16%, var(--surface)); color: var(--primary); }
 
-.tm-panel {
-  --tm-ctl: 34px;
-  display: flex; flex-direction: column; gap: 0.875rem;
-  padding: 0.875rem; background: var(--surface); border: 1px solid var(--border);
-  border-radius: var(--radius-sm);
-}
 .tm-group { display: flex; flex-direction: column; gap: var(--space-2); }
 .tm-grow { flex: 1; min-height: 0; }
 .tm-label {
@@ -4751,7 +4717,6 @@ select.publish-input { height: var(--tm-ctl, 34px); cursor: pointer; }
     .cmdk-item,
     .tl-colhead,
     .tl-addcol,
-    .tm-layer-add,
     .tm-layer-eye,
     .tm-layer-kind,
     .tm-la-btn,

@@ -1930,12 +1930,9 @@
     "cellWidthPx": "单元格宽度（px）",
     "clearXRemoveEveryTile": "清空{x}——移除这一图层上的所有图块",
     "clickTheMapToPlaceAPoint": "点击地图放置一个点。",
-    "collapseLayers": "收起图层",
     "collection": "合集",
-    "currentBrush": "当前画笔",
     "editThisTilesetOpensInA": "编辑此图块集（在新标签页打开）",
     "eraserEOrRightClickDrag": "橡皮（E）——也可以右键或 ⌘ 拖动",
-    "expandLayers": "展开图层",
     "exportForGodot": "导出为 Godot 4",
     "exportForGodotHint": "可直接使用的 Godot 4 场景：基于图块集的 TileMapLayer（地形、碰撞、动画图块）、精灵和标记点",
     "exportForTiled": "导出为 Tiled / Phaser",
@@ -2014,7 +2011,6 @@
     "thisTilesetHasNoTilesYet": "这个图块集还没有图块——去",
     "tileGroup": "图块分组",
     "tileSourcePickATileset": "图块来源 — 选择图块集",
-    "tileZoom": "图块缩放",
     "tiledTmjTilesetPngsLoadsIn": "Tiled 的 .tmj + 图块集 PNG——可在 Phaser、Tiled、Godot（经导入器）、Unity 中加载",
     "tilemap": "图块地图",
     "tilemapEditor": "图块地图编辑器",
@@ -2071,7 +2067,8 @@
     "width": "宽度",
     "random": "随机",
     "none": "无",
-    "fitMapInView": "适应视图显示整张地图"
+    "fitMapInView": "适应视图显示整张地图",
+    "fitSheetToWindow": "使图集适应窗口"
   },
   "p_tilesets_editor": {
     "searchTiles": "搜索图块",
