@@ -1,4 +1,8 @@
 <script setup lang="ts">
+// The K3 skin, imported rather than <style src>: three pages sharing one
+// <style src> file made the build scope it to one of them, so its rules
+// matched nothing on the other two.
+import '~/assets/css/k3-editor.css'
 const {t} = useI18n()
 const localePath = useLocalePath()
 import {toast} from 'vue-sonner'
@@ -5227,5 +5231,3 @@ const faq = computed(() => [
   width: calc(100vw - 2rem);
 }
 </style>
-
-<style src="~/assets/css/k3-editor.css"></style>

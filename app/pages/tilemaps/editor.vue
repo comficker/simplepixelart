@@ -1,4 +1,8 @@
 <script setup lang="ts">
+// The K3 skin, imported rather than <style src>: three pages sharing one
+// <style src> file made the build scope it to one of them, so its rules
+// matched nothing on the other two.
+import '~/assets/css/k3-editor.css'
 const {t} = useI18n()
 import {ref, shallowRef, computed, reactive, watch, onMounted, onBeforeUnmount, nextTick} from 'vue'
 import {toast} from 'vue-sonner'
@@ -3799,5 +3803,3 @@ const faq = computed(() => [
 
 .tm-settings-modal { --tm-ctl: 34px; }
 </style>
-
-<style src="~/assets/css/k3-editor.css"></style>
