@@ -782,14 +782,14 @@ const stageEl = ref<HTMLElement | null>(null)
 
 // K3 "pixel windows", as the pixel editor: the board fills the desk and the
 // groups list floats over it as a window that drags, folds to a chip and
-// resizes (useK3Desk). Wide desks open it top-left; narrow ones fold it to a
-// chip so the board keeps the screen.
+// resizes (useK3Desk). Desks from 640px (as the tilemap editor) open it
+// top-left; narrower ones fold it to a chip so the board keeps the screen.
 const deskEl = ref<HTMLElement | null>(null)
 const k3desk = provideK3Desk(deskEl, (desk) => {
   const G = 8
   const CHIP = 44
-  return desk.w >= 840
-      ? {'ts-groups': {x: G, y: G, w: 260}}
+  return desk.w >= 640
+      ? {'ts-groups': {x: G, y: G, w: 220}}
       : {'ts-groups': {x: desk.w - G - CHIP, y: G, folded: true}}
 }, (id, el) => id === 'ts-groups'
     ? {x: 16, y: (el.querySelector('.tsx-group-row') as HTMLElement | null)?.offsetHeight || 32}
@@ -3632,6 +3632,10 @@ const faq = computed(() => [
                   <span class="icon" :class="showBoardChrome ? 'icon-eye-cross' : 'icon-eye'"/>
                   <span>{{ showBoardChrome ? $t('p_tilesets_editor.hideGroupLabels') : $t('p_tilesets_editor.showGroupLabels') }}</span>
                 </button>
+                <div class="file-menu-sep"/>
+                <button class="file-menu-item" @click="k3desk.resetLayout()">
+                  <span class="icon icon-window-maximize"/><span>{{ $t('c_PXEditor.resetWindowLayout') }}</span>
+                </button>
               </div>
             </template>
           </ui-dropdown-menu>
@@ -3730,6 +3734,13 @@ const faq = computed(() => [
           </template>
         </div>
         <div class="toolbar-end">
+          <!-- A guest's tileset lives in this browser only (local:…): it has
+               no public page to open. -->
+          <ui-tooltip v-if="tileset.id_string && !tileset.id_string.startsWith('local:')" :text="$t('p_tilesets_editor.openPublicPage')">
+            <NuxtLinkLocale :to="`/tilesets/${tileset.id_string}`" class="toolbar-btn" :aria-label="$t('common.openPublicPage')">
+              <span class="icon icon-link"/>
+            </NuxtLinkLocale>
+          </ui-tooltip>
           <ui-tooltip :text="saving ? $t('common.saving') : $t('common.save')">
             <button class="publish-toolbar-btn tm-save" :class="{dirty}" :disabled="saving || !dirty" :aria-label="saving ? $t('common.saving') : $t('common.save')" @click="save">
               <span class="icon icon-save"/>
@@ -3739,8 +3750,6 @@ const faq = computed(() => [
       </div>
       </div>
     </template>
-    <div class="editor">
-
     <div v-if="tileset" ref="deskEl" class="editor-body tsx-shell k3-desk">
 
       <section class="tsx-main">
@@ -3852,15 +3861,6 @@ const faq = computed(() => [
           </Transition>
         </div>
 
-        <!-- A guest's tileset lives in this browser only (local:…): it has no
-             public page to open. -->
-        <div v-if="tileset.id_string && !tileset.id_string.startsWith('local:')" class="tm-stage-fab">
-          <ui-tooltip :text="$t('p_tilesets_editor.openPublicPage')" position="left">
-            <NuxtLinkLocale :to="`/tilesets/${tileset.id_string}`" class="tm-stage-fab-btn" :aria-label="$t('common.openPublicPage')">
-              <span class="icon icon-link"/>
-            </NuxtLinkLocale>
-          </ui-tooltip>
-        </div>
         </div>
 
       </section>
@@ -3930,8 +3930,6 @@ const faq = computed(() => [
           aria-hidden="true"
       />
     </div>
-    </div>
-
 
     <template #status>
       <p class="editor-foot-hint text-xs text-muted">
@@ -4405,9 +4403,19 @@ const faq = computed(() => [
 <style scoped>
 .tsx-add-tiles {
   width: 100%;
+  height: 26px;
   justify-content: center;
-  margin-top: var(--space-2);
+  margin-top: 6px;
+  border: 2px solid var(--k3-ink);
+  border-radius: 0;
+  background: var(--k3-light);
+  color: var(--k3-ink);
+  font-size: var(--text-2xs);
+  font-weight: 600;
+  box-shadow: none;
 }
+
+.tsx-add-tiles .icon { width: var(--icon-sm); height: var(--icon-sm); }
 
 
 .tsx-page {
@@ -4443,7 +4451,7 @@ const faq = computed(() => [
   background-color: transparent;
 }
 
-.k3-desk .tsx-groups-win.k3-win { width: 260px; }
+.k3-desk .tsx-groups-win.k3-win { width: 220px; }
 
 .tsx-desk {
   padding: 0;
@@ -4479,27 +4487,30 @@ const faq = computed(() => [
 }
 
 .tsx-group-count {
+  flex: none;
   font-style: normal;
   font-size: var(--text-2xs);
-  color: color-mix(in oklab, var(--muted) 70%, transparent);
+  color: var(--muted);
   font-variant-numeric: tabular-nums;
 }
 
+/* The selection bar floats on the desk in K3 dress, as the pixel editor's
+   board bar: cream, a 2px ink edge, a hard drop. */
 .tsx-selbar {
   position: absolute;
-  bottom: var(--space-3);
+  bottom: 8px;
   left: 50%;
   translate: -50% 0;
   z-index: 2;
   display: flex;
   align-items: center;
-  gap: var(--space-2);
+  gap: 4px;
   max-width: 100%;
-  padding: var(--space-1) var(--space-2);
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-sm);
-  box-shadow: 0 8px 24px -12px rgba(0, 0, 0, 0.25);
+  padding: 4px 6px;
+  background: var(--k3-cream);
+  border: 0;
+  border-radius: 0;
+  box-shadow: inset 0 0 0 2px var(--k3-ink), 3px 3px 0 0 rgba(0, 0, 0, 0.35);
 }
 
 /* The chosen terrain slot's picker: the terrain's pieces first (tinted),
@@ -4623,8 +4634,16 @@ const faq = computed(() => [
   color: var(--muted);
 }
 
-.tsx-selbar-move {
+/* In the bar's K3 dress; scoped to the bar so it outranks .tsx-import,
+   declared further down. The caret keeps its room on the right. */
+.tsx-selbar .tsx-selbar-move {
   max-width: calc(var(--space-6) * 9);
+  height: 22px;
+  padding: 0 calc(var(--space-3) * 2 + var(--space-2)) 0 var(--space-2);
+  border: 2px solid var(--k3-ink);
+  border-radius: 0;
+  background-color: var(--k3-light);
+  color: var(--k3-ink);
 }
 
 .tsx-selbar-thumb {
@@ -4652,19 +4671,20 @@ const faq = computed(() => [
 }
 
 .tsx-selbar-btn {
-  width: var(--ctl-sm, 26px);
-  height: var(--ctl-sm, 26px);
+  width: 22px;
+  height: 22px;
   display: flex;
   align-items: center;
   justify-content: center;
   border: 0;
-  border-radius: var(--radius-sm);
+  border-radius: 0;
   background: transparent;
   color: var(--muted);
   cursor: pointer;
 }
 
-.tsx-selbar-btn:hover { background: var(--surface-2); color: var(--foreground); }
+.tsx-selbar-btn .icon { width: var(--icon-sm); height: var(--icon-sm); }
+.tsx-selbar-btn:hover { background: var(--k3-paper); color: var(--foreground); }
 .tsx-selbar-btn.danger:hover { color: var(--danger); }
 /* Solid is on: the same red as the hatching on the board. */
 .tsx-selbar-btn.active { color: var(--danger); background: color-mix(in oklab, var(--danger) 12%, transparent); }
@@ -4672,26 +4692,30 @@ const faq = computed(() => [
 .tsx-pop-enter-active, .tsx-pop-leave-active { transition: opacity 140ms ease, transform 140ms ease; }
 .tsx-pop-enter-from, .tsx-pop-leave-to { opacity: 0; transform: translateY(6px); }
 
+/* The groups list, inside its window: rows as the tilemap's layers (K3). */
 .tsx-dock {
   display: flex;
   flex-direction: column;
+  gap: 2px;
   min-width: 0;
 }
 
+/* A row's own small button (add tiles to the group): a bare glyph. */
 .tsx-mini-btn {
-  width: var(--ctl-sm, 26px);
-  height: var(--ctl-sm, 26px);
+  width: 18px;
+  height: 18px;
   flex-shrink: 0;
   display: flex;
   align-items: center;
   justify-content: center;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-sm);
-  background: var(--surface);
+  padding: 0;
+  border: 0;
+  background: transparent;
   color: var(--muted);
   cursor: pointer;
 }
 
+.tsx-mini-btn .icon { width: var(--icon-sm); height: var(--icon-sm); }
 .tsx-mini-btn:hover { color: var(--foreground); }
 
 .tsx-add-src {
@@ -4800,43 +4824,50 @@ const faq = computed(() => [
   border-radius: var(--radius-sm);
 }
 
-.tsx-label-actions {
-  display: flex;
-  gap: var(--space-1);
-}
-
 .tsx-group-row {
   display: flex;
   align-items: center;
-  gap: var(--space-2);
-  margin: 0 calc(-1 * var(--space-2));
-  padding: 0 var(--space-2);
-  border-radius: var(--radius-sm);
+  gap: 4px;
+  min-height: 28px;
+  padding: 0 4px;
   cursor: pointer;
 }
 
-.tsx-group-row.active {
-  background: color-mix(in oklab, var(--primary) 8%, transparent);
-  box-shadow: inset 2px 0 0 0 var(--primary);
+@media (hover: hover) and (pointer: fine) {
+  .tsx-group-row:hover { background: var(--k3-paper); }
 }
 
-/* Same height and type as a group's own name field, so the list reads as one. */
+.tsx-group-row.active { background: var(--k3-accent); }
+
+/* A K3 field, as the tile picker's. */
 .tsx-group-filter {
   width: 100%;
-  height: var(--ctl-sm, 26px);
-  margin-bottom: var(--space-1);
+  height: 26px;
+  margin-bottom: 6px;
   padding: 0 var(--space-2);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-sm);
-  background: transparent;
-  color: var(--foreground);
-  font-size: var(--text-xs);
+  border: 2px solid var(--k3-ink);
+  border-radius: 0;
+  background: var(--k3-light);
+  color: var(--k3-ink);
+  font-size: var(--text-2xs);
+  font-weight: 600;
 }
 
 .tsx-kind-ic {
   flex-shrink: 0;
+  width: var(--icon-sm);
+  height: var(--icon-sm);
   color: var(--muted);
 }
+
+/* Scrollbars in the window: thin, the grip's colour on no track. */
+.tsx-groups-win :deep(.widget-body) {
+  scrollbar-width: thin;
+  scrollbar-color: var(--k3-grip) transparent;
+}
+.tsx-groups-win :deep(.widget-body::-webkit-scrollbar) { width: 6px; height: 6px; }
+.tsx-groups-win :deep(.widget-body::-webkit-scrollbar-track) { background: transparent; }
+.tsx-groups-win :deep(.widget-body::-webkit-scrollbar-thumb) { background: var(--k3-grip); border-radius: 0; }
 
 .tsx-page .file-menu-item,
 .tsx-page .file-menu-item span { white-space: nowrap; }
@@ -4867,7 +4898,6 @@ const faq = computed(() => [
 }
 
 .tsx-selbar .tooltip-wrapper,
-.tsx-label-actions .tooltip-wrapper,
 .tsx-build-pager .tooltip-wrapper,
 .tsx-build-controls .tooltip-wrapper,
 .tsx-build-style .tooltip-wrapper { display: inline-flex; }
@@ -5113,22 +5143,25 @@ const faq = computed(() => [
   letter-spacing: 0.02em;
 }
 
+/* A group's name, editable in place: plain text until hovered or focused,
+   then a K3 field. */
 .tsx-terrain-name {
   flex: 1;
   min-width: 0;
-  height: var(--ctl-sm, 26px);
-  padding: 0 var(--space-2);
-  border: 1px solid transparent;
-  border-radius: var(--radius-sm);
+  height: 22px;
+  padding: 0 4px;
+  border: 2px solid transparent;
+  border-radius: 0;
   background: transparent;
   color: var(--foreground);
-  font-size: var(--text-xs);
-  font-weight: 700;
+  font-size: var(--text-2xs);
+  font-weight: 600;
 }
 
 .tsx-terrain-name:hover,
 .tsx-terrain-name:focus {
-  background: var(--surface);
+  border-color: var(--k3-ink);
+  background: var(--k3-light);
   outline: none;
 }
 
