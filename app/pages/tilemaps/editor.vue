@@ -195,6 +195,9 @@ function readTileGroups(raw: any, registry: Record<string, string>): TileBrowseG
 // The tileset's own meta (groups, terrains, solid tiles) — what an export
 // rebuilds the tileset from, so the map ships with the tileset it was made of.
 const tilesetMeta = shallowRef<any>(null)
+// The open world's own tileset meta: what its export ships, whichever
+// tileset the panel has been switched to since.
+const worldTilesetMeta = shallowRef<any>(null)
 
 function setTileGroups(groups: TileBrowseGroup[], meta: any = null) {
   tilesetMeta.value = meta
@@ -252,8 +255,13 @@ const topLayerId = computed(() => config.layers[config.layers.length - 1]?.id ||
 const bottomLayerId = computed(() => config.layers[0]?.id || '')
 
 const paletteTab = ref<'tiles' | 'search'>('tiles')
+// The tileset the Tiles panel shows. Independent of the map: picking one
+// swaps the palette only, so a world can be painted with tiles from any of
+// the user's tilesets (those outside its own are saved as the world's extra
+// tiles). '' is free style -- no tileset, search any art.
+const paletteId = ref('')
 const guestTileset = ref<{ id: string; name: string } | null>(null)
-const hasTilesSource = computed(() => !!world.value || !!guestTileset.value)
+const hasTilesSource = computed(() => !!paletteId.value)
 const hasSeg = computed(() => myTilesets.value.length > 0 || !!world.value)
 const paletteMode = computed<'tiles' | 'search'>(() =>
     hasSeg.value ? paletteTab.value : 'search',
@@ -302,19 +310,53 @@ function fitZoom() {
   zoom.value = Math.max(ZMIN, Math.min(ZMAX, fit >= 1 ? Math.floor(fit) : 1 / Math.ceil(1 / fit)))
 }
 
-// On a phone the tile picker sits far below the map, past the ad; the
-// sheet brings it up over the bottom of the screen with the map still in
-// reach above it. The picker itself is pinned there by CSS rather than
-// moved or rebuilt, so its page, scroll and sheet canvas carry over. (A
-// Teleport toggled after hydration lost its anchor and threw.)
-const tilesSheet = ref(false)
-let phoneQuery: MediaQueryList | null = null
-const closeSheetOffPhone = () => { if (!phoneQuery?.matches) tilesSheet.value = false }
-onMounted(() => {
-  phoneQuery = window.matchMedia('(max-width: 767px)')
-  phoneQuery.addEventListener('change', closeSheetOffPhone)
+// K3 "pixel windows", as the pixel editor: the map fills the desk, and the
+// tools, layers and tiles float over it as windows that drag, fold to a
+// chip and resize (useK3Desk). Wide desks open all three: tools top-left,
+// layers beside them, tiles down the right. Narrow desks open the tools
+// and fold the other two to chips along the top.
+const deskEl = ref<HTMLElement | null>(null)
+const k3desk = provideK3Desk(deskEl, (desk, sizes) => {
+  const G = 8
+  const CHIP = 44
+  const sz = (id: string) => sizes[id] || {w: 0, h: 0}
+  const out: Record<string, {x: number, y: number, folded?: boolean, w?: number, h?: number}> = {}
+  out['tm-tools'] = {x: G, y: G}
+  if (desk.w >= 840) {
+    const tilesW = Math.min(320, Math.max(240, Math.round(desk.w * 0.26)))
+    out['tm-tiles'] = {x: desk.w - tilesW - G, y: G, w: tilesW, h: desk.h - 2 * G}
+    out['tm-layers'] = {x: G + sz('tm-tools').w + G, y: G}
+  } else {
+    out['tm-tiles'] = {x: desk.w - G - CHIP, y: G, folded: true}
+    out['tm-layers'] = {x: desk.w - 2 * (G + CHIP), y: G, folded: true}
+  }
+  return out
+}, (id, el) => {
+  if (id === 'tm-tools') {
+    const gap = parseFloat(getComputedStyle(el.querySelector('.tools-rail') || el).rowGap) || 0
+    const c = 32 + gap
+    return {x: c, y: c}
+  }
+  if (id === 'tm-layers') return {x: 24, y: (el.querySelector('.tm-layer') as HTMLElement | null)?.offsetHeight || 32}
+  return {x: 16, y: 16}
 })
-onBeforeUnmount(() => phoneQuery?.removeEventListener('change', closeSheetOffPhone))
+
+// The tile-in-hand button on the tools opens (or folds) the Tiles window.
+const tilesOpen = computed(() => !k3desk.places['tm-tiles']?.folded)
+function toggleTilesWin() {
+  k3desk.toggleFold('tm-tiles')
+  k3desk.lift('tm-tiles')
+}
+
+// The chip of a folded Tools window shows the tool in hand.
+const TOOL_CHIP: Record<string, string> = {
+  paint: 'pen', fill: 'bucket', line: 'line', rect: 'square', pick: 'eyedropper', select: 'select',
+}
+const toolChipIcon = computed(() => brush.value === 'erase' ? 'icon-eraser' : `icon-${TOOL_CHIP[tool.value] || 'pen'}`)
+
+// Modals and menus take the K3 skin too (k3-editor.css).
+onMounted(() => document.documentElement.classList.add('k3-editor'))
+onBeforeUnmount(() => document.documentElement.classList.remove('k3-editor'))
 
 // Open beside the map on a desk, folded on a phone, where the open list sat
 // across a third of the map. A saved view state wins either way.
@@ -800,6 +842,8 @@ async function loadWorld(slug: string): Promise<boolean> {
       desc: typeof w.meta?.desc === 'string' ? w.meta.desc : '',
     }
     tilesetRegistry.value = {...(w.registry || {})}
+    paletteId.value = w.tileset_id_string || ''
+    guestTileset.value = null
     if (w.tileset_id_string) primeFromSheet(w.tileset_id_string, Object.keys(w.registry || {}))
     if (Object.keys(w.meta?.tiles || {}).length) primeFromSheet(w.id_string, Object.keys(w.meta.tiles), 'world')
     for (const [id, ids] of Object.entries(w.registry || {})) {
@@ -822,6 +866,7 @@ async function loadWorld(slug: string): Promise<boolean> {
             .filter((g: any) => g.tiles.length)
         : []
     setTileGroups(readTileGroups(tsMeta.groups, w.registry || {}), tsMeta)
+    worldTilesetMeta.value = tsMeta
     for (const t of terrains.value) {
       for (const id of Object.values(t.map || {})) ensureImage(Number(id))
     }
@@ -865,7 +910,7 @@ async function loadWorld(slug: string): Promise<boolean> {
   }
 }
 
-const myTilesets = ref<{ id_string: string; name: string; count: number; worlds: { id_string: string }[]; local?: boolean }[]>([])
+const myTilesets = ref<{ id_string: string; name: string; count: number; worlds: { id_string: string }[]; local?: boolean; meta?: any }[]>([])
 
 // Registered here, not with the sheet code: a watch reads its source at once,
 // and sheetGroup depends on paletteMode, which needs myTilesets above.
@@ -956,73 +1001,81 @@ async function fetchMyTilesets() {
       id_string: ts.id_string, name: ts.name || t('common.untitled'),
       count: Object.keys(ts.meta?.registry || {}).length,
       worlds: Array.isArray(ts.worlds) ? ts.worlds : [],
+      meta: ts.meta || {},
     }))
   } catch { myTilesets.value = [] }
 }
 
 async function onSourceSelect(v: string, el: HTMLSelectElement) {
   if (v === '__manage__') {
-    el.value = world.value?.tileset_id_string || ''
+    el.value = paletteId.value
     // Unsaved world edits are confirmed by the onBeforeRouteLeave guard below.
     router.push(localePath(world.value ? `/tilesets/editor?id=${world.value.tileset_id_string}` : '/tilesets/editor'))
     return
   }
   if (!v) await selectSource(null)
   else await selectTileset(v)
-  el.value = world.value?.tileset_id_string || guestTileset.value?.id || ''
+  el.value = paletteId.value
 }
 
-async function selectSource(id: null) {
-  if (guestTileset.value && !world.value) {
-    guestTileset.value = null
-    items.value = []
-    terrains.value = []
-    variantGroups.value = []
-    setTileGroups([])
-    paletteTab.value = 'search'
-    brush.value = 'erase'
-    eraserChosen = false
-    touch()
-    runSearch(1)
-    return
-  }
-  if (!world.value) return
-  if (dirty.value && !(await confirmDiscard())) return
-  enterFreeStyle()
+function clearPalette() {
+  paletteId.value = ''
+  guestTileset.value = null
+  items.value = []
+  terrains.value = []
+  variantGroups.value = []
+  setTileGroups([])
+}
+
+// "Free style": no tileset in the panel, search any art. The map stays.
+async function selectSource(_id: null) {
+  clearPalette()
+  paletteTab.value = 'search'
+  brush.value = 'erase'
+  eraserChosen = false
+  if (!world.value) debouncedFreeStyleSave()
+  runSearch(1)
 }
 
 async function selectTileset(slug: string) {
+  if (slug === paletteId.value) return
   if (slug.startsWith('local:')) { loadLocalTilesetPalette(slug); return }
-  if (world.value?.tileset_id_string === slug) return
-  if (dirty.value && !(await confirmDiscard())) return
   const mt = myTilesets.value.find(x => x.id_string === slug)
-  const newest = mt?.worlds?.[0]
-  if (newest) {
-    router.replace({query: {world: newest.id_string}})
-    await loadWorld(newest.id_string)
-    return
+  let meta = mt?.meta
+  let name = mt?.name
+  if (!meta) {
+    try {
+      const ts = await useNativeFetch<any>(`/coloring/tilesets/${slug}/`)
+      meta = ts.meta || {}
+      name = ts.name
+    } catch {
+      toast.error(t('p_tilemaps_editor.couldNotOpenTileset'))
+      return
+    }
   }
-  try {
-    const w = await useNativeFetch<any>('/coloring/worlds/', {
-      method: 'POST',
-      body: {tileset: slug, name: t('p_tilemaps_editor.worldN', {n: 1}), meta: {config: null}},
-    })
-    router.replace({query: {world: w.id_string}})
-    await loadWorld(w.id_string)
-  } catch {
-    toast.error(t('p_tilemaps_editor.couldNotOpenTileset'))
-  }
+  primeFromSheet(slug, Object.keys(meta.registry || {}))
+  applyTilesetPalette(slug, {...meta, name: name || t('common.tileset')})
 }
 
 function loadLocalTilesetPalette(localId: string) {
   const m = localTs.editorModel(localId)
   if (!m) { toast.error(t('p_tilemaps_editor.tilesetNoLongerAvailable')); return }
   refreshLocalThumbs()
+  applyTilesetPalette(localId, m)
+}
+
+/** Fill the Tiles panel from a tileset's meta (registry, groups, terrains,
+ *  cell) without touching the map being drawn. */
+function applyTilesetPalette(id: string, m: any) {
   const reg: Record<string, string> = m.registry || {}
-  tilesetRegistry.value = {...reg}
-  for (const [id, slug] of Object.entries(reg)) knownTiles[Number(id)] = slug
-  terrains.value = Array.isArray(m.groups)
-      ? m.groups
+  // The world's own registry decides which placed tiles are saved as extras;
+  // a palette from another tileset must not replace it.
+  if (!world.value) tilesetRegistry.value = {...reg}
+  for (const [tid, slug] of Object.entries(reg)) knownTiles[Number(tid)] = slug
+  const groups = Array.isArray(m.groups) ? m.groups : []
+  terrains.value = Array.isArray(m.terrains) && m.terrains.length
+      ? m.terrains
+      : groups
           .filter((g: any) => g?.kind === 'terrain' && g?.map && Object.keys(g.map).length)
           .map((g: any) => ({
             id: String(g.id),
@@ -1031,24 +1084,23 @@ function loadLocalTilesetPalette(localId: string) {
             map: Object.fromEntries(Object.entries(g.map).map(([k, v]) => [k, Number(v)])),
             ...(g.relations ? {relations: g.relations} : {}),
           }))
-      : []
-  variantGroups.value = Array.isArray(m.groups)
-      ? m.groups
-          .filter((g: any) => g?.kind === 'group' && g?.random && Array.isArray(g.tiles) && g.tiles.length)
-          .map((g: any) => ({
-            id: String(g.id), name: String(g.name || t('p_tilemaps_editor.variants')),
-            tiles: g.tiles.map(Number).filter((id: number) => reg[String(id)]),
-            weights: (g.weights && typeof g.weights === 'object') ? g.weights : {},
-          }))
-          .filter((g: any) => g.tiles.length)
-      : []
-  setTileGroups(readTileGroups(m.groups, reg), m)
-  for (const t of terrains.value) for (const id of Object.values(t.map || {})) ensureImage(Number(id))
-  for (const vg of variantGroups.value) for (const id of vg.tiles) ensureImage(id)
-  items.value = Object.entries(reg).map(([id, slug]) => ({
-    id: Number(id), id_string: slug, name: slug,
+  variantGroups.value = groups
+      .filter((g: any) => g?.kind === 'group' && g?.random && Array.isArray(g.tiles) && g.tiles.length)
+      .map((g: any) => ({
+        id: String(g.id), name: String(g.name || t('p_tilemaps_editor.variants')),
+        tiles: g.tiles.map(Number).filter((tid: number) => reg[String(tid)]),
+        weights: (g.weights && typeof g.weights === 'object') ? g.weights : {},
+      }))
+      .filter((g: any) => g.tiles.length)
+  setTileGroups(readTileGroups(groups, reg), m)
+  for (const tr of terrains.value) for (const tid of Object.values(tr.map || {})) ensureImage(Number(tid))
+  for (const vg of variantGroups.value) for (const tid of vg.tiles) ensureImage(tid)
+  items.value = Object.entries(reg).map(([tid, slug]) => ({
+    id: Number(tid), id_string: slug, name: slug,
   })) as any
-  guestTileset.value = {id: localId, name: m.name || t('common.tileset')}
+  registerTiles(items.value as any)
+  paletteId.value = id
+  guestTileset.value = {id, name: m.name || t('common.tileset')}
   if (placedIds(config).length === 0) {
     if (m.cell?.w) {
       config.cellW = Math.max(MIN_CELL, Math.min(MAX_CELL, Number(m.cell.w) || config.cellW))
@@ -1062,14 +1114,14 @@ function loadLocalTilesetPalette(localId: string) {
   paletteTab.value = items.value.length ? 'tiles' : 'search'
   palettePage.value = 1
   brush.value = items.value.length ? (items.value[0]!.id as number) : 'erase'
+  eraserChosen = false
   loadImages()
   scheduleDraw()
-  if (!auth.isLogged) debouncedFreeStyleSave()
+  if (!world.value) debouncedFreeStyleSave()
 }
 
 const editTilesetUrl = computed(() => {
-  const id = world.value?.tileset_id_string || guestTileset.value?.id
-  return id ? `/tilesets/editor?id=${id}` : null
+  return paletteId.value ? `/tilesets/editor?id=${paletteId.value}` : null
 })
 
 function refreshTiles() {
@@ -1077,8 +1129,8 @@ function refreshTiles() {
   if (!auth.isLogged) { localTs.reload(); refreshLocalThumbs() }
   tileImages.clear()
   pendingImages.value = 0
-  const ts = world.value?.tileset_id_string
-  if (ts) { forgetSheet(ts); primeFromSheet(ts, Object.keys(tilesetRegistry.value)) }
+  const ts = paletteId.value.startsWith('local:') ? '' : paletteId.value
+  if (ts) { forgetSheet(ts); primeFromSheet(ts, items.value.map(i => i.id)) }
   if (world.value) forgetSheet(world.value.id_string, 'world')
   loadImages()
   // The sheet keeps what it has painted; fresh art means painting it again.
@@ -1190,7 +1242,7 @@ function exportSource(): WorldExportSource {
   return {
     config, name: world.value?.name || exportName(),
     tilesetIdString: world.value?.tileset_id_string, tilesetName: world.value?.tileset_name,
-    tilesetMeta: tilesetMeta.value, slugs: knownTiles, images: tileImages,
+    tilesetMeta: world.value ? worldTilesetMeta.value : tilesetMeta.value, slugs: knownTiles, images: tileImages,
     loadAnims: loadTileAnims, ensureImages: awaitImages,
   }
 }
@@ -1287,6 +1339,7 @@ function enterFreeStyle(opts?: {fresh?: boolean}) {
   selRect.value = null
   world.value = null
   worldSiblings.value = []
+  paletteId.value = ''
   guestTileset.value = null
   terrains.value = []
   variantGroups.value = []
@@ -2459,6 +2512,35 @@ async function save() {
     }
     return
   }
+  // Painted with one of the user's tilesets: the world belongs to it, and
+  // tiles from anywhere else ride along as its extra tiles.
+  const paletteTs = paletteId.value && !paletteId.value.startsWith('local:') ? paletteId.value : ''
+  if (auth.isLogged && paletteTs) {
+    saving.value = true
+    try {
+      const name = t('p_tilemaps_editor.myWorld')
+      const w = await useNativeFetch<any>('/coloring/worlds/', {
+        method: 'POST',
+        body: {tileset: paletteTs, name, meta: {config: snapshot(), tiles: extraTiles()}},
+      })
+      world.value = {
+        id: w.id, id_string: w.id_string, name: w.name || name,
+        status: w.status, tileset_id_string: paletteTs,
+        tileset_name: guestTileset.value?.name || t('common.tileset'),
+      }
+      worldTilesetMeta.value = tilesetMeta.value
+      router.replace({query: {world: w.id_string}})
+      try { localStorage.setItem(LAST_WORLD_KEY, w.id_string) } catch { /* private mode */ }
+      dirty.value = false
+      fetchWorldSiblings()
+      toast.success(t('p_tilemaps_editor.worldSaved'))
+    } catch {
+      toast.error(t('p_tilemaps_editor.couldNotSaveWorld'))
+    } finally {
+      saving.value = false
+    }
+    return
+  }
   if (auth.isLogged) {
     saving.value = true
     try {
@@ -2510,31 +2592,9 @@ const faq = computed(() => [
 </script>
 
 <template>
-  <ToolLayout :title="$t('p_tilemaps_editor.tilemap')" class="tm-page" :panel-label="$t('common.tiles')" panel-icon="icon-grid">
-
-    <div
-        v-if="loadingList"
-        class="tm-skeleton tm-editor flat-editor"
-        aria-busy="true"
-        :aria-label="$t('p_tilemaps_editor.loading')"
-    >
-      <div class="editor-toolbar">
-        <div class="skeleton skel-btn"/>
-        <div class="skeleton skel-btn"/>
-        <div class="skeleton skel-btn"/>
-        <div class="skeleton skel-title"/>
-      </div>
-      <div class="tm-layout tm-layout-rail">
-        <div class="skel-rail">
-          <div v-for="n in 5" :key="n" class="skeleton skel-rail-btn"/>
-        </div>
-        <div class="tm-stage"><div class="skeleton skel-board"/></div>
-      </div>
-    </div>
-
-    <template v-else>
-        <div class="tm-editor flat-editor">
-
+  <ToolLayout class="tm-page k3-skin">
+    <template #head>
+      <div class="k3-head">
         <div class="editor-toolbar">
           <div class="toolbar-start">
             <ui-dropdown-menu>
@@ -2658,172 +2718,21 @@ const faq = computed(() => [
             </ui-tooltip>
           </div>
         </div>
+      </div>
+    </template>
 
-        <div class="tm-layout tm-layout-rail">
 
-          <Widget label class="tool-rail">
-            <div class="tools tools-rail no-scrollbar">
-              <!-- Phones: the tile in hand, first on the rail; it opens the
-                   tile sheet. On a desk the picker is always in the side rail. -->
-              <Square
-                  class="tm-tiles-tool"
-                  :class="{active: tilesSheet}"
-                  :aria-label="$t('common.tiles')"
-                  :aria-expanded="tilesSheet"
-                  @click="tilesSheet = !tilesSheet"
-              >
-                <img v-if="currentBrush.src" :src="currentBrush.src" alt="" class="tm-tiles-tool-img">
-                <span v-else class="icon" :class="currentBrush.icon || 'icon-grid'"/>
-              </Square>
-              <ui-tooltip :text="$t('p_tilemaps_editor.paintPAltClickPicksA')" position="right">
-                <Square :class="{active: tool === 'paint'}" @click="tool = 'paint'">
-                  <span class="icon icon-pen"/>
-                </Square>
-              </ui-tooltip>
-              <ui-tooltip :text="$t('p_tilemaps_editor.fillGRepaintTheTouchingRegion')" position="right">
-                <Square :class="{active: tool === 'fill'}" @click="tool = 'fill'">
-                  <span class="icon icon-bucket"/>
-                </Square>
-              </ui-tooltip>
-              <ui-tooltip :text="$t('p_tilemaps_editor.lineL')" position="right">
-                <Square :class="{active: tool === 'line'}" @click="tool = 'line'">
-                  <span class="icon icon-line"/>
-                </Square>
-              </ui-tooltip>
-              <ui-tooltip :text="$t('p_tilemaps_editor.rectangleR')" position="right">
-                <Square :class="{active: tool === 'rect'}" @click="tool = 'rect'">
-                  <span class="icon icon-square"/>
-                </Square>
-              </ui-tooltip>
-              <ui-tooltip :text="$t('p_tilemaps_editor.eraserEOrRightClickDrag')" position="right">
-                <Square :class="{active: brush === 'erase'}" @click="toggleEraser">
-                  <span class="icon icon-eraser"/>
-                </Square>
-              </ui-tooltip>
+    <div
+        v-if="loadingList"
+        class="tm-skeleton tm-editor editor-body k3-desk"
+        aria-busy="true"
+        :aria-label="$t('p_tilemaps_editor.loading')"
+    >
+      <div class="tm-desk-stage"><div class="tm-stage"><div class="skeleton skel-board"/></div></div>
+    </div>
 
-              <div
-                  v-if="tool === 'paint' || tool === 'line'"
-                  class="brush-sizes"
-                  role="group"
-                  :aria-label="$t('common.brushSize')"
-              >
-                <ui-tooltip v-for="n in [1, 2, 3, 4]" :key="n" :text="$t('p_tilemaps_editor.brushSizeNCells', {n})" position="right">
-                  <button
-                      type="button"
-                      class="brush-size"
-                      :class="{active: brushSize === n}"
-                      :aria-label="$t('common.brushSizeN', {n})"
-                      :aria-pressed="brushSize === n"
-                      @click="brushSize = n"
-                  >
-                    <span
-                        class="brush-size-dot"
-                        :style="{width: `${4 + n * 2}px`, height: `${4 + n * 2}px`}"
-                    />
-                  </button>
-                </ui-tooltip>
-              </div>
-
-              <div class="tools-sep"/>
-
-              <ui-tooltip :text="$t('p_tilemaps_editor.eyedropperIPickAPlacedTile')" position="right">
-                <Square :class="{active: tool === 'pick'}" @click="tool = 'pick'">
-                  <span class="icon icon-eyedropper"/>
-                </Square>
-              </ui-tooltip>
-              <ui-tooltip v-if="config.mode === 'grid'" :text="$t('p_tilemaps_editor.selectMMoveCopyOrDelete')" position="right">
-                <Square :class="{active: tool === 'select'}" @click="tool = 'select'">
-                  <span class="icon icon-select"/>
-                </Square>
-              </ui-tooltip>
-            </div>
-          </Widget>
-
-          <div class="tm-stage-wrap">
-          <div class="tm-island" :class="{open: layersOpen}">
-            <div
-                class="tm-island-head"
-                role="button"
-                tabindex="0"
-                :title="layersOpen ? $t('p_tilemaps_editor.collapseLayers') : $t('p_tilemaps_editor.expandLayers')"
-                @click="layersOpen = !layersOpen"
-                @keydown.enter.prevent="layersOpen = !layersOpen"
-            >
-              <span class="tm-island-title">{{ $t('common.layers') }} <em>{{ config.layers.length }}</em></span>
-              <button v-if="layersOpen" class="tm-layer-add" :disabled="config.layers.length >= 12" :title="$t('p_tilemaps_editor.addLayer')" @click.stop="addLayer">
-                <span class="icon icon-plus"/> {{ $t('p_tilemaps_editor.layer') }}
-              </button>
-              <button v-if="layersOpen" class="tm-layer-add" :disabled="config.layers.length >= 12" :title="$t('p_tilemaps_editor.addObjectLayerHint')" @click.stop="addObjectLayer">
-                <span class="icon icon-flag"/> {{ $t('p_tilemaps_editor.objects') }}
-              </button>
-              <span class="icon tm-island-caret" :class="layersOpen ? 'icon-expand-up' : 'icon-expand-down'" aria-hidden="true"/>
-            </div>
-            <div v-show="layersOpen" class="tm-layers no-scrollbar">
-              <div
-                  v-for="l in layersTopFirst"
-                  :key="l.id"
-                  class="tm-layer"
-                  :class="{active: l.id === activeLayerId, hidden: !l.visible}"
-                  @click="activeLayerId = l.id"
-              >
-                <button
-                    class="tm-layer-eye"
-                    :title="l.visible ? $t('p_tilemaps_editor.hideLayer') : $t('p_tilemaps_editor.showLayer')"
-                    @click.stop="toggleLayer(l.id)"
-                >
-                  <span class="icon" :class="l.visible ? 'icon-eye' : 'icon-eye-cross'"/>
-                </button>
-                <span v-if="l.kind === 'object'" class="tm-layer-kind" :title="$t('p_tilemaps_editor.objectLayerHint')">
-                  <span class="icon icon-flag"/>
-                </span>
-                <button
-                    v-else
-                    class="tm-layer-kind"
-                    :title="l.kind === 'sprite' ? $t('p_tilemaps_editor.spriteLayerHint') : $t('p_tilemaps_editor.groundLayerHint')"
-                    @click.stop="setLayerKind(l.id, l.kind === 'ground' ? 'sprite' : 'ground')"
-                >
-                  <span class="icon" :class="l.kind === 'sprite' ? 'icon-rhombus' : 'icon-grid'"/>
-                </button>
-                <button
-                    v-if="l.kind !== 'object'"
-                    class="tm-layer-kind tm-layer-ysort"
-                    :class="{'tm-layer-ysort-on': l.ySort}"
-                    :title="l.ySort ? $t('p_tilemaps_editor.ySortOnHint') : $t('p_tilemaps_editor.ySortOffHint')"
-                    @click.stop="toggleYSort(l.id)"
-                >
-                  <span class="icon icon-arrange"/>
-                </button>
-                <input
-                    v-if="editingLayerId === l.id"
-                    ref="renameInput"
-                    v-model="l.name"
-                    class="tm-layer-input"
-                    maxlength="40"
-                    @click.stop
-                    @keydown.enter.prevent="finishRename"
-                    @keydown.esc="finishRename"
-                    @blur="finishRename"
-                />
-                <span v-else class="tm-layer-name" :title="$t('p_tilemaps_editor.xDoubleClickToRename', {x: l.name})" @dblclick.stop="startRename(l.id)">{{ l.name }}</span>
-                <span class="tm-layer-count">{{ l.kind === 'object' ? (l.objects || []).length : Object.keys(l.cells).length }}</span>
-                <div class="tm-layer-actions">
-                  <button class="tm-la-btn" :disabled="l.id === topLayerId" :title="$t('p_tilemaps_editor.moveUp')" @click.stop="moveLayer(l.id, 1)"><span class="icon icon-expand-up"/></button>
-                  <button class="tm-la-btn" :disabled="l.id === bottomLayerId" :title="$t('p_tilemaps_editor.moveDown')" @click.stop="moveLayer(l.id, -1)"><span class="icon icon-expand-down"/></button>
-                  <button class="tm-la-btn danger" :disabled="config.layers.length < 2" :title="$t('common.deleteLayer')" @click.stop="removeLayer(l.id)"><span class="icon icon-trash"/></button>
-                </div>
-              </div>
-            </div>
-            <div v-if="layersOpen && activeLayer?.kind === 'object'" class="tm-layers tm-objects no-scrollbar">
-              <p v-if="!(activeLayer.objects || []).length" class="tm-hint tm-objects-empty">{{ $t('p_tilemaps_editor.clickTheMapToPlaceAPoint') }}</p>
-              <div v-for="o in activeLayer.objects" :key="o.id" class="tm-layer">
-                <span class="tm-layer-kind"><span class="icon icon-flag"/></span>
-                <input v-model="o.name" class="tm-layer-input" maxlength="40" :aria-label="$t('p_tilemaps_editor.pointName')" @click.stop @input="touch(); scheduleDraw()">
-                <span class="tm-layer-count">{{ o.col }},{{ o.row }}</span>
-                <button class="tm-la-btn danger" :title="$t('p_tilemaps_editor.removePoint')" @click.stop="removeObject(activeLayer, o.id)"><span class="icon icon-trash"/></button>
-              </div>
-            </div>
-          </div>
-
+    <div v-else ref="deskEl" class="tm-editor editor-body k3-desk">
+      <div class="tm-desk-stage">
           <div ref="stageEl" class="tm-stage no-scrollbar" @scroll.passive="debouncedViewSave()">
           <div v-if="loadingDetail" class="skeleton skel-board"/>
 
@@ -2855,30 +2764,168 @@ const faq = computed(() => [
               </ui-tooltip>
             </div>
           </template>
+        </div>
+      </div>
+
+      <Widget label class="tool-rail" win="tm-tools" :win-title="$t('c_PXEditor.tools')">
+        <template #chip><span class="icon" :class="toolChipIcon"/></template>
+          <div class="tools tools-rail no-scrollbar">
+            <!-- The tile in hand, first on the rail; it opens or folds the
+                 Tiles window. -->
+            <Square
+                class="tm-tiles-tool"
+                :class="{active: tilesOpen}"
+                :aria-label="$t('common.tiles')"
+                :aria-expanded="tilesOpen"
+                @click="toggleTilesWin"
+            >
+              <img v-if="currentBrush.src" :src="currentBrush.src" alt="" class="tm-tiles-tool-img">
+              <span v-else class="icon" :class="currentBrush.icon || 'icon-grid'"/>
+            </Square>
+            <ui-tooltip :text="$t('p_tilemaps_editor.paintPAltClickPicksA')" position="right">
+              <Square :class="{active: tool === 'paint'}" @click="tool = 'paint'">
+                <span class="icon icon-pen"/>
+              </Square>
+            </ui-tooltip>
+            <ui-tooltip :text="$t('p_tilemaps_editor.fillGRepaintTheTouchingRegion')" position="right">
+              <Square :class="{active: tool === 'fill'}" @click="tool = 'fill'">
+                <span class="icon icon-bucket"/>
+              </Square>
+            </ui-tooltip>
+            <ui-tooltip :text="$t('p_tilemaps_editor.lineL')" position="right">
+              <Square :class="{active: tool === 'line'}" @click="tool = 'line'">
+                <span class="icon icon-line"/>
+              </Square>
+            </ui-tooltip>
+            <ui-tooltip :text="$t('p_tilemaps_editor.rectangleR')" position="right">
+              <Square :class="{active: tool === 'rect'}" @click="tool = 'rect'">
+                <span class="icon icon-square"/>
+              </Square>
+            </ui-tooltip>
+            <ui-tooltip :text="$t('p_tilemaps_editor.eraserEOrRightClickDrag')" position="right">
+              <Square :class="{active: brush === 'erase'}" @click="toggleEraser">
+                <span class="icon icon-eraser"/>
+              </Square>
+            </ui-tooltip>
+
+            <div
+                v-if="tool === 'paint' || tool === 'line'"
+                class="brush-sizes"
+                role="group"
+                :aria-label="$t('common.brushSize')"
+            >
+              <ui-tooltip v-for="n in [1, 2, 3, 4]" :key="n" :text="$t('p_tilemaps_editor.brushSizeNCells', {n})" position="right">
+                <button
+                    type="button"
+                    class="brush-size"
+                    :class="{active: brushSize === n}"
+                    :aria-label="$t('common.brushSizeN', {n})"
+                    :aria-pressed="brushSize === n"
+                    @click="brushSize = n"
+                >
+                  <span
+                      class="brush-size-dot"
+                      :style="{width: `${4 + n * 2}px`, height: `${4 + n * 2}px`}"
+                  />
+                </button>
+              </ui-tooltip>
+            </div>
+
+            <div class="tools-sep"/>
+
+            <ui-tooltip :text="$t('p_tilemaps_editor.eyedropperIPickAPlacedTile')" position="right">
+              <Square :class="{active: tool === 'pick'}" @click="tool = 'pick'">
+                <span class="icon icon-eyedropper"/>
+              </Square>
+            </ui-tooltip>
+            <ui-tooltip v-if="config.mode === 'grid'" :text="$t('p_tilemaps_editor.selectMMoveCopyOrDelete')" position="right">
+              <Square :class="{active: tool === 'select'}" @click="tool = 'select'">
+                <span class="icon icon-select"/>
+              </Square>
+            </ui-tooltip>
           </div>
+      </Widget>
+
+      <Widget label class="tm-layers-win" win="tm-layers" :title="`${$t('common.layers')} ${config.layers.length}`">
+        <template #chip><span class="k3-chip-layers"><span class="icon icon-merge"/><b>{{ config.layers.length }}</b></span></template>
+        <template #ctl>
+          <div class="widget-ctl-group">
+            <button class="widget-ctl-btn" :disabled="config.layers.length >= 12" :title="$t('p_tilemaps_editor.addLayer')" :aria-label="$t('p_tilemaps_editor.addLayer')" @click="addLayer"><span class="icon icon-plus"/></button>
+            <button class="widget-ctl-btn" :disabled="config.layers.length >= 12" :title="$t('p_tilemaps_editor.addObjectLayerHint')" :aria-label="$t('p_tilemaps_editor.objects')" @click="addObjectLayer"><span class="icon icon-flag"/></button>
+          </div>
+        </template>
+        <div class="tm-layers no-scrollbar">
+          <div
+              v-for="l in layersTopFirst"
+              :key="l.id"
+              class="tm-layer"
+              :class="{active: l.id === activeLayerId, hidden: !l.visible}"
+              @click="activeLayerId = l.id"
+          >
+            <button
+                class="tm-layer-eye"
+                :title="l.visible ? $t('p_tilemaps_editor.hideLayer') : $t('p_tilemaps_editor.showLayer')"
+                @click.stop="toggleLayer(l.id)"
+            >
+              <span class="icon" :class="l.visible ? 'icon-eye' : 'icon-eye-cross'"/>
+            </button>
+            <span v-if="l.kind === 'object'" class="tm-layer-kind" :title="$t('p_tilemaps_editor.objectLayerHint')">
+              <span class="icon icon-flag"/>
+            </span>
+            <button
+                v-else
+                class="tm-layer-kind"
+                :title="l.kind === 'sprite' ? $t('p_tilemaps_editor.spriteLayerHint') : $t('p_tilemaps_editor.groundLayerHint')"
+                @click.stop="setLayerKind(l.id, l.kind === 'ground' ? 'sprite' : 'ground')"
+            >
+              <span class="icon" :class="l.kind === 'sprite' ? 'icon-rhombus' : 'icon-grid'"/>
+            </button>
+            <button
+                v-if="l.kind !== 'object'"
+                class="tm-layer-kind tm-layer-ysort"
+                :class="{'tm-layer-ysort-on': l.ySort}"
+                :title="l.ySort ? $t('p_tilemaps_editor.ySortOnHint') : $t('p_tilemaps_editor.ySortOffHint')"
+                @click.stop="toggleYSort(l.id)"
+            >
+              <span class="icon icon-arrange"/>
+            </button>
+            <input
+                v-if="editingLayerId === l.id"
+                ref="renameInput"
+                v-model="l.name"
+                class="tm-layer-input"
+                maxlength="40"
+                @click.stop
+                @keydown.enter.prevent="finishRename"
+                @keydown.esc="finishRename"
+                @blur="finishRename"
+            />
+            <span v-else class="tm-layer-name" :title="$t('p_tilemaps_editor.xDoubleClickToRename', {x: l.name})" @dblclick.stop="startRename(l.id)">{{ l.name }}</span>
+            <span class="tm-layer-count">{{ l.kind === 'object' ? (l.objects || []).length : Object.keys(l.cells).length }}</span>
+            <div class="tm-layer-actions">
+              <button class="tm-la-btn" :disabled="l.id === topLayerId" :title="$t('p_tilemaps_editor.moveUp')" @click.stop="moveLayer(l.id, 1)"><span class="icon icon-expand-up"/></button>
+              <button class="tm-la-btn" :disabled="l.id === bottomLayerId" :title="$t('p_tilemaps_editor.moveDown')" @click.stop="moveLayer(l.id, -1)"><span class="icon icon-expand-down"/></button>
+              <button class="tm-la-btn danger" :disabled="config.layers.length < 2" :title="$t('common.deleteLayer')" @click.stop="removeLayer(l.id)"><span class="icon icon-trash"/></button>
+            </div>
           </div>
         </div>
-
+        <div v-if="activeLayer?.kind === 'object'" class="tm-layers tm-objects no-scrollbar">
+          <p v-if="!(activeLayer.objects || []).length" class="tm-hint tm-objects-empty">{{ $t('p_tilemaps_editor.clickTheMapToPlaceAPoint') }}</p>
+          <div v-for="o in activeLayer.objects" :key="o.id" class="tm-layer">
+            <span class="tm-layer-kind"><span class="icon icon-flag"/></span>
+            <input v-model="o.name" class="tm-layer-input" maxlength="40" :aria-label="$t('p_tilemaps_editor.pointName')" @click.stop @input="touch(); scheduleDraw()">
+            <span class="tm-layer-count">{{ o.col }},{{ o.row }}</span>
+            <button class="tm-la-btn danger" :title="$t('p_tilemaps_editor.removePoint')" @click.stop="removeObject(activeLayer, o.id)"><span class="icon icon-trash"/></button>
+          </div>
         </div>
-    </template>
+      </Widget>
 
-    <template #status>
-      <p class="editor-foot-hint text-xs text-muted">
-        {{ config.mode === 'iso' ? $t('common.isometric') : $t('common.grid') }} {{ config.cols }}×{{ config.rows }} ·
-        {{ $t('p_tilemaps_editor.cellWH', {w: config.cellW, h: config.cellH}) }} ·
-        {{ $t('p_tilemaps_editor.layerCount', {count: config.layers.length}, config.layers.length) }} ·
-        {{ $t('p_tilemaps_editor.tilesPlaced', {count: placedIds(config).length}, placedIds(config).length) }}
-      </p>
-    </template>
-
-    <template #panel>
-      <div class="tm-tilesbar" :class="{'is-sheet': tilesSheet}" :style="{'--tm-tile': `${tileBtnPx}px`}">
-        <div v-if="tilesSheet" class="tm-sheet-head">
-          <span class="tm-label">{{ $t('common.tiles') }}</span>
-          <button type="button" class="widget-ctl-btn" :aria-label="$t('common.close')" :title="$t('common.close')" @click="tilesSheet = false">
-            <span class="icon icon-close"/>
-          </button>
-        </div>
+      <Widget label class="tm-tiles-win" win="tm-tiles" :title="$t('common.tiles')">
+        <template #chip>
+          <img v-if="currentBrush.src" :src="currentBrush.src" alt="" class="k3-chip-thumb">
+          <span v-else class="icon icon-grid"/>
+        </template>
+      <div class="tm-tilesbar" :style="{'--tm-tile': `${tileBtnPx}px`}">
         <div class="tm-tp-head">
           <div v-if="hasSeg" class="tm-seg tm-palette-seg">
             <button :class="{active: paletteTab === 'tiles'}" @click="paletteTab = 'tiles'">
@@ -2891,7 +2938,7 @@ const faq = computed(() => [
           <div v-if="hasSeg && paletteTab === 'tiles'" class="tm-tp-row">
             <select
                 class="tm-world-select tm-src-select"
-                :value="world?.tileset_id_string || guestTileset?.id || ''"
+                :value="paletteId"
                 :title="$t('p_tilemaps_editor.tileSourcePickATileset')"
                 @change="onSourceSelect(($event.target as HTMLSelectElement).value, $event.target as HTMLSelectElement)"
             >
@@ -3006,7 +3053,7 @@ const faq = computed(() => [
           <p v-else-if="!paletteItems.length && !sheetGroup" class="tm-hint tm-tiles-empty">
             <template v-if="paletteMode === 'search'">{{ $t('p_tilemaps_editor.noArtFoundTryAnotherSearch') }}</template>
             <template v-else-if="!hasTilesSource">{{ $t('p_tilemaps_editor.pickATilesetFromTheMenu') }}</template>
-            <template v-else>{{ $t('p_tilemaps_editor.thisTilesetHasNoTilesYet') }} <NuxtLinkLocale v-if="world || guestTileset" :to="`/tilesets/editor?id=${world?.tileset_id_string || guestTileset?.id}`" class="underline">{{ $t('p_tilemaps_editor.tilesetEditor') }}</NuxtLinkLocale>{{ $t('p_tilemaps_editor.orUseSearchAbove') }}</template>
+            <template v-else>{{ $t('p_tilemaps_editor.thisTilesetHasNoTilesYet') }} <NuxtLinkLocale v-if="paletteId" :to="`/tilesets/editor?id=${paletteId}`" class="underline">{{ $t('p_tilemaps_editor.tilesetEditor') }}</NuxtLinkLocale>{{ $t('p_tilemaps_editor.orUseSearchAbove') }}</template>
           </p>
           <div v-else-if="paletteItems.length" class="tm-tiles-grid">
             <button
@@ -3042,7 +3089,29 @@ const faq = computed(() => [
           </div>
         </section>
       </div>
+      </Widget>
+
+      <!-- Lines a dragged window snapped to (useK3Desk). -->
+      <div
+          v-for="(g, i) in k3desk.guides.value"
+          :key="i"
+          class="k3-guide"
+          :class="`k3-guide-${g.axis}`"
+          :style="g.axis === 'x' ? {left: `${g.at}px`} : {top: `${g.at}px`}"
+          aria-hidden="true"
+      />
+    </div>
+
+
+    <template #status>
+      <p class="editor-foot-hint text-xs text-muted">
+        {{ config.mode === 'iso' ? $t('common.isometric') : $t('common.grid') }} {{ config.cols }}×{{ config.rows }} ·
+        {{ $t('p_tilemaps_editor.cellWH', {w: config.cellW, h: config.cellH}) }} ·
+        {{ $t('p_tilemaps_editor.layerCount', {count: config.layers.length}, config.layers.length) }} ·
+        {{ $t('p_tilemaps_editor.tilesPlaced', {count: placedIds(config).length}, placedIds(config).length) }}
+      </p>
     </template>
+
 
     <template #doc>
       <h1>{{ $t('p_tilemaps_editor.tilemapEditor') }}</h1>
@@ -3251,86 +3320,44 @@ const faq = computed(() => [
   overflow-y: auto;
 }
 
-.tm-layout {
-  display: grid; gap: 0; grid-template-columns: 1fr;
+/* The map fills the desk: a dark well, like the pixel editor's canvas. The
+   windows float over it (k3-editor.css). */
+.tm-desk-stage {
+  position: absolute; inset: 0; z-index: 0;
+  background: var(--k3-well);
+  box-shadow: inset 0 0 0 2px var(--k3-ink);
 }
-@media (min-width: 768px) {
-
-  .tm-layout { align-items: stretch; }
-  .tm-layout-rail { grid-template-columns: 48px minmax(0, 1fr); }
+.tm-desk-stage .tm-stage {
+  width: 100%; height: 100%;
+  aspect-ratio: auto;
+  border: 0; border-radius: 0;
+  background-color: transparent;
+  background-image: radial-gradient(rgba(255, 255, 255, 0.08) 1px, transparent 1.6px);
 }
 
-.tm-stage-wrap { position: relative; min-width: 0; }
-.tm-stage-wrap .tm-stage { width: 100%; }
+/* The tile in hand opens the Tiles window: framed, it is not a tool. */
+.tm-tiles-tool :deep(.inside) { box-shadow: inset 0 0 0 1px var(--border); }
+.tm-tiles-tool-img { width: 100%; height: 100%; object-fit: contain; image-rendering: pixelated; }
 
-.tm-stage { aspect-ratio: 4 / 3; }
+/* Window widths until the visitor resizes them. */
+.k3-desk .tm-layers-win.k3-win { width: 260px; }
+.k3-desk .tm-tiles-win.k3-win { width: 280px; }
+.tm-layers-win .tm-layers { max-height: none; }
 
-/* Phones only: the picker's opener on the rail, and the picker as a sheet
-   over the bottom of the screen. No scrim -- the map above stays in use. */
-.tm-tiles-tool { display: none; }
-@media (max-width: 767px) {
-  .tm-tiles-tool { display: block; }
-  /* Framed: it opens the picker, it is not a tool like the ones beside it. */
-  .tm-tiles-tool :deep(.inside) { box-shadow: inset 0 0 0 1px var(--border); }
-  .tm-tiles-tool-img { width: 100%; height: 100%; object-fit: contain; image-rendering: pixelated; }
-
-  /* Shown even when the rail is on its README tab: the sheet is the picker. */
-  .tm-page :deep(.readme-panel:has(.tm-tilesbar.is-sheet)) { display: block !important; }
-  .tm-tilesbar.is-sheet {
-    position: fixed; left: 0; right: 0; bottom: 0; z-index: 40;
-    max-height: 50dvh; overflow-y: auto;
-    padding: 0 var(--space-3) calc(var(--space-3) + env(safe-area-inset-bottom));
-    background: var(--surface);
-    border-top: 1px solid var(--border);
-    border-radius: var(--radius) var(--radius) 0 0;
-    box-shadow: var(--shadow-modal);
-  }
-  /* The head sits under the sheet's own title row, not pulled up into it. */
-  .tm-tilesbar.is-sheet .tm-tp-head { margin-top: 0; padding-top: 0; }
-  /* One scroll inside the sheet, not a scroll inside a scroll. */
-  .tm-tilesbar.is-sheet :is(.tm-sheet-wrap, .tm-tiles-grid) { max-height: none; overflow-y: visible; }
-  .tm-sheet-head {
-    position: sticky; top: 0; z-index: 1;
-    display: flex; align-items: center; justify-content: space-between;
-    padding: var(--space-2) 0; background: var(--surface);
-  }
+/* Inside its window the picker drops its own frame; the window body scrolls. */
+.tm-tiles-win .tm-tilesbar { padding: 0; gap: var(--space-2); }
+.tm-tiles-win .tm-tp-head {
+  position: sticky; top: 0;
+  margin: 0; padding: 0 0 var(--space-2);
+  background: var(--surface);
 }
+.tm-tiles-win :is(.tm-sheet-wrap, .tm-tiles-grid) { max-height: none; overflow-y: visible; }
 
 /* A phone pinches to zoom; the steps gave their room to Fit and to flipping
    the tile in hand, which ran off the bar. */
 @media (max-width: 767px) and (pointer: coarse) {
   .tm-zoom-step { display: none; }
 }
-
-.tm-island {
-  position: absolute; top: 0.75rem; left: 0.75rem; z-index: 6;
-  max-width: calc(100% - 1.5rem);
-  display: flex; flex-direction: column; gap: var(--space-2);
-  padding: var(--space-2);
-  border: 1px solid var(--border); border-radius: var(--radius-sm);
-  background: color-mix(in oklab, var(--surface) 94%, transparent);
-  -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px);
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06);
-}
-/* As wide as its header (title, Layer, Objects, caret), which overflowed a
-   fixed 232px. */
-.tm-island.open { width: max-content; min-width: 232px; }
-
-@media (pointer: coarse) and (max-width: 1023px) {
-  .tm-island.open { width: calc(100% - 1.5rem); }
-}
-.tm-island-head {
-  display: flex; align-items: center; gap: var(--space-2);
-  padding: calc(var(--space-1) - 1px) var(--space-1); cursor: pointer; user-select: none;
-  font-size: var(--text-2xs); font-weight: 700; letter-spacing: 0.06em;
-  text-transform: uppercase; color: var(--muted);
-}
-.tm-island-title { white-space: nowrap; }
-.tm-island-title em { font-style: normal; color: var(--foreground); font-weight: 600; letter-spacing: 0; }
-.tm-island-head .tm-layer-add { margin-left: auto; }
-.tm-island-caret { flex: none; margin-left: var(--space-1); }
-.tm-island:not(.open) .tm-island-caret { margin-left: var(--space-2); }
-.tm-island .tm-layers { background: var(--surface); }
 
 .tm-chips { display: grid; grid-template-columns: repeat(6, 1fr); gap: var(--space-1); }
 .tm-chips button {
@@ -3567,11 +3594,6 @@ const faq = computed(() => [
   border-radius: var(--radius-sm); background: var(--surface-2);
   box-shadow: inset 0 0 0 1px var(--border);
 }
-/* Stacked under the map, the picker must not push it out of reach. */
-@media (max-width: 1279px) {
-  .tm-tp-head { position: static; }
-  :is(.tm-sheet-wrap, .tm-tiles-grid) { overflow-y: auto; max-height: 60vh; }
-}
 /* max-width: none — main.css caps every canvas at 100% of its parent, which
    squeezed a 2048px-wide sheet into the panel while its height stayed put. */
 .tm-sheet { display: block; max-width: none; image-rendering: pixelated; cursor: pointer; }
@@ -3609,8 +3631,6 @@ const faq = computed(() => [
 
 @media (max-width: 767px) {
 
-  .tm-stage-wrap { order: -1; }
-  .tm-stage { width: 100%; }
   .tm-tile { padding: 2px; }
 
   .tm-cell-input, .tm-search input, .tm-layer-input { font-size: var(--text-base); }
@@ -3668,3 +3688,5 @@ const faq = computed(() => [
 
 .tm-settings-modal { --tm-ctl: 34px; }
 </style>
+
+<style src="~/assets/css/k3-editor.css"></style>
