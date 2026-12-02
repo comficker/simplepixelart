@@ -1501,24 +1501,60 @@ function toggleSelect() {
   }
 }
 
-function centerView() {
-  const b = activeBoard.value;
-  const bx = b ? b.x : 0;
-  const by = b ? b.y : 0;
-  const w = editorData.value.width;
-  const h = editorData.value.height;
-  const pad = 40;
-  const zx = (stageW.value - pad) / w;
-  const zy = (stageH.value - pad) / h;
-  let z = Math.min(zx, zy);
+/** The part of the stage the K3 windows leave free, in stage px: of the
+ *  rectangles bounded by the stage and window edges that no window overlaps,
+ *  the one that shows `w` x `h` world px the largest. The whole stage when
+ *  the windows are off, or when what they leave is under half its size. */
+function freeView(w: number, h: number): {x: number, y: number, w: number, h: number} {
+  const all = {x: 0, y: 0, w: stageW.value, h: stageH.value};
+  const stage = canvas.value?.getBoundingClientRect();
+  if (!props.k3 || !deskEl.value || !stage) return all;
+  const G = 8;
+  const wins = Array.from(deskEl.value.querySelectorAll<HTMLElement>('.k3-win'))
+      .map(el => el.getBoundingClientRect())
+      .filter(r => r.width > 0 && r.height > 0)
+      .map(r => ({
+        l: r.left - stage.left - G, t: r.top - stage.top - G,
+        r: r.right - stage.left + G, b: r.bottom - stage.top + G,
+      }));
+  if (!wins.length) return all;
+  const edges = (lo: number, hi: number, k: 'l' | 't', k2: 'r' | 'b') => [...new Set([lo, hi,
+    ...wins.flatMap(r => [r[k], r[k2]]).filter(v => v > lo && v < hi)])].sort((a, b) => a - b);
+  const xs = edges(0, all.w, 'l', 'r');
+  const ys = edges(0, all.h, 't', 'b');
+  let best = all, bestZ = 0;
+  for (let i = 0; i < xs.length; i++) for (let j = i + 1; j < xs.length; j++) {
+    const x0 = xs[i]!, x1 = xs[j]!;
+    if ((x1 - x0) / w <= bestZ) continue;
+    for (let m = 0; m < ys.length; m++) for (let n = m + 1; n < ys.length; n++) {
+      const y0 = ys[m]!, y1 = ys[n]!;
+      const z = Math.min((x1 - x0) / w, (y1 - y0) / h);
+      if (z <= bestZ) continue;
+      if (wins.some(r => r.l < x1 && r.r > x0 && r.t < y1 && r.b > y0)) continue;
+      bestZ = z;
+      best = {x: x0, y: y0, w: x1 - x0, h: y1 - y0};
+    }
+  }
+  return best.w * best.h * 2 < all.w * all.h ? all : best;
+}
+
+/** Zoom and pan so the world box sits centred in the free part of the stage. */
+function fitBox(bx: number, by: number, w: number, h: number, pad: number) {
+  const v = freeView(w, h);
+  let z = Math.min((v.w - pad) / w, (v.h - pad) / h);
   z = z >= 1 ? Math.floor(z) : z;
   z = Math.max(ZOOM_MIN, Math.min(ZOOM_MAX, z));
   if (!isFinite(z) || z <= 0) z = 1;
   zoom.value = z;
   cam.value = {
-    x: Math.round((stageW.value - w * z) / 2 - bx * z),
-    y: Math.round((stageH.value - h * z) / 2 - by * z),
+    x: Math.round(v.x + (v.w - w * z) / 2 - bx * z),
+    y: Math.round(v.y + (v.h - h * z) / 2 - by * z),
   };
+}
+
+function centerView() {
+  const b = activeBoard.value;
+  fitBox(b ? b.x : 0, b ? b.y : 0, editorData.value.width, editorData.value.height, 40);
 }
 
 function focusActiveBoard() {
@@ -1527,9 +1563,10 @@ function focusActiveBoard() {
   const w = b.data.width;
   const h = b.data.height;
   const z = zoom.value;
+  const v = freeView(w, h);
   cam.value = {
-    x: Math.round((stageW.value - w * z) / 2 - b.x * z),
-    y: Math.round((stageH.value - h * z) / 2 - b.y * z),
+    x: Math.round(v.x + (v.w - w * z) / 2 - b.x * z),
+    y: Math.round(v.y + (v.h - h * z) / 2 - b.y * z),
   };
   scheduleDraw();
   scheduleMiniMap();
@@ -1555,19 +1592,7 @@ function fitAllBoards() {
     maxX = Math.max(maxX, b.x + b.data.width);
     maxY = Math.max(maxY, b.y + b.data.height);
   }
-  const wWorld = maxX - minX;
-  const hWorld = maxY - minY;
-  const pad = 64;
-  let z = Math.min((stageW.value - pad) / wWorld, (stageH.value - pad) / hWorld);
-  z = z >= 1 ? Math.floor(z) : z;
-  z = Math.max(ZOOM_MIN, Math.min(ZOOM_MAX, z));
-  if (!isFinite(z) || z <= 0) z = 1;
-  zoom.value = z;
-  const cxWorld = (minX + maxX) / 2, cyWorld = (minY + maxY) / 2;
-  cam.value = {
-    x: Math.round(stageW.value / 2 - cxWorld * z),
-    y: Math.round(stageH.value / 2 - cyWorld * z),
-  };
+  fitBox(minX, minY, maxX - minX, maxY - minY, 64);
   scheduleDraw();
   scheduleMiniMap();
 }
@@ -1754,6 +1779,21 @@ const k3desk = props.k3 ? provideK3Desk(deskEl, (desk, sizes) => {
       default: return {x: 16, y: 16}
     }
   }) : null
+
+// The first fit can run before the windows land on the desk, centring the
+// art under them. Fit once more when they have, unless the visitor's own
+// view was brought back.
+let camRestored = false
+if (k3desk) {
+  const stop = watch(() => {
+    const ps = Object.values(k3desk.places)
+    return ps.length > 0 && ps.every(p => p.placed)
+  }, placed => {
+    if (!placed) return
+    stop()
+    if (!camRestored) nextTick(fitAllBoards)
+  })
+}
 
 // K3: the preview window opens, folds and resizes on the desk, so its canvas
 // is re-fitted whenever the stage changes size (sizeMiniMap ran only on
@@ -4336,6 +4376,7 @@ onMounted(async () => {
         cam.value = {x: sc.x, y: sc.y};
         zoom.value = Math.max(ZOOM_MIN, Math.min(ZOOM_MAX, sc.z));
         stageInited = true;
+        camRestored = true;
         const b = activeBoard.value;
         if (b) {
           const {x: bx, y: by} = boardScreen(b.x, b.y);
