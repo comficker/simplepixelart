@@ -424,7 +424,8 @@ async function downloadPngSize(size: PngSize) {
 
 const PREVIEW_SIZES = ['original', 32, 64, 128, 256, 'full'] as const
 type PreviewSize = 'full' | 'original' | number
-const previewSize = ref<PreviewSize>(256)
+// Fit to view by default: the piece fills the stage whatever its size.
+const previewSize = ref<PreviewSize>('full')
 
 const previewSizeLabel = (s: PreviewSize) =>
     s === 'full' ? t('p_art_id_string.fitToView')
