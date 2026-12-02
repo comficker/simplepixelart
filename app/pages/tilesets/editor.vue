@@ -779,6 +779,25 @@ function fitAll() {
 }
 
 const stageEl = ref<HTMLElement | null>(null)
+
+// K3 "pixel windows", as the pixel editor: the board fills the desk and the
+// groups list floats over it as a window that drags, folds to a chip and
+// resizes (useK3Desk). Wide desks open it top-left; narrow ones fold it to a
+// chip so the board keeps the screen.
+const deskEl = ref<HTMLElement | null>(null)
+const k3desk = provideK3Desk(deskEl, (desk) => {
+  const G = 8
+  const CHIP = 44
+  return desk.w >= 840
+      ? {'ts-groups': {x: G, y: G, w: 260}}
+      : {'ts-groups': {x: desk.w - G - CHIP, y: G, folded: true}}
+}, (id, el) => id === 'ts-groups'
+    ? {x: 16, y: (el.querySelector('.tsx-group-row') as HTMLElement | null)?.offsetHeight || 32}
+    : {x: 16, y: 16})
+
+// Modals and menus take the K3 skin too (k3-editor.css).
+onMounted(() => document.documentElement.classList.add('k3-editor'))
+onBeforeUnmount(() => document.documentElement.classList.remove('k3-editor'))
 let pan: { x: number; y: number; sl: number; st: number; id: number } | null = null
 const panned = ref(false)
 
@@ -3542,184 +3561,187 @@ const faq = computed(() => [
 </script>
 
 <template>
-  <ToolLayout :title="$t('common.tileset')" class="tsx-page">
-    <div class="editor">
+  <ToolLayout class="tsx-page k3-skin">
+    <template #head>
+      <div class="k3-head">
+      <div v-if="tileset" class="editor-toolbar">
 
-    <div v-if="tileset" class="editor-toolbar">
-
-      <input ref="pngInput" type="file" accept="image/png,image/*" multiple hidden @change="onPngFiles">
-      <div class="toolbar-start">
-        <ui-dropdown-menu>
-          <ui-tooltip :text="$t('p_tilesets_editor.tilesets')">
-            <button class="toolbar-btn"><span class="icon icon-file"/></button>
-          </ui-tooltip>
-          <template #menu>
-            <div class="file-menu">
-              <button class="file-menu-item" @click="openLoad">
-                <span class="icon icon-grid"/><span>{{ $t('p_tilesets_editor.loadTileset') }}</span>
-              </button>
-              <button class="file-menu-item" @click="onTilesetSelect('__new__')">
-                <span class="icon icon-plus"/><span>{{ $t('common.newTileset') }}</span>
-              </button>
-              <button class="file-menu-item" :disabled="importingPng" @click="openPngImport">
-                <span class="icon icon-image"/><span>{{ importingPng ? $t('p_tilesets_editor.importing') : $t('p_tilesets_editor.loadPngFiles') }}</span>
-              </button>
-              <div class="file-menu-sep"/>
-              <!-- Here rather than on the toolbar: occasional, and on a phone
-                   they pushed Fit and Arrange off the bar. -->
-              <a
-                  v-if="tileset.id_string"
-                  :href="localePath(`/editor?tileset=${tileset.id_string}`)"
-                  target="_blank"
-                  rel="noopener"
-                  class="file-menu-item"
-                  :title="$t('p_tilesets_editor.editTilesInThePixelEditor2')"
-              >
-                <span class="icon icon-pen"/><span>{{ $t('p_tilesets_editor.editTilesInThePixelEditor') }}</span>
-              </a>
-              <button class="file-menu-item" :disabled="!tiles.length" :title="$t('p_tilesets_editor.refreshTilesReloadArtAfterEditing')" @click="refreshArt">
-                <span class="icon icon-sync"/><span>{{ $t('p_tilesets_editor.refreshTiles') }}</span>
-              </button>
-              <div class="file-menu-sep"/>
-              <button class="file-menu-item" :disabled="!tiles.length || exporting" @click="exportPNG">
-                <span class="icon icon-image"/><span>{{ $t('common.downloadPng') }}</span>
-              </button>
-              <button class="file-menu-item" :disabled="!tiles.length || exporting" @click="exportJSON">
-                <span class="icon icon-download"/><span>{{ $t('common.exportJson') }}</span>
-              </button>
-              <button class="file-menu-item" :disabled="!tiles.length || exporting" @click="exportEngine('godot')">
-                <span class="icon icon-download"/><span>{{ $t('p_tilesets_editor.exportForGodot4') }}</span>
-              </button>
-              <button class="file-menu-item" :disabled="!tiles.length || exporting" @click="exportEngine('tiled')">
-                <span class="icon icon-download"/><span>{{ $t('p_tilesets_editor.exportForTiled') }}</span>
-              </button>
-            </div>
-          </template>
-        </ui-dropdown-menu>
-        <ui-dropdown-menu>
-          <button class="toolbar-btn" :title="$t('common.settings')"><span class="icon icon-cog"/></button>
-          <template #menu>
-            <div class="file-menu">
-              <button class="file-menu-item" @click="showSettings = true">
-                <span class="icon icon-cog"/><span>{{ $t('p_tilesets_editor.tilesetSettings') }}</span>
-              </button>
-              <button class="file-menu-item" @click="openAdd()">
-                <span class="icon icon-plus"/><span>{{ $t('p_tilesets_editor.manageTiles') }}</span>
-              </button>
-              <button class="file-menu-item" @click="showCanvasModal = true">
-                <span class="icon icon-grid"/><span>{{ $t('p_tilesets_editor.gridSettings') }}</span>
-              </button>
-              <button class="file-menu-item" @click="toggleBoardChrome">
-                <span class="icon" :class="showBoardChrome ? 'icon-eye-cross' : 'icon-eye'"/>
-                <span>{{ showBoardChrome ? $t('p_tilesets_editor.hideGroupLabels') : $t('p_tilesets_editor.showGroupLabels') }}</span>
-              </button>
-            </div>
-          </template>
-        </ui-dropdown-menu>
-      </div>
-      <div class="toolbar-main no-scrollbar">
-        <div class="toolbar-group">
-          <ui-tooltip :text="$t('p_tilesets_editor.undoZ')">
-            <button class="toolbar-btn" :disabled="!canUndo" @click="undoTs"><span class="icon icon-undo"/></button>
-          </ui-tooltip>
-          <ui-tooltip :text="$t('p_tilesets_editor.redoZ')">
-            <button class="toolbar-btn" :disabled="!canRedo" @click="redoTs"><span class="icon icon-redo"/></button>
-          </ui-tooltip>
+        <input ref="pngInput" type="file" accept="image/png,image/*" multiple hidden @change="onPngFiles">
+        <div class="toolbar-start">
+          <ui-dropdown-menu>
+            <ui-tooltip :text="$t('p_tilesets_editor.tilesets')">
+              <button class="toolbar-btn"><span class="icon icon-file"/></button>
+            </ui-tooltip>
+            <template #menu>
+              <div class="file-menu">
+                <button class="file-menu-item" @click="openLoad">
+                  <span class="icon icon-grid"/><span>{{ $t('p_tilesets_editor.loadTileset') }}</span>
+                </button>
+                <button class="file-menu-item" @click="onTilesetSelect('__new__')">
+                  <span class="icon icon-plus"/><span>{{ $t('common.newTileset') }}</span>
+                </button>
+                <button class="file-menu-item" :disabled="importingPng" @click="openPngImport">
+                  <span class="icon icon-image"/><span>{{ importingPng ? $t('p_tilesets_editor.importing') : $t('p_tilesets_editor.loadPngFiles') }}</span>
+                </button>
+                <div class="file-menu-sep"/>
+                <!-- Here rather than on the toolbar: occasional, and on a phone
+                     they pushed Fit and Arrange off the bar. -->
+                <a
+                    v-if="tileset.id_string"
+                    :href="localePath(`/editor?tileset=${tileset.id_string}`)"
+                    target="_blank"
+                    rel="noopener"
+                    class="file-menu-item"
+                    :title="$t('p_tilesets_editor.editTilesInThePixelEditor2')"
+                >
+                  <span class="icon icon-pen"/><span>{{ $t('p_tilesets_editor.editTilesInThePixelEditor') }}</span>
+                </a>
+                <button class="file-menu-item" :disabled="!tiles.length" :title="$t('p_tilesets_editor.refreshTilesReloadArtAfterEditing')" @click="refreshArt">
+                  <span class="icon icon-sync"/><span>{{ $t('p_tilesets_editor.refreshTiles') }}</span>
+                </button>
+                <div class="file-menu-sep"/>
+                <button class="file-menu-item" :disabled="!tiles.length || exporting" @click="exportPNG">
+                  <span class="icon icon-image"/><span>{{ $t('common.downloadPng') }}</span>
+                </button>
+                <button class="file-menu-item" :disabled="!tiles.length || exporting" @click="exportJSON">
+                  <span class="icon icon-download"/><span>{{ $t('common.exportJson') }}</span>
+                </button>
+                <button class="file-menu-item" :disabled="!tiles.length || exporting" @click="exportEngine('godot')">
+                  <span class="icon icon-download"/><span>{{ $t('p_tilesets_editor.exportForGodot4') }}</span>
+                </button>
+                <button class="file-menu-item" :disabled="!tiles.length || exporting" @click="exportEngine('tiled')">
+                  <span class="icon icon-download"/><span>{{ $t('p_tilesets_editor.exportForTiled') }}</span>
+                </button>
+              </div>
+            </template>
+          </ui-dropdown-menu>
+          <ui-dropdown-menu>
+            <button class="toolbar-btn" :title="$t('common.settings')"><span class="icon icon-cog"/></button>
+            <template #menu>
+              <div class="file-menu">
+                <button class="file-menu-item" @click="showSettings = true">
+                  <span class="icon icon-cog"/><span>{{ $t('p_tilesets_editor.tilesetSettings') }}</span>
+                </button>
+                <button class="file-menu-item" @click="openAdd()">
+                  <span class="icon icon-plus"/><span>{{ $t('p_tilesets_editor.manageTiles') }}</span>
+                </button>
+                <button class="file-menu-item" @click="showCanvasModal = true">
+                  <span class="icon icon-grid"/><span>{{ $t('p_tilesets_editor.gridSettings') }}</span>
+                </button>
+                <button class="file-menu-item" @click="toggleBoardChrome">
+                  <span class="icon" :class="showBoardChrome ? 'icon-eye-cross' : 'icon-eye'"/>
+                  <span>{{ showBoardChrome ? $t('p_tilesets_editor.hideGroupLabels') : $t('p_tilesets_editor.showGroupLabels') }}</span>
+                </button>
+              </div>
+            </template>
+          </ui-dropdown-menu>
         </div>
-        <div class="toolbar-sep"/>
-        <div class="toolbar-group">
-          <ui-tooltip :text="$t('p_tilesets_editor.zoomOut')">
-            <button class="toolbar-btn" :disabled="zoom <= ZMIN" @click="zoomOut"><span class="icon icon-zoom-out"/></button>
-          </ui-tooltip>
-          <ui-tooltip :text="$t('p_tilesets_editor.zoomIn')">
-            <button class="toolbar-btn" :disabled="zoom >= ZMAX" @click="zoomIn"><span class="icon icon-zoom-in"/></button>
-          </ui-tooltip>
-          <ui-tooltip :text="$t('p_tilesets_editor.fitAllInView')">
-            <button class="toolbar-btn" @click="fitAll"><span class="fit-label">{{ $t('common.fit') }}</span></button>
-          </ui-tooltip>
-        </div>
-        <div class="toolbar-sep"/>
-        <div class="toolbar-group">
-          <ui-tooltip :text="$t('p_tilesets_editor.autoArrangePackGroupsTightly')">
-            <button class="toolbar-btn" :disabled="!tileset.groups.length" @click="autoArrange()">
-              <span class="icon icon-arrange"/>
-            </button>
-          </ui-tooltip>
-        </div>
-
-        <template v-if="activeGroup">
+        <div class="toolbar-main no-scrollbar">
+          <div class="toolbar-group">
+            <ui-tooltip :text="$t('p_tilesets_editor.undoZ')">
+              <button class="toolbar-btn" :disabled="!canUndo" @click="undoTs"><span class="icon icon-undo"/></button>
+            </ui-tooltip>
+            <ui-tooltip :text="$t('p_tilesets_editor.redoZ')">
+              <button class="toolbar-btn" :disabled="!canRedo" @click="redoTs"><span class="icon icon-redo"/></button>
+            </ui-tooltip>
+          </div>
           <div class="toolbar-sep"/>
           <div class="toolbar-group">
-            <ui-tooltip
-                v-if="activeGroup.kind === 'terrain'"
-                :text="activeGroup.type === 'blob47'
-                  ? $t('p_tilesets_editor.blobSetHint')
-                  : activeGroup.type === 'corner16'
-                    ? $t('p_tilesets_editor.cornerSetHint')
-                    : $t('p_tilesets_editor.wangSetHint')"
-            >
-              <button class="toolbar-btn tsx-tb-type" @click="toggleTerrainType(activeGroup)">
-                {{ activeGroup.type === 'blob47' ? '47' : activeGroup.type === 'corner16' ? 'C' : '16' }}
-              </button>
+            <ui-tooltip :text="$t('p_tilesets_editor.zoomOut')">
+              <button class="toolbar-btn" :disabled="zoom <= ZMIN" @click="zoomOut"><span class="icon icon-zoom-out"/></button>
             </ui-tooltip>
-            <!-- Build Borders composes edges around one base tile; a corner set
-                 is drawn by hand, corner by corner, so there is nothing to build. -->
-            <ui-tooltip v-if="activeGroup.kind === 'terrain' && activeGroup.type !== 'corner16'" :text="$t('p_tilesets_editor.buildBordersGenerateEveryVariantFr')">
-              <button class="toolbar-btn" @click="openBuild">
-                <span class="icon icon-auto-fix"/>
-              </button>
+            <ui-tooltip :text="$t('p_tilesets_editor.zoomIn')">
+              <button class="toolbar-btn" :disabled="zoom >= ZMAX" @click="zoomIn"><span class="icon icon-zoom-in"/></button>
             </ui-tooltip>
-            <ui-tooltip v-if="activeGroup.kind === 'terrain' && activeGroup.type !== 'corner16'" :text="$t('p_tilesets_editor.paintEdges')">
-              <button class="toolbar-btn" @click="showPainter = true">
-                <span class="icon icon-brush"/>
-              </button>
+            <ui-tooltip :text="$t('p_tilesets_editor.fitAllInView')">
+              <button class="toolbar-btn" @click="fitAll"><span class="fit-label">{{ $t('common.fit') }}</span></button>
             </ui-tooltip>
-            <ui-tooltip v-if="activeGroup.kind === 'terrain'" :text="$t('p_tilesets_editor.fillEmptySlotsWithTheSelected')">
-              <button class="toolbar-btn" :disabled="selectedTileId == null" @click="fillTerrainFromSelected(activeGroup)">
-                <span class="icon icon-bucket"/>
-              </button>
-            </ui-tooltip>
-            <ui-tooltip v-if="activeGroup.kind === 'terrain'" :text="$t('p_tilesets_editor.relationsWhichTerrainsThisOneConne')">
-              <button class="toolbar-btn" :class="{active: !!activeGroup.relations}" @click="showRelations = true">
-                <span class="icon icon-relation"/>
-              </button>
-            </ui-tooltip>
-            <ui-tooltip v-if="activeGroup.kind === 'group'" :text="$t('p_tilesets_editor.randomVariantsPaintingWithThisGrou')">
-              <button class="toolbar-btn" :class="{active: activeGroup.random}" @click="toggleRandom(activeGroup)">
-                <span class="icon icon-swap"/>
-              </button>
-            </ui-tooltip>
-            <template v-if="activeGroup.kind === 'group' && activeGroup.random && selectedTileId != null && activeGroup.tiles.includes(selectedTileId)">
-              <ui-tooltip :text="$t('p_tilesets_editor.lessLikely')">
-                <button class="toolbar-btn" :disabled="selectedWeight <= 1" @click="bumpWeight(-1)"><span class="icon icon-minus"/></button>
-              </ui-tooltip>
-              <span class="tsx-weight-val" :title="$t('p_tilesets_editor.weightOfTheSelectedTileIn')">×{{ selectedWeight }}</span>
-              <ui-tooltip :text="$t('p_tilesets_editor.moreLikely')">
-                <button class="toolbar-btn" :disabled="selectedWeight >= 9" @click="bumpWeight(1)"><span class="icon icon-plus"/></button>
-              </ui-tooltip>
-            </template>
-            <ui-tooltip :text="activeGroup.kind === 'group' ? $t('p_tilesets_editor.deleteGroupHint') : $t('p_tilesets_editor.deleteTerrain')">
-              <button
-                  class="toolbar-btn"
-                  :disabled="activeGroup.kind === 'group' && plainGroups.length < 2"
-                  @click="removeGroup(activeGroup.id)"
-              >
-                <span class="icon icon-trash"/>
+          </div>
+          <div class="toolbar-sep"/>
+          <div class="toolbar-group">
+            <ui-tooltip :text="$t('p_tilesets_editor.autoArrangePackGroupsTightly')">
+              <button class="toolbar-btn" :disabled="!tileset.groups.length" @click="autoArrange()">
+                <span class="icon icon-arrange"/>
               </button>
             </ui-tooltip>
           </div>
-        </template>
-      </div>
-      <div class="toolbar-end">
-        <ui-tooltip :text="saving ? $t('common.saving') : $t('common.save')">
-          <button class="publish-toolbar-btn tm-save" :class="{dirty}" :disabled="saving || !dirty" :aria-label="saving ? $t('common.saving') : $t('common.save')" @click="save">
-            <span class="icon icon-save"/>
-          </button>
-        </ui-tooltip>
-      </div>
-    </div>
 
-    <div v-if="tileset" class="editor-body tsx-shell">
+          <template v-if="activeGroup">
+            <div class="toolbar-sep"/>
+            <div class="toolbar-group">
+              <ui-tooltip
+                  v-if="activeGroup.kind === 'terrain'"
+                  :text="activeGroup.type === 'blob47'
+                    ? $t('p_tilesets_editor.blobSetHint')
+                    : activeGroup.type === 'corner16'
+                      ? $t('p_tilesets_editor.cornerSetHint')
+                      : $t('p_tilesets_editor.wangSetHint')"
+              >
+                <button class="toolbar-btn tsx-tb-type" @click="toggleTerrainType(activeGroup)">
+                  {{ activeGroup.type === 'blob47' ? '47' : activeGroup.type === 'corner16' ? 'C' : '16' }}
+                </button>
+              </ui-tooltip>
+              <!-- Build Borders composes edges around one base tile; a corner set
+                   is drawn by hand, corner by corner, so there is nothing to build. -->
+              <ui-tooltip v-if="activeGroup.kind === 'terrain' && activeGroup.type !== 'corner16'" :text="$t('p_tilesets_editor.buildBordersGenerateEveryVariantFr')">
+                <button class="toolbar-btn" @click="openBuild">
+                  <span class="icon icon-auto-fix"/>
+                </button>
+              </ui-tooltip>
+              <ui-tooltip v-if="activeGroup.kind === 'terrain' && activeGroup.type !== 'corner16'" :text="$t('p_tilesets_editor.paintEdges')">
+                <button class="toolbar-btn" @click="showPainter = true">
+                  <span class="icon icon-brush"/>
+                </button>
+              </ui-tooltip>
+              <ui-tooltip v-if="activeGroup.kind === 'terrain'" :text="$t('p_tilesets_editor.fillEmptySlotsWithTheSelected')">
+                <button class="toolbar-btn" :disabled="selectedTileId == null" @click="fillTerrainFromSelected(activeGroup)">
+                  <span class="icon icon-bucket"/>
+                </button>
+              </ui-tooltip>
+              <ui-tooltip v-if="activeGroup.kind === 'terrain'" :text="$t('p_tilesets_editor.relationsWhichTerrainsThisOneConne')">
+                <button class="toolbar-btn" :class="{active: !!activeGroup.relations}" @click="showRelations = true">
+                  <span class="icon icon-relation"/>
+                </button>
+              </ui-tooltip>
+              <ui-tooltip v-if="activeGroup.kind === 'group'" :text="$t('p_tilesets_editor.randomVariantsPaintingWithThisGrou')">
+                <button class="toolbar-btn" :class="{active: activeGroup.random}" @click="toggleRandom(activeGroup)">
+                  <span class="icon icon-swap"/>
+                </button>
+              </ui-tooltip>
+              <template v-if="activeGroup.kind === 'group' && activeGroup.random && selectedTileId != null && activeGroup.tiles.includes(selectedTileId)">
+                <ui-tooltip :text="$t('p_tilesets_editor.lessLikely')">
+                  <button class="toolbar-btn" :disabled="selectedWeight <= 1" @click="bumpWeight(-1)"><span class="icon icon-minus"/></button>
+                </ui-tooltip>
+                <span class="tsx-weight-val" :title="$t('p_tilesets_editor.weightOfTheSelectedTileIn')">×{{ selectedWeight }}</span>
+                <ui-tooltip :text="$t('p_tilesets_editor.moreLikely')">
+                  <button class="toolbar-btn" :disabled="selectedWeight >= 9" @click="bumpWeight(1)"><span class="icon icon-plus"/></button>
+                </ui-tooltip>
+              </template>
+              <ui-tooltip :text="activeGroup.kind === 'group' ? $t('p_tilesets_editor.deleteGroupHint') : $t('p_tilesets_editor.deleteTerrain')">
+                <button
+                    class="toolbar-btn"
+                    :disabled="activeGroup.kind === 'group' && plainGroups.length < 2"
+                    @click="removeGroup(activeGroup.id)"
+                >
+                  <span class="icon icon-trash"/>
+                </button>
+              </ui-tooltip>
+            </div>
+          </template>
+        </div>
+        <div class="toolbar-end">
+          <ui-tooltip :text="saving ? $t('common.saving') : $t('common.save')">
+            <button class="publish-toolbar-btn tm-save" :class="{dirty}" :disabled="saving || !dirty" :aria-label="saving ? $t('common.saving') : $t('common.save')" @click="save">
+              <span class="icon icon-save"/>
+            </button>
+          </ui-tooltip>
+        </div>
+      </div>
+      </div>
+    </template>
+    <div class="editor">
+
+    <div v-if="tileset" ref="deskEl" class="editor-body tsx-shell k3-desk">
 
       <section class="tsx-main">
 
@@ -3843,23 +3865,23 @@ const faq = computed(() => [
 
       </section>
 
-      <aside class="tm-panel tsx-dock editor-sidebar">
-        <section class="tm-group">
-          <span class="tm-label">
-            <span>{{ $t('p_tilesets_editor.groups') }} <em>{{ tileset.groups.length }}</em></span>
-            <span class="tsx-label-actions">
-              <ui-tooltip :text="$t('p_tilesets_editor.addGroup')">
-                <button class="tsx-mini-btn" @click="addGroup('group')">
-                  <span class="icon icon-plus"/>
-                </button>
-              </ui-tooltip>
-              <ui-tooltip :text="$t('p_tilesets_editor.addTerrainAutoTileGroupWith')">
-                <button class="tsx-mini-btn" @click="addGroup('terrain')">
-                  <span class="icon icon-rhombus"/>
-                </button>
-              </ui-tooltip>
-            </span>
-          </span>
+      <Widget label class="tsx-groups-win" win="ts-groups" :title="`${$t('p_tilesets_editor.groups')} ${tileset.groups.length}`">
+        <template #chip><span class="k3-chip-layers"><span class="icon icon-grid"/><b>{{ tileset.groups.length }}</b></span></template>
+        <template #ctl>
+          <div class="widget-ctl-group">
+            <ui-tooltip :text="$t('p_tilesets_editor.addGroup')">
+              <button class="widget-ctl-btn" @click="addGroup('group')">
+                <span class="icon icon-plus"/>
+              </button>
+            </ui-tooltip>
+            <ui-tooltip :text="$t('p_tilesets_editor.addTerrainAutoTileGroupWith')">
+              <button class="widget-ctl-btn" @click="addGroup('terrain')">
+                <span class="icon icon-rhombus"/>
+              </button>
+            </ui-tooltip>
+          </div>
+        </template>
+        <div class="tsx-dock">
           <input
               v-if="tileset.groups.length > 12"
               v-model="groupQuery"
@@ -3896,8 +3918,17 @@ const faq = computed(() => [
             <span class="icon icon-plus"/>
             <span>{{ $t('p_tilesets_editor.addTiles') }}</span>
           </button>
-        </section>
-      </aside>
+        </div>
+      </Widget>
+      <!-- Lines a dragged window snapped to (useK3Desk). -->
+      <div
+          v-for="(g, i) in k3desk.guides.value"
+          :key="i"
+          class="k3-guide"
+          :class="`k3-guide-${g.axis}`"
+          :style="g.axis === 'x' ? {left: `${g.at}px`} : {top: `${g.at}px`}"
+          aria-hidden="true"
+      />
     </div>
     </div>
 
@@ -4388,22 +4419,31 @@ const faq = computed(() => [
 .tsx-page .publish-toolbar-btn:disabled { opacity: 0.55; cursor: default; }
 .tsx-page .toolbar-end { gap: var(--space-1); }
 
-@media (min-width: 768px) {
-
-  .tsx-shell { align-items: start; }
-
-  .tsx-shell .tsx-dock { order: -1; flex-shrink: 0; align-self: stretch; }
-}
-
+/* The board fills the desk: a dark well, like the pixel editor's canvas.
+   The groups window floats over it (k3-editor.css). */
 .tsx-main {
-  flex: 1;
+  position: absolute;
+  inset: 0;
+  z-index: 0;
   display: flex;
   flex-direction: column;
-  gap: var(--space-3);
   min-width: 0;
+  background: var(--k3-well);
+  box-shadow: inset 0 0 0 2px var(--k3-ink);
 }
 
-.tsx-deskwrap { position: relative; }
+.tsx-deskwrap { position: relative; flex: 1; min-height: 0; display: flex; }
+.tsx-deskwrap > .tsx-desk {
+  flex: 1;
+  min-width: 0;
+  height: auto;
+  aspect-ratio: auto;
+  border: 0;
+  border-radius: 0;
+  background-color: transparent;
+}
+
+.k3-desk .tsx-groups-win.k3-win { width: 260px; }
 
 .tsx-desk {
   padding: 0;
@@ -5154,3 +5194,5 @@ const faq = computed(() => [
   width: calc(100vw - 2rem);
 }
 </style>
+
+<style src="~/assets/css/k3-editor.css"></style>
