@@ -437,6 +437,12 @@ export const KEEP_THIN_TAGS = new Set<string>([
   'zombi',
 ])
 
+// Tags that duplicate another's search intent, merged into it with a 301 in
+// every locale (nuxt.config) and left out of the tag sitemap.
+export const MERGED_TAGS: Record<string, string> = {
+  traveler: 'travel',
+}
+
 /** A tag named for a canvas size (32x32, 32x32-236, 64px): /arts/size-NxN
  *  is the page for that search, so the tag 301s there. Returns the size
  *  slug, or null. */

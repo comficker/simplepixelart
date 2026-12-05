@@ -1,16 +1,9 @@
+import {LOCALES as SITE_LOCALES} from './app/helper/locales';
+import {MERGED_TAGS} from './app/helper/thin-tags';
+
 const adsEnabled = process.env.NUXT_PUBLIC_ADS_ENABLED !== 'false';
 
-// The six markets where pixel art, retro games and indie dev are strongest.
-// `language` is what goes in hreflang.
-const LOCALES = [
-    {code: 'en', language: 'en', name: 'English', file: 'en.json'},
-    {code: 'ja', language: 'ja', name: '日本語', file: 'ja.json'},
-    {code: 'zh', language: 'zh-Hans', name: '简体中文', file: 'zh.json'},
-    {code: 'ko', language: 'ko', name: '한국어', file: 'ko.json'},
-    {code: 'es', language: 'es', name: 'Español', file: 'es.json'},
-    {code: 'pt', language: 'pt-BR', name: 'Português', file: 'pt.json'},
-    {code: 'ru', language: 'ru', name: 'Русский', file: 'ru.json'},
-];
+const LOCALES = SITE_LOCALES.map(({code, language, name, file}) => ({code, language, name, file}));
 
 // A 301 for the bare path and each locale prefix (English keeps bare paths).
 function localizedRedirects(from: string, to: string) {
@@ -72,6 +65,8 @@ export default defineNuxtConfig({
             ...localizedRedirects('/pixel-art-ideas', '/ideas'),
             ...localizedRedirects('/sprite-sheet-splitter', '/tilesets/slicer'),
         ...localizedRedirects('/arts/easy', '/easy-pixel-art'),
+            ...Object.assign({}, ...Object.entries(MERGED_TAGS).map(([from, to]) =>
+                localizedRedirects(`/arts/${from}`, `/arts/${to}`))),
         },
     },
     css: [

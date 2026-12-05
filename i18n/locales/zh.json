@@ -991,7 +991,8 @@
     "ai": "AI",
     "aiGenerated": "AI 生成",
     "foundingCreator": "创始创作者",
-    "learnMore": "了解更多"
+    "learnMore": "了解更多",
+    "makerLink": "或者在像素画制作器中从空白画布开始"
   },
   "crumb": {
     "howToMakePixelArt": "如何画像素画",
@@ -1114,8 +1115,7 @@
     "otherSizes": "其他尺寸",
     "view_mc-skin": "3D 皮肤",
     "view_mc-block": "3D 方块",
-    "creatorLinks": "链接",
-    "makerLink": "或者在像素画制作器中从空白画布开始"
+    "creatorLinks": "链接"
   },
   "p_arts": {
     "searchTags": "搜索标签",
@@ -1128,7 +1128,7 @@
   "p_arts_id_string": {
     "browseXPixelArtCreations": "浏览社区创作的 {tag} 像素画——精灵图、角色和图标。每次改编都会署上原作者的名字。",
     "xPixelArt": "{x} 像素画",
-    "drawOnXCanvas": "在 {x} 画布上绘制",
+    "drawYourOwn": "画你自己的{x}",
     "introRelated": "带有{tag}标签的作品常同时带有：",
     "introStatPieces": "件作品",
     "introStatGrid": "最常见画布",

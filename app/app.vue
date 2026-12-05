@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import useStatefulCookie from '~/composables/useStatefulCookie'
+import {LOCALES} from '~/helper/locales'
 const editorBoot = useEditorBoot()
 const {style: resultsColsStyle, measure: measureResults} = useResultsCols()
 // The grid's page size follows the screen's shape when a column count is
@@ -25,9 +26,7 @@ if (import.meta.client) {
 // alternate links at all, so the localised URLs had nothing telling Google
 // what they were or who they were for.
 const localeHead = useLocaleHead({dir: true, lang: true, seo: true})
-const OG_LOCALE: Record<string, string> = {
-  en: 'en_US', ja: 'ja_JP', zh_Hans: 'zh_CN', ko: 'ko_KR', es: 'es_ES', pt_BR: 'pt_BR', ru: 'ru_RU',
-}
+const OG_LOCALE: Record<string, string> = Object.fromEntries(LOCALES.map(l => [l.language.replace('-', '_'), l.og]))
 const seoAltFlag = useSeoAlternatesFlag()
 const route = useRoute()
 useHead({

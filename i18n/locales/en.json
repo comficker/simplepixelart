@@ -1024,7 +1024,8 @@
     "ai": "AI",
     "aiGenerated": "AI-generated",
     "foundingCreator": "Founding Creator",
-    "learnMore": "Learn more"
+    "learnMore": "Learn more",
+    "makerLink": "Or start a blank canvas in the pixel art maker"
   },
   "crumb": {
     "howToMakePixelArt": "How to make pixel art",
@@ -1147,8 +1148,7 @@
     "otherSizes": "Other sizes",
     "view_mc-skin": "3D skin",
     "view_mc-block": "3D block",
-    "creatorLinks": "Links",
-    "makerLink": "Or start a blank canvas in the pixel art maker"
+    "creatorLinks": "Links"
   },
   "p_arts": {
     "searchTags": "Search tags",
@@ -1161,7 +1161,7 @@
   "p_arts_id_string": {
     "browseXPixelArtCreations": "Browse {tag} pixel art made by the community — sprites, characters and icons. Every remix credits the original artist.",
     "xPixelArt": "{x} Pixel Art",
-    "drawOnXCanvas": "Draw on a {x} canvas",
+    "drawYourOwn": "Draw your own {x}",
     "introRelated": "Pieces tagged {tag} are often also tagged:",
     "introStatPieces": "pieces",
     "introStatGrid": "most common grid",
@@ -1451,7 +1451,7 @@
     "seoTitle": "Easy Pixel Art for Beginners",
     "seoDescription": "Easy pixel art for beginners: start on an 8×8 grid with three colors. A step-by-step method, the easiest canvas sizes and a free online editor.",
     "ideasH": "Easy pixel art ideas to copy",
-    "ideasP": "The most liked pieces on a grid of 16×16 or smaller. Open one to see it pixel by pixel, or press Draw this to start from it in the editor and change whatever you like.",
+    "ideasP": "Hand-pixelled pieces on grids from 8×8 to 16×16, most liked first. Open one to see it pixel by pixel, or press Draw this to start from it in the editor and change whatever you like.",
     "drawThis": "Draw this",
     "faq4q": "How long does an easy pixel art piece take?",
     "faq4a": "<p>Ten to twenty minutes on an 8×8 or 12×12 grid, including mistakes. A 16×16 sprite with shading takes closer to an hour the first time. Copying an existing piece square by square is faster still, and it is how most people learn.</p>",
@@ -1665,13 +1665,13 @@
     "free": "free",
     "heroTagline": "Browse, remix and draw pixel art — free, in your browser. Sprites, tilesets and tilemaps export to Godot, Unity and Phaser.",
     "whatYouCanDo": "What you can do",
-    "can1": "<strong>Draw from scratch</strong> in the <a href=\"/editor\">pixel art editor</a>, from 8×8 to 64×64.",
+    "can1": "<strong>Draw from scratch</strong> in the <a href=\"/editor\">pixel art maker</a>, from 8×8 to 64×64.",
     "can2": "<strong>Convert a picture</strong> to pixel art with the <a href=\"/converter\">image to pixel art converter</a>.",
     "can3": "<strong>Remix any piece</strong> from the <a href=\"/arts\">gallery</a>, or start from a <a href=\"/palettes\">color palette</a>.",
     "can4": "<strong>Animate</strong> frame by frame and export GIFs or sprite sheets.",
     "can5": "<strong>Build game assets</strong> — <a href=\"/tilesets/editor\">tilesets</a> and <a href=\"/tilemaps/editor\">tilemaps</a> for Godot, Unity and Phaser.",
     "can6": "<strong>Join the <a href=\"/challenges\">weekly challenge</a></strong> and share what you make.",
-    "newToPixelArtLine": "Start with <a href=\"/easy-pixel-art\">easy pixel art</a> — small grids, three colors — pick one of the <a href=\"/ideas\">pixel art ideas</a>, open the <a href=\"/editor\">pixel art editor</a> and make pixel art online for free, or unwind with <a href=\"/color-by-number\">pixel art color by number</a>.",
+    "newToPixelArtLine": "Start with these <a href=\"/easy-pixel-art\">easy pixel art ideas</a> — small grids, three colors — or browse more <a href=\"/ideas\">pixel art ideas</a>, open the <a href=\"/editor\">pixel art maker</a> and make pixel art online for free, or unwind with <a href=\"/color-by-number\">pixel art color by number</a>.",
     "homeFacts": "Free · Make, share and discover pixel art",
     "newBlankCanvas": "New blank canvas",
     "newCreators": "New creators",

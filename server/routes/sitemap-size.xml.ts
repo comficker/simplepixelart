@@ -1,8 +1,9 @@
+import {PREFIXED_LOCALES} from '~/helper/locales'
 import {ofetch} from "ofetch";
 import {KEEP_THIN_SIZES, MIN_SIZE_ARTS} from "~/helper/thin-tags";
 
 const domain = "simplepixelart.com"
-const LOCALES = ['ja', 'zh', 'ko', 'es', 'pt', 'ru']
+const LOCALES = PREFIXED_LOCALES
 
 export default defineEventHandler(async (event) => {
     defaultContentType(event, "text/xml")

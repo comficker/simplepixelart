@@ -991,7 +991,8 @@
     "ai": "AI",
     "aiGenerated": "AI生成",
     "foundingCreator": "ファウンディングクリエイター",
-    "learnMore": "詳しく"
+    "learnMore": "詳しく",
+    "makerLink": "または、ドット絵メーカーで白紙のキャンバスから始める"
   },
   "crumb": {
     "howToMakePixelArt": "ドット絵の描き方",
@@ -1114,8 +1115,7 @@
     "otherSizes": "他のサイズ",
     "view_mc-skin": "3Dスキン",
     "view_mc-block": "3Dブロック",
-    "creatorLinks": "リンク",
-    "makerLink": "または、ドット絵メーカーで白紙のキャンバスから始める"
+    "creatorLinks": "リンク"
   },
   "p_arts": {
     "searchTags": "タグを検索",
@@ -1128,7 +1128,7 @@
   "p_arts_id_string": {
     "browseXPixelArtCreations": "コミュニティが描いた {tag} のドット絵 — スプライト、キャラクター、アイコン。リミックスには必ず元の作者のクレジットが付きます。",
     "xPixelArt": "{x}のドット絵",
-    "drawOnXCanvas": "{x}のキャンバスで描く",
+    "drawYourOwn": "自分の{x}を描く",
     "introRelated": "{tag}の作品によく一緒に付くタグ：",
     "introStatPieces": "作品",
     "introStatGrid": "最多のキャンバス",

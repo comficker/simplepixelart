@@ -1,10 +1,11 @@
+import {LOCALES} from '~/helper/locales'
 // Popular tags for the home page, each with one cover art.
 //
 // The tag API carries no image, so a cover is the tag's top art. Done here
 // rather than in the browser: one small cached response instead of a tag call
 // plus one call per tag on every visit. The home page asks for it only once
 // the section nears the viewport, so none of this is on its first render.
-const LANGS = new Set(['en', 'ja', 'zh', 'ko', 'es', 'pt', 'ru'])
+const LANGS = new Set<string>(LOCALES.map(l => l.code))
 const LIMIT = 20
 
 type Tag = { id_string: string; title?: string; name?: string }

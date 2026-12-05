@@ -991,7 +991,8 @@
     "ai": "IA",
     "aiGenerated": "Generado con IA",
     "foundingCreator": "Creador fundador",
-    "learnMore": "Más información"
+    "learnMore": "Más información",
+    "makerLink": "O empieza un lienzo en blanco en el creador de pixel art"
   },
   "crumb": {
     "howToMakePixelArt": "Cómo hacer pixel art",
@@ -1114,8 +1115,7 @@
     "otherSizes": "Otros tamaños",
     "view_mc-skin": "Skin 3D",
     "view_mc-block": "Bloque 3D",
-    "creatorLinks": "Enlaces",
-    "makerLink": "O empieza un lienzo en blanco en el creador de pixel art"
+    "creatorLinks": "Enlaces"
   },
   "p_arts": {
     "searchTags": "Buscar etiquetas",
@@ -1128,7 +1128,7 @@
   "p_arts_id_string": {
     "browseXPixelArtCreations": "Explora pixel art de {tag} hecho por la comunidad: sprites, personajes e iconos. Cada remezcla da crédito al artista original.",
     "xPixelArt": "Pixel art de {x}",
-    "drawOnXCanvas": "Dibujar en un lienzo de {x}",
+    "drawYourOwn": "Dibuja tu propio {x}",
     "introRelated": "Las obras con la etiqueta {tag} suelen llevar también:",
     "introStatPieces": "obras",
     "introStatGrid": "cuadrícula más común",

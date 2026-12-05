@@ -1,3 +1,4 @@
+import {PREFIXED_LOCALES} from '~/helper/locales'
 const domain = "simplepixelart.com"
 
 const toolPages = [
@@ -16,7 +17,7 @@ const toolPages = [
 
 // Every tool page is fully translated -- chrome, README and FAQ -- so each
 // locale is a page of its own and belongs in the sitemap with its alternates.
-const LOCALES = ['ja', 'zh', 'ko', 'es', 'pt', 'ru']
+const LOCALES = PREFIXED_LOCALES
 const localise = (loc: string, code: string) => `https://${domain}/${code}${loc}`
 
 export default defineEventHandler((event) => {

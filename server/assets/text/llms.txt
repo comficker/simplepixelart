@@ -2,7 +2,7 @@
 
 > Free pixel art editor in the browser, with a gallery of 4,200+ pieces you can open and remix, an Android app, and a free MCP server for AI assistants.
 
-SimplePixelArt.com lets people draw pixel art on a grid, turn photos into pixel art, animate sprites and build game tilesets and tilemaps, with no download and no sign-up needed to start. Every piece in the community gallery opens in the editor, so it can be studied or remixed with credit to the original artist. Art made on SimplePixelArt is never used to train AI models. The site is in English (default), Japanese (/ja), Chinese (/zh), Korean (/ko), Spanish (/es), Portuguese (/pt) and Russian (/ru). Gallery art is made by community members; character fan art is not official artwork.
+SimplePixelArt.com lets people draw pixel art on a grid, turn photos into pixel art, animate sprites and build game tilesets and tilemaps, with no download and no sign-up needed to start. Every piece in the community gallery opens in the editor, so it can be studied or remixed with credit to the original artist. Art made on SimplePixelArt is never used to train AI models. The site is in English (default), Japanese (/ja), Chinese (/zh), Korean (/ko), Spanish (/es), Portuguese (/pt), Russian (/ru), Polish (/pl) and Indonesian (/id). Gallery art is made by community members; character fan art is not official artwork.
 
 - [Pixel art editor](https://simplepixelart.com/editor)
 - [Gallery](https://simplepixelart.com/arts)
@@ -66,6 +66,18 @@ Side-by-side tables written from each tool's own website, with "—" where a fac
 - [在线像素画制作工具](https://simplepixelart.com/zh/editor)：免费像素画网站，在浏览器里画像素画、做动画，导出 PNG、GIF 或精灵图表。
 - [图片转像素画](https://simplepixelart.com/zh/converter)：把照片或图片转换成像素画。
 - [简单像素画](https://simplepixelart.com/zh/easy-pixel-art)：新手入门和可临摹的小尺寸作品。
+
+## Polski
+
+- [Kreator pixel art online](https://simplepixelart.com/pl/editor): darmowy edytor pixel art w przeglądarce — rysuj, animuj i eksportuj PNG, GIF lub arkusz sprite'ów.
+- [Zdjęcie na pixel art](https://simplepixelart.com/pl/converter): zamień zdjęcie lub obrazek w pixel art.
+- [Łatwy pixel art](https://simplepixelart.com/pl/easy-pixel-art): pomysły na łatwy pixel art do odrysowania na małych siatkach.
+
+## Bahasa Indonesia
+
+- [Pembuat pixel art online](https://simplepixelart.com/id/editor): editor pixel art gratis di browser — gambar, animasikan, lalu ekspor PNG, GIF, atau sprite sheet.
+- [Foto jadi pixel art](https://simplepixelart.com/id/converter): ubah foto atau gambar menjadi pixel art.
+- [Pixel art mudah](https://simplepixelart.com/id/easy-pixel-art): ide pixel art mudah untuk ditiru di grid kecil.
 
 ## Optional
 

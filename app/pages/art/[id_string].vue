@@ -1076,7 +1076,7 @@ const otherSizes = computed(() => OTHER_SIZES.filter(sz => sz !== `${data.value?
         <!-- Remix points at ?id= (noindex); this is the crawlable way into
              the maker from every art page. -->
         <p class="art-maker-link text-xs">
-          <NuxtLinkLocale to="/editor">{{ $t('p_art_id_string.makerLink') }}</NuxtLinkLocale>
+          <NuxtLinkLocale to="/editor">{{ $t('common.makerLink') }}</NuxtLinkLocale>
         </p>
       </Widget>
 

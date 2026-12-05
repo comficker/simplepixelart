@@ -29,13 +29,6 @@ const sizeFromSlug = computed(() => {
   return m ? `${m[1]}×${m[2]}` : null
 })
 
-// A size gallery opens an empty canvas of that size in the editor, for
-// people who searched "16x16 pixel art generator" and want to start drawing.
-const sizeCanvas = computed(() => {
-  const m = idString.value.match(/^size-(\d+)x(\d+)$/i)
-  if (!m || +m[1] > 128 || +m[2] > 128) return null
-  return {to: `/editor?new=true&w=${+m[1]}&h=${+m[2]}`, label: `${+m[1]}×${+m[2]}`}
-})
 
 const page = computed(() => route.query.page ? Number.parseInt(route.query.page.toString()) : 1)
 
@@ -98,6 +91,18 @@ const localDesc = computed(() =>
 )
 
 const totalCount = computed(() => stats.value?.count || 0)
+
+// The way from browsing to drawing: a size gallery opens an empty canvas of
+// that size, for people who searched "16x16 pixel art" and want to make one;
+// a tag gallery opens a new canvas. Organic visitors to tag and size pages
+// almost never started a canvas (Dec 2026: 30 of 2.3k) while the home page,
+// which offers one, got 244 of 2.3k.
+const drawCta = computed(() => {
+  const m = idString.value.match(/^size-(\d+)x(\d+)$/i)
+  if (m) return +m[1] > 128 || +m[2] > 128 ? null
+      : {to: `/editor?new=true&w=${+m[1]}&h=${+m[2]}`, label: `${+m[1]}×${+m[2]}`}
+  return tag.value && totalCount.value > 0 ? {to: '/editor?new=true', label: tagTitle.value} : null
+})
 const firstSample = computed<SharedPage | undefined>(() => stats.value?.results?.[0])
 
 const recentUpdated = computed(() => firstSample.value?.updated || tag.value?.updated || null)
@@ -368,10 +373,10 @@ useCustomSeoMeta({
           </div>
         </div>
       </template>
-      <template v-if="sizeCanvas || locale === defaultLocale" #actions>
-        <NuxtLinkLocale v-if="sizeCanvas" :to="sizeCanvas.to" rel="nofollow" class="btn primary">
+      <template v-if="drawCta || locale === defaultLocale" #actions>
+        <NuxtLinkLocale v-if="drawCta" :to="drawCta.to" rel="nofollow" class="btn primary">
           <span class="icon icon-pen"/>
-          <span>{{ $t('p_arts_id_string.drawOnXCanvas', {x: sizeCanvas.label}) }}</span>
+          <span>{{ $t('p_arts_id_string.drawYourOwn', {x: drawCta.label}) }}</span>
         </NuxtLinkLocale>
         <NuxtLink v-if="locale === defaultLocale" :to="cbnLink" class="btn">Color pictures like this</NuxtLink>
       </template>
@@ -382,17 +387,27 @@ useCustomSeoMeta({
           </BrowseOpt>
         </BrowseFilter>
       </template>
-      <template v-if="aboutKey" #after>
+      <template v-if="aboutKey || drawCta" #after>
         <section v-if="aboutKey" class="tag-about prose">
           <h2>{{ $t(`${aboutKey}.h2`) }}</h2>
           <div v-html="localHtml($t(`${aboutKey}.body`))"/>
         </section>
+        <!-- The draw button points at ?new= (noindex, nofollow); this is the
+             crawlable way into the maker from every tag and size page. -->
+        <p v-if="drawCta" class="tag-maker-link text-xs">
+          <NuxtLinkLocale to="/editor">{{ $t('common.makerLink') }}</NuxtLinkLocale>
+        </p>
       </template>
     </item-list>
   </div>
 </template>
 
 <style scoped>
+.tag-maker-link {
+  margin-top: var(--space-4);
+  text-align: center;
+}
+
 .tag-about {
   margin-top: var(--space-6);
   padding-top: var(--space-5);

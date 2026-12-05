@@ -1,9 +1,10 @@
+import {PREFIXED_LOCALES} from '~/helper/locales'
 import {ofetch} from "ofetch";
 import {APIResponse, SharedPage} from "~/types";
-import {KEEP_THIN_TAGS, MIN_TAG_ARTS, sizeTagTarget} from "~/helper/thin-tags";
+import {KEEP_THIN_TAGS, MERGED_TAGS, MIN_TAG_ARTS, sizeTagTarget} from "~/helper/thin-tags";
 
 const domain = "simplepixelart.com"
-const LOCALES = ['ja', 'zh', 'ko', 'es', 'pt', 'ru']
+const LOCALES = PREFIXED_LOCALES
 
 export default defineEventHandler(async (event) => {
     let out = '<?xml version="1.0" encoding="UTF-8"?><?xml-stylesheet type="text/xsl" href="/sitemap-template.xsl"?>'
@@ -28,13 +29,13 @@ export default defineEventHandler(async (event) => {
     // already earn search traffic (KEEP_THIN_TAGS). Other small tag pages
     // stay live and indexable, reached through links; they are just not
     // advertised here. An empty `full` means the request failed; listing
-    // every tag beats an empty sitemap. Size-named tags (32x32, 64px) 301 to
-    // their size page, so they are never listed.
+    // every tag beats an empty sitemap. Size-named tags (32x32, 64px) and
+    // merged ones 301 elsewhere, so they are never listed.
     const full = await walk({min_pages: MIN_TAG_ARTS})
     const all = await walk({})
     const listed = full.length ? [...full, ...all.filter(t => KEEP_THIN_TAGS.has(t.id_string))] : all
     const tags = [...new Map(listed.map(t => [t.id_string, t])).values()]
-        .filter(t => !sizeTagTarget(t.id_string))
+        .filter(t => !sizeTagTarget(t.id_string) && !(t.id_string in MERGED_TAGS))
     // Tag pages are index,follow with a self canonical in every locale, so each
     // locale goes in as a page of its own with the full set of alternates --
     // only for tags that have public artworks, the same set as English.

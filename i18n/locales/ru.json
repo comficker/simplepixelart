@@ -991,7 +991,8 @@
     "ai": "ИИ",
     "aiGenerated": "Создано ИИ",
     "foundingCreator": "Автор-основатель",
-    "learnMore": "Подробнее"
+    "learnMore": "Подробнее",
+    "makerLink": "Или начните с чистого холста в редакторе пиксель-арта"
   },
   "crumb": {
     "howToMakePixelArt": "Как рисовать пиксель-арт",
@@ -1114,8 +1115,7 @@
     "otherSizes": "Другие размеры",
     "view_mc-skin": "3D-скин",
     "view_mc-block": "3D-блок",
-    "creatorLinks": "Ссылки",
-    "makerLink": "Или начните с чистого холста в редакторе пиксель-арта"
+    "creatorLinks": "Ссылки"
   },
   "p_arts": {
     "searchTags": "Поиск тегов",
@@ -1128,7 +1128,7 @@
   "p_arts_id_string": {
     "browseXPixelArtCreations": "Пиксель-арт {tag} от сообщества — спрайты, персонажи и иконки. Каждый ремикс указывает автора оригинала.",
     "xPixelArt": "Пиксель-арт: {x}",
-    "drawOnXCanvas": "Рисовать на холсте {x}",
+    "drawYourOwn": "Нарисуйте свой {x}",
     "introRelated": "У работ с тегом «{tag}» часто есть и теги:",
     "introStatPieces": "работ",
     "introStatGrid": "частая сетка",

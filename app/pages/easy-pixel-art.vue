@@ -34,11 +34,19 @@ const faq = computed(() => [0, 1, 2, 3, 4, 5].map(i => ({
   a: t(`p_easy-pixel-art.faq${i}a`),
 })))
 
-// The page ranks for "easy pixel art" but showed two pictures; searchers came
-// for pieces to copy. Small grids, most liked first.
+// Searchers for "easy pixel art" want pieces to copy, not a tool: this
+// gallery is the page. Hand-pixelled, most liked first, on grids from 8x8 to
+// 16x16 -- the API caps the size from above only, so it is over-fetched and
+// the tiny 4x4 and 5x7 doodles are dropped here.
+const EASY_MIN = 8
+const EASY_SHOWN = 48
 const {data: ideas} = await useAuthFetch<ResponseSharedPage>('/coloring/shared-pages/', {
   key: 'easy-pixel-art-ideas',
-  query: {status: 'public', width__lt: 17, height__lt: 17, ordering: '-score,-id', page_size: 24},
+  query: {status: 'public', width__lt: 17, height__lt: 17, is_ai: 'false', ordering: '-score,-id', page_size: 96},
+  transform: (res: ResponseSharedPage) => res?.results ? {
+    ...res,
+    results: res.results.filter(a => +a.width >= EASY_MIN && +a.height >= EASY_MIN).slice(0, EASY_SHOWN),
+  } : res,
 })
 const artAlt = useArtAlt()
 const artImage = useArtImage()

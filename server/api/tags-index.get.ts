@@ -1,10 +1,11 @@
+import {LOCALES} from '~/helper/locales'
 // Every tag worth a page, for /tags: the same set the tag sitemap lists
 // (public art, at least MIN_TAG_ARTS pieces), most-used first. Walking it
 // takes a couple of 500-row calls, so it is done here once and cached rather
 // than on every render of the page.
 import {MIN_TAG_ARTS} from '~/helper/thin-tags'
 
-const LANGS = new Set(['en', 'ja', 'zh', 'ko', 'es', 'pt', 'ru'])
+const LANGS = new Set<string>(LOCALES.map(l => l.code))
 
 export type TagIndexRow = { slug: string; title: string }
 
