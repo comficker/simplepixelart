@@ -427,8 +427,8 @@ useCustomSeoMeta({
 
       <!-- The sidebar carries the directory badges, but it is hidden below
            1024px, and the directories' verifiers look at the page there too
-           (Startup Fame's bot at 800x600). -->
-      <div class="home-badges"><PartialDirBadges full/></div>
+           (one checked at 800x600). -->
+      <div class="home-badges"><PartialDirBadges/></div>
     </div>
 
     <template #status>
