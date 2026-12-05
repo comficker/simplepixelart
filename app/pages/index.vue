@@ -424,6 +424,11 @@ useCustomSeoMeta({
              bumps an old piece back to the top. -->
         <item-list :limit="24" hide-paginator ordering="-id" originals-only :per-creator="2"/>
       </Widget>
+
+      <!-- The sidebar carries the directory badges, but it is hidden below
+           1024px, and the directories' verifiers look at the page there too
+           (Startup Fame's bot at 800x600). -->
+      <div class="home-badges"><PartialDirBadges full/></div>
     </div>
 
     <template #status>
@@ -461,6 +466,16 @@ useCustomSeoMeta({
 </template>
 
 <style scoped>
+.home-badges {
+  padding: 0 var(--space-4) var(--space-4);
+}
+
+@media (min-width: 1024px) {
+  .home-badges {
+    display: none;
+  }
+}
+
 /* Stat cards: a tray one step down from the page, the content on a raised
    card inside it, a foot line under the card with the way on. The column
    breaks are set by the ad card: each card's inner width is (row - 2x10
