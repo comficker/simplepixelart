@@ -786,13 +786,6 @@
   "c_ToolLayout": {
     "resizeTheDocumentationColumn": "解説欄の幅を変える"
   },
-  "c_ToolMoved": {
-    "goToX": "{name}へ移動",
-    "takingYouThereNow": "。すぐに移動します…",
-    "theXHasMovedTo": "{name}は {to} に移転しました。",
-    "thisToolNowLivesAt": "このツールの移動先は",
-    "xHasMoved": "{name}は移転しました"
-  },
   "c_ToolPaths": {
     "pixelArtTools": "ドット絵ツール"
   },

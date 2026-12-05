@@ -786,13 +786,6 @@
   "c_ToolLayout": {
     "resizeTheDocumentationColumn": "Ajustar a largura da coluna de documentação"
   },
-  "c_ToolMoved": {
-    "goToX": "Ir para {name}",
-    "takingYouThereNow": ". Levando você até lá…",
-    "theXHasMovedTo": "{name} mudou para {to}.",
-    "thisToolNowLivesAt": "Esta ferramenta agora fica em",
-    "xHasMoved": "{name} mudou de endereço"
-  },
   "c_ToolPaths": {
     "pixelArtTools": "Ferramentas de pixel art"
   },

@@ -2,6 +2,7 @@ import {ofetch} from "ofetch";
 import {KEEP_THIN_SIZES, MIN_SIZE_ARTS} from "~/helper/thin-tags";
 
 const domain = "simplepixelart.com"
+const LOCALES = ['ja', 'zh', 'ko', 'es', 'pt', 'ru']
 
 export default defineEventHandler(async (event) => {
     defaultContentType(event, "text/xml")
@@ -16,20 +17,33 @@ export default defineEventHandler(async (event) => {
     }
 
     const lastmod = new Date().toISOString()
+    // Size pages are index,follow with a self canonical in every locale, so
+    // each locale goes in as a page of its own with the full set of
+    // alternates, as in the tag sitemap.
     const urls = (sizes || [])
         .filter(s => s.width > 0 && s.height > 0
-            // Thin sizes are noindex on the page; don't submit them.
+            // Thin sizes stay indexable but are only listed once they earn
+            // impressions.
             && (s.count >= MIN_SIZE_ARTS || KEEP_THIN_SIZES.has(`size-${s.width}x${s.height}`)))
-        .map(s =>
-            `<url>` +
-            `<loc>https://${domain}/arts/size-${s.width}x${s.height}</loc>` +
-            `<lastmod>${lastmod}</lastmod>` +
-            `<changefreq>weekly</changefreq>` +
+        .map(s => {
+            const path = `/arts/size-${s.width}x${s.height}`
+            const alts =
+                `<xhtml:link rel="alternate" hreflang="x-default" href="https://${domain}${path}"/>` +
+                `<xhtml:link rel="alternate" hreflang="en" href="https://${domain}${path}"/>` +
+                LOCALES.map(c => `<xhtml:link rel="alternate" hreflang="${c}" href="https://${domain}/${c}${path}"/>`).join('')
             // Sizes holding more art are the ones worth crawling most often.
-            `<priority>${s.count >= 10 ? '0.8' : '0.6'}</priority>` +
-            `</url>`
-        ).join('')
+            const priority = s.count >= 10 ? 0.8 : 0.6
+            return ['', ...LOCALES.map(c => `/${c}`)].map(prefix =>
+                `<url>` +
+                `<loc>https://${domain}${prefix}${path}</loc>` +
+                `<lastmod>${lastmod}</lastmod>` +
+                `<changefreq>weekly</changefreq>` +
+                `<priority>${prefix ? (priority - 0.2).toFixed(1) : priority.toFixed(1)}</priority>` +
+                alts +
+                `</url>`
+            ).join('')
+        }).join('')
 
     return `<?xml version="1.0" encoding="UTF-8"?><?xml-stylesheet type="text/xsl" href="/sitemap-template.xsl"?>` +
-        `<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${urls}</urlset>`
+        `<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">${urls}</urlset>`
 })

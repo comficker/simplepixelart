@@ -25,4 +25,12 @@ export default defineEventHandler((event) => {
   if (path.startsWith('/~partytown')) {
     return sendRedirect(event, '/', 301)
   }
+
+  // Tools that moved, in every locale: a 301 rather than a noindexed page
+  // canonical to the new one. The query rides along (a shared ?src= link).
+  const moved = path.match(/^(\/(?:ja|zh|ko|es|pt|ru))?\/(tileset|tilemap)\/?$/)
+  if (moved) {
+    const to = moved[2] === 'tileset' ? '/tilesets/slicer' : '/tilemaps/editor'
+    return sendRedirect(event, `${moved[1] || ''}${to}${url.search}`, 301)
+  }
 })

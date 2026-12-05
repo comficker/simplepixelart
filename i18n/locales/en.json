@@ -809,13 +809,6 @@
   "c_ToolLayout": {
     "resizeTheDocumentationColumn": "Resize the documentation column"
   },
-  "c_ToolMoved": {
-    "goToX": "Go to {name}",
-    "takingYouThereNow": ". Taking you there now…",
-    "theXHasMovedTo": "The {name} has moved to {to}.",
-    "thisToolNowLivesAt": "This tool now lives at",
-    "xHasMoved": "{name} has moved"
-  },
   "c_ToolPaths": {
     "pixelArtTools": "Pixel art tools"
   },

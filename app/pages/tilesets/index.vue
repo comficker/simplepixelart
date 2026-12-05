@@ -40,8 +40,7 @@ useCustomSeoMeta({
   title: computed(() => currentPage.value > 1 ? `${t('p_tilesets.title')} — ${currentPage.value}` : t('p_tilesets.title')),
   description: () => t('p_tilesets.desc'),
   canonical: canonicalUrl,
-  // A page with only a couple of tilesets is too thin to index yet.
-  robots: () => currentPage.value > 1 || (data.value?.count || 0) < 8 ? 'noindex, follow' : 'index, follow',
+  robots: () => currentPage.value > 1 ? 'noindex, follow' : 'index, follow',
 })
 </script>
 

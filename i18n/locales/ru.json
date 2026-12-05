@@ -786,13 +786,6 @@
   "c_ToolLayout": {
     "resizeTheDocumentationColumn": "Изменить ширину колонки с документацией"
   },
-  "c_ToolMoved": {
-    "goToX": "Перейти: {name}",
-    "takingYouThereNow": ". Переносим вас туда…",
-    "theXHasMovedTo": "{name} переехал на {to}.",
-    "thisToolNowLivesAt": "Этот инструмент теперь здесь",
-    "xHasMoved": "{name} переехал"
-  },
   "c_ToolPaths": {
     "pixelArtTools": "Инструменты пиксель-арта"
   },

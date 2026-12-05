@@ -786,13 +786,6 @@
   "c_ToolLayout": {
     "resizeTheDocumentationColumn": "调整文档栏宽度"
   },
-  "c_ToolMoved": {
-    "goToX": "前往{name}",
-    "takingYouThereNow": "。正在带你过去…",
-    "theXHasMovedTo": "{name} 已迁移至 {to}。",
-    "thisToolNowLivesAt": "这个工具已移至",
-    "xHasMoved": "{name} 已迁移"
-  },
   "c_ToolPaths": {
     "pixelArtTools": "像素画工具"
   },

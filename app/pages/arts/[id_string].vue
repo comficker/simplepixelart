@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import {CBN_COLLECTIONS} from '~/helper/cbn-collections'
-import {KEEP_THIN_SIZES, MIN_SIZE_ARTS, MIN_TAG_ARTS} from '~/helper/thin-tags'
+import {MIN_TAG_ARTS} from '~/helper/thin-tags'
 const {t, locale, defaultLocale, getLocaleMessage} = useI18n()
 const localHtml = useLocalHtml()
 const artAlt = useArtAlt()
@@ -145,10 +145,9 @@ const robotsValue = computed(() => {
   // Only when the count is actually known: a failed request reads as zero, and
   // noindexing a good page over an API blip is the worse mistake.
   if (!statsError.value && stats.value && totalCount.value === 0) return 'noindex, follow'
-  // A small tag (under MIN_TAG_ARTS) stays indexable: it is only left out of
-  // the tag sitemap (onpage-minimum: no noindex for thin pages).
-  if (isSizeSlug.value && !statsError.value && stats.value
-      && totalCount.value < MIN_SIZE_ARTS && !KEEP_THIN_SIZES.has(idString.value)) return 'noindex, follow'
+  // A small tag or size (under MIN_TAG_ARTS / MIN_SIZE_ARTS) stays
+  // indexable: it is only left out of the sitemap (onpage-minimum: no
+  // noindex for thin pages).
   return 'index, follow'
 })
 

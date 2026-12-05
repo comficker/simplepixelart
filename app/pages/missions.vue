@@ -33,7 +33,6 @@ useCustomSeoMeta({
   title: () => t('common.missions'),
   description: () => t('p_missions.seoDescription'),
   canonical: 'https://simplepixelart.com/missions',
-  robots: 'noindex, follow',
 })
 
 const sum = ref<Summary | null>(null)

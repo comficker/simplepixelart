@@ -786,13 +786,6 @@
   "c_ToolLayout": {
     "resizeTheDocumentationColumn": "설명 칸 너비 조절"
   },
-  "c_ToolMoved": {
-    "goToX": "{name}(으)로 이동",
-    "takingYouThereNow": ". 지금 이동합니다…",
-    "theXHasMovedTo": "{name}의 주소가 {to} 로 바뀌었습니다.",
-    "thisToolNowLivesAt": "이 도구는 이제 여기에 있습니다",
-    "xHasMoved": "{name}의 주소가 바뀌었습니다"
-  },
   "c_ToolPaths": {
     "pixelArtTools": "픽셀 아트 도구"
   },
