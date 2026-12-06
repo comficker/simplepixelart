@@ -12,9 +12,13 @@ export default function useLocalSync() {
   const done = useState('local-sync-done', () => 0)
   const busy = useState('local-sync-busy', () => false)
 
-  function offer() {
+  // The editor store is loaded on demand: the sign-in modal that uses this
+  // is on every page, and a static import put the store in the entry bundle.
+  const editorStore = () => import('~/stores/editor.store').then(m => m.useEditor())
+
+  async function offer() {
     if (!import.meta.client) return
-    const editor = useEditor()
+    const editor = await editorStore()
     const n = editor.localPendingCount()
     if (n === 0) return
     total.value = n
@@ -32,7 +36,7 @@ export default function useLocalSync() {
     if (busy.value) return
     busy.value = true
     try {
-      await useEditor().syncLocalToCloud((d, t) => {
+      await (await editorStore()).syncLocalToCloud((d, t) => {
         done.value = d
         total.value = t
       })

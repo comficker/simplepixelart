@@ -155,6 +155,12 @@ const faqLd = {
   })),
 }
 
+// The hero's scene is the page's LCP, and as a CSS background the browser
+// only found it after every stylesheet had loaded. Fetch it with the HTML.
+useHead({
+  link: [{rel: 'preload', as: 'image', href: '/images/creator-program-hero.png', fetchpriority: 'high'}],
+})
+
 useCustomSeoMeta({
   // The maker wording belongs to /editor, which already carries it. Leaving it
   // here too had the two pages competing for the same query while the terms the

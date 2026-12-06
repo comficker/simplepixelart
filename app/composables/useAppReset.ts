@@ -1,5 +1,3 @@
-import {useEditor} from '~/stores/editor.store'
-
 export async function resetAppData() {
   if (typeof window === 'undefined') return
   const ok = window.confirm(
@@ -34,7 +32,9 @@ const LOCAL_WORK_KEYS = /^(workspaces|workspace_|histories$|spa_tileset_draft)/
 export async function clearLocalWork(confirmText: string) {
   if (typeof window === 'undefined' || !window.confirm(confirmText)) return
   // Whatever is still waiting to save goes up first.
-  try { await useEditor().flush() } catch {  }
+  // Loaded here, not imported: the command palette that calls this is on
+  // every page, and the store would ride along in its bundle.
+  try { const {useEditor} = await import('~/stores/editor.store'); await useEditor().flush() } catch {  }
   try {
     const keys = Array.from({length: localStorage.length}, (_, i) => localStorage.key(i))
     for (const k of keys) if (k && LOCAL_WORK_KEYS.test(k)) localStorage.removeItem(k)

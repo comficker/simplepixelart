@@ -18,11 +18,10 @@ const hasPanel = !!useSlots().panel
 // it is the tab that opens. The readme stays in the page underneath it.
 const panelOpen = ref(hasPanel)
 
-// Shared with the editor's toolbar button: either can open the tab. Asked for
-// only when the page wants the tab — the panel reaches into the editor store,
-// and every tool page renders a README, so reaching for it unconditionally
-// built that whole store on pages with no canvas, Home among them.
-const agentOpen = props.agent ? useAgentPanel().open : ref(false)
+// Shared with the editor's toolbar button: either can open the tab. Only the
+// open flag, not useAgentPanel: that reaches into the editor store, and every
+// tool page renders a README, Home among them.
+const agentOpen = props.agent ? useAgentOpen() : ref(false)
 watch(agentOpen, (v) => { if (v) panelOpen.value = false })
 
 function show(tab: 'panel' | 'readme' | 'agent') {
@@ -119,7 +118,7 @@ function goTo(id: string) {
     <div v-if="hasPanel" v-show="panelOpen" class="readme-panel">
       <slot name="panel"/>
     </div>
-    <EditorAgentChat v-if="agent && agentOpen"/>
+    <LazyEditorAgentChat v-if="agent && agentOpen"/>
     <!-- v-show, not v-if: the readme is the page's text for search engines,
          and it has to be in the page when another tab is the one open. -->
     <div v-show="!(agent && agentOpen) && !panelOpen" class="readme-body prose">
