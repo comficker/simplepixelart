@@ -81,40 +81,55 @@ function tap(d: Dino) {
 let raf = 0
 let last = 0
 let tick = 0
+// Lane width and the buttons' span, measured on start and on resize. Read
+// every frame they forced a layout 60 times a second on the home page,
+// which Lighthouse flagged as forced reflow and blocking time.
+let laneW = 0
+let span: [number, number] | null = null
 
 // The buttons' span across the lane, when they come down low enough to
 // meet a standing dino; null when they are clear of it.
-function buttonSpan(): [number, number] | null {
+function measure() {
   const l = lane.value?.getBoundingClientRect()
   const b = buttons?.getBoundingClientRect()
-  if (!l || !b || b.bottom <= l.bottom - SIZE + FEET_GAP) return null
-  return [b.left - l.left, b.right - l.left]
+  laneW = l?.width || 0
+  span = !l || !b || b.bottom <= l.bottom - SIZE + FEET_GAP ? null : [b.left - l.left, b.right - l.left]
 }
 
+// The sprites step at FPS, so the state (and Vue's render) only changes
+// that often; the frames in between do nothing.
 function loop(now: number) {
-  const w = lane.value?.clientWidth || 0
-  const span = buttonSpan()
-  const dt = Math.min(0.1, (now - last) / 1000)
+  raf = requestAnimationFrame(loop)
+  tick += Math.min(0.1, (now - last) / 1000)
   last = now
-  tick += dt
-  const step = tick >= 1 / FPS
-  if (step) tick = 0
+  // Not laid out yet (width 0): stepping now would pin them all to the edge.
+  if (tick < 1 / FPS || !laneW) return
+  const dt = tick
+  tick = 0
   for (const d of dinos.value) {
     const st: State = d.held ? 'idle' : d.state
     const under = !!span && d.x + SIZE > span[0] && d.x < span[1]
     const shown: Anim = under ? (st === 'idle' ? 'crouch' : 'sneak') : st
     if (shown !== d.shown) { d.shown = shown; d.frame = 0 }
-    if (step) {
-      const [a, b] = ANIM[shown]
-      d.frame = (d.frame + 1) % (b - a)
-    }
+    const [a, b] = ANIM[shown]
+    d.frame = (d.frame + 1) % (b - a)
     if (d.held) continue
     d.x += SPEED[shown === 'sneak' ? 'sneak' : st] * dt * d.dir
     if (d.x < 0) { d.x = 0; d.dir = 1 }
-    if (d.x > w - SIZE) { d.x = Math.max(0, w - SIZE); d.dir = -1 }
+    if (d.x > laneW - SIZE) { d.x = Math.max(0, laneW - SIZE); d.dir = -1 }
     if (now > d.until) pick(d, now)
   }
+}
+
+function run() {
+  if (raf || !dinos.value.length) return
+  last = performance.now()
   raf = requestAnimationFrame(loop)
+}
+
+function pause() {
+  cancelAnimationFrame(raf)
+  raf = 0
 }
 
 // The visitor can send them away; the choice sticks (cookie, so the
@@ -140,9 +155,10 @@ function dismiss(d: Dino) {
 }
 
 function start() {
-  const w = lane.value?.clientWidth || 600
-  const now = performance.now()
   buttons = lane.value?.parentElement?.querySelector('.page-hero-cta') || null
+  measure()
+  const w = laneW || 600
+  const now = performance.now()
   const gone = goneMap()
   dinos.value = NAMES.filter(name => !(gone[name] > Date.now())).map((name, i) => {
     const d: Dino = {name, x: ((i + 0.5) / NAMES.length) * (w - SIZE), dir: i % 2 ? -1 : 1, state: 'idle', frame: 0, until: 0, held: false, shown: 'idle'}
@@ -154,12 +170,11 @@ function start() {
     for (const d of dinos.value) d.state = 'idle'
     return
   }
-  last = now
-  raf = requestAnimationFrame(loop)
+  if (onScreen) run()
 }
 
 function stop() {
-  cancelAnimationFrame(raf)
+  pause()
   dinos.value = []
 }
 
@@ -169,10 +184,31 @@ function toggle() {
   else nextTick(start)
 }
 
+// Off screen they stop; on screen again they go on.
+let onScreen = true
+let io: IntersectionObserver | null = null
+let ro: ResizeObserver | null = null
+
 onMounted(() => {
-  if (!off.value) start()
+  ro = new ResizeObserver(measure)
+  ro.observe(lane.value!)
+  io = new IntersectionObserver(([e]) => {
+    onScreen = !!e?.isIntersecting
+    if (onScreen) run()
+    else pause()
+  })
+  io.observe(lane.value!)
+  if (off.value) return
+  // After the page has loaded and gone idle: they are decoration, and
+  // starting them with the page added to its blocking time.
+  const idle = (window as any).requestIdleCallback as ((cb: () => void, o?: object) => number) | undefined
+  idle ? idle(start, {timeout: 3000}) : setTimeout(start, 1500)
 })
-onBeforeUnmount(() => cancelAnimationFrame(raf))
+onBeforeUnmount(() => {
+  pause()
+  io?.disconnect()
+  ro?.disconnect()
+})
 </script>
 
 <template>
