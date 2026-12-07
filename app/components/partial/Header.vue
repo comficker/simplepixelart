@@ -23,6 +23,18 @@ function openCommandPalette() {
         </span>
       </NuxtLinkLocale>
 
+      <!-- Phones: a search field beside the logo; tapping it opens the
+           command palette (the field itself never takes input). -->
+      <button
+          type="button"
+          class="hdr-search"
+          :aria-label="$t('common.openCommandPalette')"
+          @click="openCommandPalette"
+      >
+        <span class="icon icon-search"/>
+        <span class="hdr-search-text">{{ $t('common.search') }}</span>
+      </button>
+
       <nav class="hdr-nav" :aria-label="$t('common.primary')">
         <NuxtLinkLocale to="/arts" class="hdr-link" :title="$t('nav.discovery')">
           <span class="icon icon-explore"/>
@@ -215,7 +227,34 @@ header .brand-name-main {
   header .brand-name { display: none; }
   .hdr-nav { gap: 0; }
   .hdr-link { padding: 7px 9px; }
-  .cmdk-trigger { padding: 7px; margin-right: -7px; border-radius: var(--radius-sm); }
+  /* The search moves beside the logo as a field; the icon at the row's end
+     would only repeat it. */
+  header .hdr-nav .cmdk-trigger { display: none; }
+  header .hdr-divider { display: none; }
+  .hdr-search {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    height: 36px;
+    padding: 0 var(--space-3);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    color: var(--muted);
+    font-size: var(--text-sm);
+    text-align: left;
+    cursor: pointer;
+  }
+  .hdr-search:active { border-color: var(--primary); }
+  .hdr-search > .icon { flex-shrink: 0; width: var(--icon-md); height: var(--icon-md); }
+  .hdr-search-text { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+  .hdr-nav { margin-left: 0; }
+}
+
+@media (min-width: 768px) {
+  .hdr-search { display: none; }
 }
 
 /* Signed in, the bell and the balance join the row, and on a 360px phone it
