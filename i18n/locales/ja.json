@@ -561,7 +561,14 @@
     "moveLayersDown": "下へ",
     "hideWindows": "ウィンドウを隠す",
     "showWindows": "ウィンドウを表示",
-    "renameBoard": "ボード名を変更"
+    "renameBoard": "ボード名を変更",
+    "mdockPick": "スポイト",
+    "mdockMore": "その他",
+    "mdockMirrorX": "ミラー ↔",
+    "mdockMirrorY": "ミラー ↕",
+    "mdockFlipX": "反転 ↔",
+    "mdockFlipY": "反転 ↕",
+    "mdockEditColor": "タップしてこの色を変更"
   },
   "c_Palette": {
     "colorNHex": "色 {n}: {hex}",

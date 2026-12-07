@@ -561,7 +561,14 @@
     "moveLayersDown": "下移",
     "hideWindows": "隐藏窗口",
     "showWindows": "显示窗口",
-    "renameBoard": "重命名画板"
+    "renameBoard": "重命名画板",
+    "mdockPick": "取色",
+    "mdockMore": "更多",
+    "mdockMirrorX": "镜像 ↔",
+    "mdockMirrorY": "镜像 ↕",
+    "mdockFlipX": "翻转 ↔",
+    "mdockFlipY": "翻转 ↕",
+    "mdockEditColor": "点按以更改此颜色"
   },
   "c_Palette": {
     "colorNHex": "颜色 {n}：{hex}",

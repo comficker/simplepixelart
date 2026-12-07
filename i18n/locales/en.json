@@ -575,7 +575,14 @@
     "moveLayersDown": "Move down",
     "hideWindows": "Hide windows",
     "showWindows": "Show windows",
-    "renameBoard": "Rename board"
+    "renameBoard": "Rename board",
+    "mdockPick": "Pick",
+    "mdockMore": "More",
+    "mdockMirrorX": "Mirror ↔",
+    "mdockMirrorY": "Mirror ↕",
+    "mdockFlipX": "Flip ↔",
+    "mdockFlipY": "Flip ↕",
+    "mdockEditColor": "Tap to change this color"
   },
   "c_Paginator": {},
   "c_Palette": {

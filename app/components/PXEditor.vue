@@ -1824,7 +1824,7 @@ function drawPreviewChip() {
 
 // The chip of a folded Tools window shows the tool in hand.
 const TOOL_ICONS: Record<string, string> = {
-  brush: 'square', 'iso-line': 'rhombus', bucket: 'bucket', stamp: 'stamp',
+  brush: 'pencil', 'iso-line': 'rhombus', bucket: 'bucket', stamp: 'stamp',
   move: 'move', select: 'select', eraser: 'eraser', picker: 'eyedropper',
 }
 const toolChipIcon = computed(() => `icon-${TOOL_ICONS[store.currentTool] || 'square'}`)
@@ -4510,6 +4510,81 @@ function doRedo() {
   nextTick(() => { restoringHistory = false; });
 }
 
+/* Phone dock (k3 only; CSS shows it below 768px, where the Tools and
+   Colours windows are hidden): one row of colours, one row of labelled
+   tools, the rarer tools behind "More". Eraser here is the transparent
+   swatch (as the E key), so Brush brings back the colour it replaced. */
+const dockMore = ref(false)
+// Android phones also get a one-line "Get the Android app" bar on the dock,
+// closed for good with its x.
+const APP_BAR_KEY = 'editor_app_bar_closed'
+const dockAppBar = ref(false)
+onMounted(() => {
+  try { dockAppBar.value = /Android/i.test(navigator.userAgent) && !localStorage.getItem(APP_BAR_KEY) } catch { dockAppBar.value = false }
+})
+function closeAppBar() {
+  dockAppBar.value = false
+  try { localStorage.setItem(APP_BAR_KEY, '1') } catch {  }
+}
+let dockLastColor = 0
+const PAINT_TOOLS = ['brush', 'iso-line', 'bucket', 'stamp']
+function dockBrush() {
+  if (store.currentColorIndex < 0) store.useColor(Math.min(dockLastColor, Math.max(0, editorData.value.colors.length - 1)))
+  store.setTool('brush')
+}
+function dockEraser() {
+  if (store.currentColorIndex >= 0) dockLastColor = store.currentColorIndex
+  if (store.currentTool !== 'brush' && store.currentTool !== 'iso-line') store.setTool('brush')
+  store.useColor(-1)
+}
+function dockPickColor(i: number) {
+  store.useColor(i)
+  if (!PAINT_TOOLS.includes(store.currentTool)) store.setTool('brush')
+}
+function dockAddColor() {
+  paletteRef.value?.addColor()
+  store.useColor(editorData.value.colors.length - 1)
+  if (!PAINT_TOOLS.includes(store.currentTool)) store.setTool('brush')
+  // The new swatch is black: open the colour editor on it straight away.
+  nextTick(() => dockColorInput.value?.click())
+}
+const dockColorInput = ref<HTMLInputElement | null>(null)
+let dockColorTimer: ReturnType<typeof setTimeout> | null = null
+function onDockColor(e: Event) {
+  const v = (e.target as HTMLInputElement).value
+  const i = store.currentColorIndex
+  if (!v || i < 0) return
+  editorData.value.colors[i] = v.toUpperCase()
+  if (dockColorTimer) clearTimeout(dockColorTimer)
+  dockColorTimer = setTimeout(() => store.saveState(), 300)
+}
+function dockRun(fn: () => void) {
+  fn()
+  dockMore.value = false
+}
+const dockTools = computed(() => {
+  const tool = store.currentTool
+  const erasing = store.currentColorIndex < 0
+  return [
+    {id: 'brush', icon: 'icon-tool-pencil', label: 'c_PXEditor.brush', active: (tool === 'brush' || tool === 'iso-line') && !erasing, run: dockBrush},
+    {id: 'eraser', icon: 'icon-tool-eraser', label: 'c_Palette.eraser', active: (tool === 'brush' || tool === 'iso-line') && erasing, run: dockEraser},
+    {id: 'fill', icon: 'icon-tool-fill', label: 'common.fill', active: tool === 'bucket', run: () => store.setTool('bucket')},
+    {id: 'pick', icon: 'icon-tool-picker', label: 'c_PXEditor.mdockPick', active: tool === 'picker', run: () => store.setTool(tool === 'picker' ? 'brush' : 'picker')},
+    {id: 'undo', icon: 'icon-tool-undo', label: 'common.undo', disabled: !store.canUndo, run: doUndo},
+    {id: 'redo', icon: 'icon-tool-redo', label: 'c_PXEditor.redo', disabled: !store.canRedo, run: doRedo},
+    {id: 'more', icon: 'icon-tool-more', label: 'c_PXEditor.mdockMore', active: dockMore.value || ['move', 'select', 'stamp'].includes(tool), run: () => { dockMore.value = !dockMore.value }},
+  ]
+})
+// Keep the colour in hand in view on the strip (eyedropper, keyboard).
+const dockStrip = ref<HTMLElement | null>(null)
+watch(() => store.currentColorIndex, (i) => {
+  const w = dockStrip.value
+  const el = w?.querySelector(`[data-ci="${i}"]`) as HTMLElement | null
+  if (!w || !el) return
+  if (el.offsetLeft < w.scrollLeft) w.scrollLeft = el.offsetLeft
+  else if (el.offsetLeft + el.offsetWidth > w.scrollLeft + w.clientWidth) w.scrollLeft = el.offsetLeft + el.offsetWidth - w.clientWidth
+})
+
 // Boards added from inside the store — the agent's "new board", paste as a
 // board, a file import — make the new board active without touching the
 // camera, which the store cannot reach. Without this the board went active
@@ -4535,7 +4610,7 @@ watch(
 </script>
 
 <template>
-  <div ref="editorRoot" class="editor" :style="{'--editor-width': EDITOR_SIZE + 'px','--editor-minimap-size': MINIMAP_SIZE + 'px'}">
+  <div ref="editorRoot" class="editor" :class="{'mdock-app': k3 && dockAppBar}" :style="{'--editor-width': EDITOR_SIZE + 'px','--editor-minimap-size': MINIMAP_SIZE + 'px'}">
 
     <Teleport to="#k3-head" :disabled="!k3 || isFullscreen || !k3Mounted">
     <div class="editor-toolbar">
@@ -5036,7 +5111,7 @@ watch(
         <div class="tools tools-rail no-scrollbar">
           <ui-tooltip :text="$t('c_PXEditor.brushB')">
             <Square :aria-label="$t('c_PXEditor.brush')" @click="store.setTool('brush')" :class="{ active: store.currentTool === 'brush' }">
-              <span class="icon icon-square"/>
+              <span class="icon icon-pencil"/>
             </Square>
           </ui-tooltip>
           <ui-tooltip :text="$t('c_PXEditor.isoLineL')">
@@ -5428,6 +5503,120 @@ watch(
             aria-hidden="true"
         />
       </template>
+    </div>
+
+    <!-- Phones: Tools and Colours dock under the art instead of floating
+         over it (IG feedback 07/12/2026: unlabelled icons, colours not
+         found). Shown by k3-editor.css below 768px only. -->
+    <div v-if="k3" class="k3-mdock">
+      <div v-if="dockMore" class="mdock-more">
+        <div v-if="store.currentTool === 'brush' || store.currentTool === 'eraser' || store.currentTool === 'iso-line'" class="mdock-sizes" role="group" :aria-label="$t('common.brushSize')">
+          <span class="mdock-more-label">{{ $t('common.brushSize') }}</span>
+          <button
+              v-for="n in [1, 2, 3, 4, 5]"
+              :key="n"
+              type="button"
+              class="mdock-size"
+              :class="{active: store.brushSize === n}"
+              :aria-label="$t('common.brushSizeN', {n})"
+              :aria-pressed="store.brushSize === n"
+              @click="store.setBrushSize(n)"
+          >
+            <span class="mdock-size-dot" :style="{width: `${2 + n * 3}px`, height: `${2 + n * 3}px`}"/>
+          </button>
+        </div>
+        <div class="mdock-more-grid">
+          <button type="button" class="mdock-tool" :class="{active: store.mirrorHorizontal}" @click="store.toggleMirror('horizontal')">
+            <span class="icon icon-tool-mirror-x"/><span class="mdock-label">{{ $t('c_PXEditor.mdockMirrorX') }}</span>
+          </button>
+          <button type="button" class="mdock-tool" :class="{active: store.mirrorVertical}" @click="store.toggleMirror('vertical')">
+            <span class="icon icon-tool-mirror-y"/><span class="mdock-label">{{ $t('c_PXEditor.mdockMirrorY') }}</span>
+          </button>
+          <button type="button" class="mdock-tool" :class="{active: store.currentTool === 'move'}" @click="dockRun(() => store.setTool('move'))">
+            <span class="icon icon-tool-move"/><span class="mdock-label">{{ $t('c_PXEditor.move') }}</span>
+          </button>
+          <button type="button" class="mdock-tool" :class="{active: store.currentTool === 'select'}" @click="dockRun(toggleSelect)">
+            <span class="icon icon-tool-select"/><span class="mdock-label">{{ $t('common.select') }}</span>
+          </button>
+          <button type="button" class="mdock-tool" :class="{active: store.currentTool === 'stamp'}" @click="dockRun(() => store.setTool('stamp'))">
+            <span class="icon icon-tool-stamp"/><span class="mdock-label">{{ $t('c_PXEditor.artBrush') }}</span>
+          </button>
+          <button type="button" class="mdock-tool" @click="dockRun(store.flipSelectionHorizontal)">
+            <span class="icon icon-tool-flip-x"/><span class="mdock-label">{{ $t('c_PXEditor.mdockFlipX') }}</span>
+          </button>
+          <button type="button" class="mdock-tool" @click="dockRun(store.flipSelectionVertical)">
+            <span class="icon icon-tool-flip-y"/><span class="mdock-label">{{ $t('c_PXEditor.mdockFlipY') }}</span>
+          </button>
+          <button type="button" class="mdock-tool" @click="dockRun(() => { showPalettePicker = true })">
+            <span class="icon icon-tool-palette"/><span class="mdock-label">{{ $t('c_PXEditor.library') }}</span>
+          </button>
+        </div>
+      </div>
+
+      <div v-if="dockAppBar" class="mdock-app-bar">
+        <span class="icon icon-android" aria-hidden="true"/>
+        <a :href="playUrl('editor_dock')" target="_blank" rel="noopener" class="mdock-app-link">
+          <strong>{{ $t('c_AndroidApp.title') }}</strong>
+          <span>{{ $t('c_AndroidApp.install') }}</span>
+        </a>
+        <button type="button" class="mdock-app-x" :aria-label="$t('common.close')" :title="$t('common.close')" @click="closeAppBar">
+          <span class="icon icon-close"/>
+        </button>
+      </div>
+
+      <div class="mdock-colors">
+        <label
+            class="mdock-cur"
+            :class="{erasing: store.currentColorIndex < 0}"
+            :style="store.currentColorIndex < 0 ? undefined : {background: chipColor}"
+            :title="$t('c_PXEditor.mdockEditColor')"
+        >
+          <input
+              v-if="store.currentColorIndex >= 0"
+              ref="dockColorInput"
+              type="color"
+              class="mdock-cur-input"
+              :value="chipColor"
+              :aria-label="$t('c_PXEditor.mdockEditColor')"
+              @input="onDockColor"
+          >
+          <span v-else class="icon icon-eraser"/>
+          <span v-if="store.currentColorIndex >= 0" class="mdock-cur-pen" aria-hidden="true"><span class="icon icon-tool-pencil"/></span>
+        </label>
+        <div ref="dockStrip" class="mdock-strip no-scrollbar">
+          <button
+              v-for="(color, i) in editorData.colors"
+              :key="i"
+              type="button"
+              class="mdock-sw"
+              :data-ci="i"
+              :class="{active: i === store.currentColorIndex}"
+              :style="{background: color}"
+              :aria-label="$t('c_Palette.colorNHex', {n: i + 1, hex: color})"
+              :aria-pressed="i === store.currentColorIndex"
+              @click="dockPickColor(i)"
+          />
+          <button type="button" class="mdock-sw mdock-add" :aria-label="$t('c_PXEditor.addColor')" :title="$t('c_PXEditor.addColor')" @click="dockAddColor">
+            <span class="icon icon-plus"/>
+          </button>
+        </div>
+      </div>
+
+      <div class="mdock-tools" role="toolbar" :aria-label="$t('c_PXEditor.tools')">
+        <button
+            v-for="tl in dockTools"
+            :key="tl.id"
+            type="button"
+            class="mdock-tool"
+            :class="{active: tl.active}"
+            :disabled="tl.disabled"
+            :aria-pressed="tl.id === 'undo' || tl.id === 'redo' ? undefined : !!tl.active"
+            @click="tl.id === 'more' ? tl.run() : dockRun(tl.run)"
+        >
+          <span class="icon" :class="tl.icon"/>
+          <span class="mdock-label">{{ $t(tl.label) }}</span>
+        </button>
+      </div>
     </div>
 
     <EditorTimeline v-if="!k3" class="editor-timeline"/>

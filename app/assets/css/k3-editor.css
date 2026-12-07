@@ -28,6 +28,7 @@
    rules after that only add what tokens can't (bars, edges, bevels). */
 
 .k3-skin .k3-desk,
+.k3-skin .k3-mdock,
 html.k3-editor .ui-modal,
 html.k3-editor .board-menu {
     --k3-ink: #2A2B30;
@@ -287,8 +288,8 @@ html:not(.editor-fullscreen) .k3-skin .editor > .editor-toolbar {
 }
 
 .k3-skin .k3-desk .widget-head .widget-ctl-btn .icon {
-    width: 12px;
-    height: 12px;
+    width: 8px;
+    height: 8px;
 }
 
 .k3-skin .k3-desk .widget-head .widget-ctl-btn.active {
@@ -856,8 +857,8 @@ html.k3-editor .ui-modal .ui-modal-x {
 }
 
 html.k3-editor .ui-modal .ui-modal-x .icon {
-    width: 10px;
-    height: 10px;
+    width: 8px;
+    height: 8px;
 }
 
 /* Buttons and option chips: 2px ink edge, hard 2px drop; the chosen one
@@ -1012,8 +1013,8 @@ html.k3-editor .board-menu .file-menu-item {
 }
 
 .k3-skin .k3-desk .layer-pickbar .widget-ctl-btn .icon {
-    width: 12px;
-    height: 12px;
+    width: 16px;
+    height: 16px;
 }
 
 /* Tab: every window out of the way, the canvas alone on the desk. */
@@ -1094,4 +1095,308 @@ html.k3-editor .ui-modal .btn:disabled,
     border-color: #8C8A86;
     color: #8C8A86;
     box-shadow: none;
+}
+
+/* ---- Phone dock (< 768px) ---------------------------------------------- */
+
+/* Phones: the Tools and Colours windows float over most of a 375px desk, so
+   they dock under it instead (PXEditor .k3-mdock): a strip of colours and a
+   row of labelled tools; the art gets the rest of the screen. Wider screens
+   never see the dock. */
+.k3-skin .k3-mdock {
+    display: none;
+}
+
+@media (max-width: 767px) {
+    .k3-skin .k3-desk .k3-win:is(.tool-rail, .palette-widget) {
+        display: none;
+    }
+
+    /* The status line (size, layers, tool) is a desktop nicety; on a phone
+       its row is better spent on the art. */
+    .k3-skin .editor-foot {
+        display: none;
+    }
+
+    /* Desk = screen less the site header, the toolbar row and the dock. */
+    .k3-skin .editor-body.k3-desk {
+        min-height: 0;
+        height: calc(100dvh - 98px - var(--mdock-h));
+        min-height: 280px;
+    }
+
+    .k3-skin .editor {
+        --mdock-h: 116px;
+    }
+
+    .k3-skin .editor.mdock-app {
+        --mdock-h: 148px;
+    }
+
+    .k3-mdock .mdock-app-bar {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        height: 32px;
+        padding: 0 4px 0 10px;
+        background: var(--k3-paper);
+        box-shadow: inset 0 2px 0 var(--k3-ink), inset 0 -1px 0 var(--k3-faint);
+        font-size: 12px;
+    }
+
+    .k3-mdock .mdock-app-bar > .icon {
+        flex: 0 0 auto;
+        width: 16px;
+        height: 16px;
+        color: #3ddc84;
+    }
+
+    .k3-mdock .mdock-app-link {
+        display: flex;
+        flex: 1 1 auto;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        min-width: 0;
+        color: var(--k3-ink);
+        text-decoration: none;
+    }
+
+    .k3-mdock .mdock-app-link strong {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    .k3-mdock .mdock-app-link span {
+        flex: 0 0 auto;
+        padding: 2px 8px;
+        background: var(--k3-accent);
+        box-shadow: inset 0 0 0 2px var(--k3-ink);
+        font-weight: 600;
+    }
+
+    .k3-mdock .mdock-app-x {
+        display: grid;
+        place-items: center;
+        width: 32px;
+        height: 32px;
+        border: 0;
+        background: transparent;
+        color: var(--k3-ink);
+    }
+
+    .k3-mdock .mdock-app-x .icon {
+        width: 16px;
+        height: 16px;
+    }
+
+    .k3-skin .k3-mdock {
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        background: var(--k3-cream);
+        box-shadow: inset 0 2px 0 var(--k3-ink);
+        background-image: none;
+        user-select: none;
+        -webkit-user-select: none;
+    }
+
+    .k3-mdock .mdock-colors {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        height: 52px;
+        padding: 6px 8px 4px;
+    }
+
+    /* The colour in hand, big; tapping it edits that colour. */
+    .k3-mdock .mdock-cur {
+        position: relative;
+        flex: 0 0 auto;
+        display: grid;
+        place-items: center;
+        width: 42px;
+        height: 42px;
+        box-shadow: inset 0 0 0 2px var(--k3-ink), inset 0 0 0 4px var(--k3-light);
+        cursor: pointer;
+    }
+
+    .k3-mdock .mdock-cur.erasing {
+        background: repeating-conic-gradient(#d8d2c2 0 25%, var(--k3-light) 0 50%) 0 0 / 10px 10px;
+    }
+
+    .k3-mdock .mdock-cur-input {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        opacity: 0;
+        cursor: pointer;
+    }
+
+    .k3-mdock .mdock-cur-pen {
+        position: absolute;
+        right: -4px;
+        bottom: -4px;
+        display: grid;
+        place-items: center;
+        width: 20px;
+        height: 20px;
+        background: var(--k3-light);
+        box-shadow: inset 0 0 0 2px var(--k3-ink);
+        pointer-events: none;
+    }
+
+    .k3-mdock .mdock-cur-pen .icon {
+        width: 16px;
+        height: 16px;
+    }
+
+    .k3-mdock .mdock-strip {
+        flex: 1 1 auto;
+        display: flex;
+        gap: 4px;
+        min-width: 0;
+        height: 100%;
+        align-items: center;
+        overflow-x: auto;
+        overscroll-behavior-x: contain;
+        padding: 2px;
+    }
+
+    .k3-mdock .mdock-sw {
+        flex: 0 0 auto;
+        width: 36px;
+        height: 36px;
+        padding: 0;
+        border: 0;
+        box-shadow: inset 0 0 0 2px var(--k3-ink);
+    }
+
+    .k3-mdock .mdock-sw.active {
+        outline: 3px solid var(--k3-ink);
+        outline-offset: 1px;
+        box-shadow: inset 0 0 0 2px var(--k3-ink), inset 0 0 0 4px var(--k3-light);
+    }
+
+    .k3-mdock .mdock-add {
+        display: grid;
+        place-items: center;
+        background: var(--k3-light);
+        color: var(--k3-ink);
+    }
+
+    .k3-mdock .mdock-tools {
+        display: grid;
+        grid-template-columns: repeat(7, 1fr);
+        height: 64px;
+        padding: 0 4px 4px;
+    }
+
+    .k3-mdock .mdock-tool {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 1px;
+        min-width: 0;
+        padding: 2px;
+        border: 0;
+        background: transparent;
+        color: var(--k3-ink);
+    }
+
+    /* Dock tool icons are 8x8 pixel art (icons/tool-*.svg): 32px makes
+       every pixel 4px, crisp at any device pixel ratio. */
+    .k3-mdock .mdock-tool .icon {
+        width: 32px;
+        height: 32px;
+    }
+
+    .k3-mdock .mdock-label {
+        max-width: 100%;
+        overflow: hidden;
+        font-size: 11px;
+        font-weight: 600;
+        line-height: 1.1;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    .k3-mdock .mdock-tool.active {
+        background: var(--k3-accent);
+        box-shadow: inset 0 0 0 2px var(--k3-ink);
+    }
+
+    .k3-mdock .mdock-tool:disabled {
+        opacity: 0.35;
+    }
+
+    /* "More": a sheet that opens upward over the bottom of the desk. */
+    .k3-mdock .mdock-more {
+        position: absolute;
+        left: 0;
+        right: 0;
+        bottom: 100%;
+        z-index: 2;
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        padding: 8px;
+        background: var(--k3-cream);
+        box-shadow: inset 0 2px 0 var(--k3-ink), 0 -6px 16px rgba(0, 0, 0, 0.35);
+    }
+
+    .k3-mdock .mdock-more-grid {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 4px;
+    }
+
+    .k3-mdock .mdock-more-grid .mdock-tool {
+        height: 60px;
+        background: var(--k3-light);
+        box-shadow: inset 0 0 0 2px var(--k3-ink);
+    }
+
+    .k3-mdock .mdock-more-grid .mdock-tool.active {
+        background: var(--k3-accent);
+    }
+
+    .k3-mdock .mdock-sizes {
+        display: flex;
+        align-items: center;
+        gap: 4px;
+    }
+
+    .k3-mdock .mdock-more-label {
+        flex: 1 1 auto;
+        font-size: 12px;
+        font-weight: 600;
+    }
+
+    .k3-mdock .mdock-size {
+        display: grid;
+        place-items: center;
+        width: 40px;
+        height: 36px;
+        border: 0;
+        background: var(--k3-light);
+        box-shadow: inset 0 0 0 2px var(--k3-ink);
+    }
+
+    .k3-mdock .mdock-size.active {
+        background: var(--k3-accent);
+    }
+
+    .k3-mdock .mdock-size-dot {
+        background: var(--k3-ink);
+    }
+}
+
+/* The windows' z climbs with every touch; keep that count inside the desk so
+   no window can ever rise over a dialog (the New pixel art box). */
+.k3-skin .editor-body.k3-desk {
+    isolation: isolate;
 }

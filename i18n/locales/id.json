@@ -575,7 +575,14 @@
     "moveLayersDown": "Turunkan",
     "hideWindows": "Sembunyikan jendela",
     "showWindows": "Tampilkan jendela",
-    "renameBoard": "Ganti nama papan"
+    "renameBoard": "Ganti nama papan",
+    "mdockPick": "Ambil",
+    "mdockMore": "Lainnya",
+    "mdockMirrorX": "Cermin ↔",
+    "mdockMirrorY": "Cermin ↕",
+    "mdockFlipX": "Balik ↔",
+    "mdockFlipY": "Balik ↕",
+    "mdockEditColor": "Ketuk untuk mengubah warna ini"
   },
   "c_Paginator": {},
   "c_Palette": {

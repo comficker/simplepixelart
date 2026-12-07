@@ -561,7 +561,14 @@
     "moveLayersDown": "아래로",
     "hideWindows": "창 숨기기",
     "showWindows": "창 보이기",
-    "renameBoard": "보드 이름 바꾸기"
+    "renameBoard": "보드 이름 바꾸기",
+    "mdockPick": "스포이드",
+    "mdockMore": "더보기",
+    "mdockMirrorX": "대칭 ↔",
+    "mdockMirrorY": "대칭 ↕",
+    "mdockFlipX": "뒤집기 ↔",
+    "mdockFlipY": "뒤집기 ↕",
+    "mdockEditColor": "탭하여 이 색 바꾸기"
   },
   "c_Palette": {
     "colorNHex": "색 {n}: {hex}",

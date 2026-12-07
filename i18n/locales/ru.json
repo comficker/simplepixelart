@@ -561,7 +561,14 @@
     "moveLayersDown": "Ниже",
     "hideWindows": "Скрыть окна",
     "showWindows": "Показать окна",
-    "renameBoard": "Переименовать доску"
+    "renameBoard": "Переименовать доску",
+    "mdockPick": "Пипетка",
+    "mdockMore": "Ещё",
+    "mdockMirrorX": "Зеркало ↔",
+    "mdockMirrorY": "Зеркало ↕",
+    "mdockFlipX": "Отразить ↔",
+    "mdockFlipY": "Отразить ↕",
+    "mdockEditColor": "Нажмите, чтобы изменить цвет"
   },
   "c_Palette": {
     "colorNHex": "Цвет {n}: {hex}",

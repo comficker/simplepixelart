@@ -575,7 +575,14 @@
     "moveLayersDown": "Przesuń w dół",
     "hideWindows": "Ukryj okna",
     "showWindows": "Pokaż okna",
-    "renameBoard": "Zmień nazwę planszy"
+    "renameBoard": "Zmień nazwę planszy",
+    "mdockPick": "Pipeta",
+    "mdockMore": "Więcej",
+    "mdockMirrorX": "Lustro ↔",
+    "mdockMirrorY": "Lustro ↕",
+    "mdockFlipX": "Odbij ↔",
+    "mdockFlipY": "Odbij ↕",
+    "mdockEditColor": "Stuknij, aby zmienić ten kolor"
   },
   "c_Paginator": {},
   "c_Palette": {

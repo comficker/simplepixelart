@@ -561,7 +561,14 @@
     "moveLayersDown": "Descer",
     "hideWindows": "Ocultar janelas",
     "showWindows": "Mostrar janelas",
-    "renameBoard": "Renomear quadro"
+    "renameBoard": "Renomear quadro",
+    "mdockPick": "Conta-gotas",
+    "mdockMore": "Mais",
+    "mdockMirrorX": "Espelho ↔",
+    "mdockMirrorY": "Espelho ↕",
+    "mdockFlipX": "Inverter ↔",
+    "mdockFlipY": "Inverter ↕",
+    "mdockEditColor": "Toque para mudar esta cor"
   },
   "c_Palette": {
     "colorNHex": "Cor {n}: {hex}",
