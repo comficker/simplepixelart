@@ -61,9 +61,9 @@ const shown = computed(() => {
   display: flex;
   align-items: center;
   justify-content: center;
-  /* Multiples of 5: the pixel icons are 5x5 cells. */
-  width: 45px;
-  height: 45px;
+  /* Multiples of 8: the pixel icons are 8x8 cells. */
+  width: 48px;
+  height: 48px;
   flex-shrink: 0;
   font-size: 24px;
   color: #fff;
@@ -86,8 +86,8 @@ const shown = computed(() => {
   }
 
   .studio-path-icon {
-    width: 35px;
-    height: 35px;
+    width: 32px;
+    height: 32px;
     font-size: var(--text-lg);
     border-radius: var(--radius);
   }

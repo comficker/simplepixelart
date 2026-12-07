@@ -123,7 +123,7 @@ useHead({
         :aria-expanded="!sideCollapsed"
         @click="toggleSide"
     >
-      <span class="icon" :class="sideCollapsed ? 'icon-chevron-double-right' : 'icon-chevron-double-left'"/>
+      <span class="icon" :class="sideCollapsed ? 'icon-sidebar-closed' : 'icon-sidebar-open'"/>
     </button>
     <!-- On Home the trail would be just "Home": the slot opens search instead. -->
     <button
@@ -223,6 +223,12 @@ useHead({
 
 .dash-top-cmdk {
   margin-right: 0;
+}
+
+/* Same 16px as the collapse chevron beside it, so the row reads as one size. */
+.dash-top-cmdk > .icon {
+  width: var(--icon-md);
+  height: var(--icon-md);
 }
 
 .dash-crumb-sep {

@@ -204,10 +204,10 @@ const compact = (n: number) => new Intl.NumberFormat(locale.value, {notation: 'c
   border-radius: var(--radius-pill);
 }
 
-/* 10px, not the 11px text size: the pixel icons need a multiple of 5. */
+/* 8px, not the 11px text size: the pixel icons are 8x8, one px a cell. */
 .card-stat .icon {
-  width: 10px;
-  height: 10px;
+  width: 8px;
+  height: 8px;
 }
 
 /* The author's avatar, bottom-right: small, and its own link. */
