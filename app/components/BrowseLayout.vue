@@ -1,5 +1,6 @@
 <script setup lang="ts">
-defineProps<{ title?: string; desc?: string }>()
+// `ad`: a banner beside the title, for the public galleries (not /work).
+defineProps<{ title?: string; desc?: string; ad?: boolean }>()
 
 const sheetOpen = ref(false)
 
@@ -20,22 +21,6 @@ onBeforeUnmount(() => {
 
 <template>
   <div class="browse" :class="{'sheet-open': sheetOpen, 'browse-bare': !$slots.filters}">
-    <div class="screen-head">
-      <div class="screen-head-text">
-        <slot name="head">
-          <h1 v-if="title" class="screen-title">{{ title }}</h1>
-          <p v-if="desc" class="screen-desc">{{ desc }}</p>
-        </slot>
-      </div>
-      <div class="screen-actions">
-        <slot name="actions"/>
-        <button v-if="$slots.filters" type="button" class="btn browse-filters-open" @click="sheetOpen = true">
-          <span class="icon icon-adjust"/>
-          <span>{{ $t('c_BrowseLayout.filters') }}</span>
-        </button>
-      </div>
-    </div>
-
     <div v-if="$slots.filters" class="browse-scrim" aria-hidden="true" @click="sheetOpen = false"/>
 
     <aside v-if="$slots.filters" class="browse-filters" :aria-label="$t('c_BrowseLayout.filters')">
@@ -55,6 +40,26 @@ onBeforeUnmount(() => {
     </aside>
 
     <div class="browse-results">
+      <div class="screen-head">
+        <div class="screen-head-main">
+          <div class="screen-head-text">
+            <slot name="head">
+              <h1 v-if="title" class="screen-title">{{ title }}</h1>
+              <p v-if="desc" class="screen-desc">{{ desc }}</p>
+            </slot>
+          </div>
+          <div class="screen-actions">
+            <slot name="actions"/>
+            <button v-if="$slots.filters" type="button" class="btn browse-filters-open" @click="sheetOpen = true">
+              <span class="icon icon-adjust"/>
+              <span>{{ $t('c_BrowseLayout.filters') }}</span>
+            </button>
+          </div>
+        </div>
+        <div v-if="ad" class="screen-head-ad">
+          <AdSlot slot="7838948172" :width="468" :height="60" bare/>
+        </div>
+      </div>
       <div class="browse-content">
         <slot/>
       </div>

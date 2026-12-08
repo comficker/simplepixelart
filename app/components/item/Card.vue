@@ -263,16 +263,23 @@ const compact = (n: number) => new Intl.NumberFormat(locale.value, {notation: 'c
   pointer-events: none;
 }
 
+/* The same chip as the view/like counts in the bottom corner, so the two
+   corners read as one set. */
 .card-badge {
   display: inline-flex;
   align-items: center;
-  gap: 3px;
-  padding: 2px 6px;
+  gap: 2px;
+  padding: 1px 5px;
   font-size: var(--text-2xs);
-  font-weight: 800;
-  letter-spacing: 0.06em;
+  font-weight: 700;
+  line-height: 1.4;
   color: #fff;
   background: rgba(0, 0, 0, 0.62);
   border-radius: var(--radius-pill);
+}
+
+.card-badge .icon {
+  width: 8px;
+  height: 8px;
 }
 </style>

@@ -196,7 +196,7 @@ a {
     --card: var(--surface);
     --field: #ffffff;
     --field-border: color-mix(in oklab, #b5ae9f 60%, transparent);
-    --background: #f3f1ec;
+    --background: var(--surface); /* was #f3f1ec */
     --foreground: #1c1a17;
     /* Was 55%, the strongest of any theme: on a near-white surface that read
        as ruled lines rather than edges. */
@@ -221,7 +221,7 @@ a {
     /* One neutral ramp, evenly spaced in OKLCH lightness (16.5 / 20.5 /
        23 / 26 %) with a faint cool cast (hue 265), so the greys read as one palette. Was pure grey #111 /
        #1a1a1a / #262626 against a blue accent. */
-    --background: #0d0e11;
+    --background: var(--surface); /* was #0d0e11 */
     --surface: #16171a;
     --card: #1c1d21;
     --surface-2: #232428;
@@ -246,7 +246,7 @@ a {
 [data-theme="lofi"] {
     --radius: 0px;
     --radius-sm: 0px;
-    --background: #1f1c27;
+    --background: var(--surface); /* was #1f1c27 */
     --surface: #27232f;
     --card: #2d2936;
     --surface-2: #36313f;
@@ -271,7 +271,7 @@ a {
 [data-theme="gameboy"] {
     --radius: 0px;
     --radius-sm: 0px;
-    --background: #0f380f;
+    --background: var(--surface); /* was #0f380f */
     --surface: #173f17;
     --card: #1c4a1c;
     --surface-2: #306230;
@@ -300,7 +300,7 @@ a {
     --card: var(--surface);
     --field: #ffffff;
     --field-border: color-mix(in oklab, #f0b8cc 70%, transparent);
-    --background: #fdeef3;
+    --background: var(--surface); /* was #fdeef3 */
     --surface: #fff8fa;
     --surface-2: #fbe1ea;
     --border: color-mix(in oklab, #f0b8cc 45%, transparent);
@@ -327,7 +327,7 @@ a {
     --card: var(--surface);
     --field: #ffffff;
     --field-border: color-mix(in oklab, #b4c2ae 60%, transparent);
-    --background: #f3f6f1;
+    --background: var(--surface); /* was #f3f6f1 */
     --surface: #ffffff;
     --surface-2: #e6ede2;
     --border: color-mix(in oklab, #b4c2ae 35%, transparent);
@@ -2011,6 +2011,7 @@ html.editor-fullscreen .editor .canvas-col > .widget:not(:first-child) {
 }
 
 .screen-head {
+    flex: 0 0 auto;
     display: flex;
     flex-wrap: wrap;
     align-items: baseline;
@@ -2027,7 +2028,7 @@ html.editor-fullscreen .editor .canvas-col > .widget:not(:first-child) {
 .screen-title {
     margin: 0;
     font-family: var(--font-display);
-    font-size: var(--text-xl);
+    font-size: var(--text-3xl);
     font-weight: 800;
 }
 
@@ -2042,6 +2043,35 @@ html.editor-fullscreen .editor .canvas-col > .widget:not(:first-child) {
     display: flex;
     flex-wrap: wrap;
     gap: var(--space-2);
+}
+
+/* Two columns: title, description and the buttons under them on the left;
+   a banner on the right where the column has room for it. */
+.browse .screen-head {
+    flex-wrap: nowrap;
+    align-items: center;
+}
+
+.screen-head-main {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    gap: var(--space-2);
+    min-width: 0;
+}
+
+/* 468x60 beside the text only from 1280px, where the results column is
+   ~1000px; below that it would squeeze the title, so no box (and no unit:
+   AdSlot skips a hidden frame). */
+.screen-head-ad {
+    display: none;
+    flex: 0 0 468px;
+}
+
+@media (min-width: 1280px) {
+    .screen-head-ad {
+        display: block;
+    }
 }
 
 .browse-filters {
@@ -2191,8 +2221,8 @@ html.editor-fullscreen .editor .canvas-col > .widget:not(:first-child) {
 
 .browse-filter-caret {
     flex-shrink: 0;
-    width: var(--icon-sm);
-    height: var(--icon-sm);
+    width: var(--icon-xs);
+    height: var(--icon-xs);
     color: var(--muted);
     transition: transform var(--transition);
 }
@@ -2255,6 +2285,11 @@ html.editor-fullscreen .editor .canvas-col > .widget:not(:first-child) {
     height: var(--icon-sm);
     flex-shrink: 0;
     color: var(--primary);
+}
+
+.browse-opt .icon-check {
+    width: var(--icon-xs);
+    height: var(--icon-xs);
 }
 
 .browse-opt-count {
@@ -2374,9 +2409,11 @@ html.editor-fullscreen .editor .canvas-col > .widget:not(:first-child) {
         min-height: 0;
     }
 
+    /* Results first, the filter rail on the right: the grid is what the
+       page is for, the filters are secondary. */
     .browse {
-        grid-template-columns: var(--filters-w) minmax(0, 1fr);
-        grid-template-rows: auto minmax(0, 1fr);
+        grid-template-columns: minmax(0, 1fr) var(--filters-w);
+        grid-template-rows: minmax(0, 1fr);
         flex: 1 1 auto;
         min-height: 0;
     }
@@ -2386,19 +2423,17 @@ html.editor-fullscreen .editor .canvas-col > .widget:not(:first-child) {
         grid-template-columns: minmax(0, 1fr);
     }
 
-    .screen-head {
-        grid-column: 1 / -1;
-    }
-
     .browse-filters {
         position: static;
         z-index: auto;
         max-height: none;
         min-height: 0;
         overflow-y: auto;
+        grid-column: 2;
+        grid-row: 1;
         border-top: 0;
         border-bottom: 0;
-        border-right: 1px solid var(--border);
+        border-left: 1px solid var(--border);
         border-radius: 0;
         box-shadow: none;
         transform: none;
@@ -2412,12 +2447,14 @@ html.editor-fullscreen .editor .canvas-col > .widget:not(:first-child) {
     }
 
     /* The sheet head is hidden here, so whatever follows it is the panel's
-       first row: no rule on top, .screen-head already draws one. */
+       first row: no rule on top, it starts at the top of the page. */
     .browse-filters > .browse-filters-head + * {
         border-top: 0;
     }
 
     .browse-results {
+        grid-column: 1;
+        grid-row: 1;
         min-height: 0;
         overflow: hidden;
     }
@@ -4834,9 +4871,25 @@ select.publish-input { height: var(--tm-ctl, 34px); cursor: pointer; }
     object-fit: cover;
 }
 
+/* The same slot holding a pixel art instead of a person: whole piece,
+   crisp cells, on the neutral ground every art tile uses. */
+.rank-avatar.is-art {
+    background: var(--surface-2);
+}
+
+.rank-avatar.is-art img {
+    object-fit: contain;
+    image-rendering: pixelated;
+}
+
 .rank-name {
     flex: 1 1 auto;
     min-width: 0;
+    /* Also used as a heading (a tag page's featured list): keep the row's type. */
+    font-family: inherit;
+    font-size: inherit;
+    font-variation-settings: normal;
+    letter-spacing: normal;
     font-weight: 600;
     white-space: nowrap;
     overflow: hidden;

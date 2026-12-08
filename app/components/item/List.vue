@@ -192,7 +192,7 @@ function isCurrentPreset(p: {width: number, height: number}): boolean {
 </script>
 
 <template>
-  <component :is="showFilter ? BrowseLayout : 'div'" v-bind="showFilter ? {title, desc} : {}" :class="showFilter ? undefined : 'page'">
+  <component :is="showFilter ? BrowseLayout : 'div'" v-bind="showFilter ? {title, desc, ad: true} : {}" :class="showFilter ? undefined : 'page'">
     <template v-if="showFilter" #filters>
       <BrowseSearch v-model="search" :placeholder="$t('c_List.searchPixelArt')" :delay="800"/>
 
