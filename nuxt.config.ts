@@ -21,6 +21,15 @@ export default defineNuxtConfig({
     // DevTools costs a few hundred MB and a slower dev server; turn it on
     // here when you need it.
     devtools: {enabled: false},
+    // NuxtLink fetched every linked page's code as soon as the link scrolled
+    // into view: the home page pulled the whole editor (~226 KB) and a dozen
+    // tool pages on a phone before anyone tapped. Prefetch on hover/focus/
+    // touch instead -- still ahead of the click, without the waste.
+    experimental: {
+        defaults: {
+            nuxtLink: {prefetchOn: {visibility: false, interaction: true}},
+        },
+    },
     modules: ['@pinia/nuxt', '@nuxtjs/i18n'],
     i18n: {
         // Subdirectories, not a cookie: a language only earns traffic if Google
@@ -53,6 +62,13 @@ export default defineNuxtConfig({
         // edge; that trade is a deploy-side decision, not a build one.
         compressPublicAssets: {gzip: true, brotli: false},
         routeRules: {
+            // Static files from public/ went out with no cache-control, so
+            // browsers and Cloudflare revalidated fonts and art on every visit
+            // (Lighthouse: 47 resources with no cache lifetime).
+            '/fonts/**': {headers: {'cache-control': 'public, max-age=2592000, stale-while-revalidate=604800'}},
+            '/images/**': {headers: {'cache-control': 'public, max-age=604800, stale-while-revalidate=604800'}},
+            '/logo.svg': {headers: {'cache-control': 'public, max-age=604800'}},
+            '/icons/**': {headers: {'cache-control': 'public, max-age=604800, stale-while-revalidate=604800'}},
             // Old color-tool slugs → keyword-rich slugs (permanent 301).
             '/palettes/extract': {redirect: {to: '/palettes/color-palette-from-image', statusCode: 301}},
             '/palettes/scheme': {redirect: {to: '/palettes/color-palette-from-color', statusCode: 301}},
