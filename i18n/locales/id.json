@@ -2582,32 +2582,6 @@
     "tileCount": "1 tile | {count} tile"
   },
   "seo": {
-    "tagPage": {
-      "animation": {
-        "h1": "Animasi Pixel Art",
-        "title": "Animasi Pixel Art — Sprite Animasi & GIF",
-        "description": "Jelajahi {count} karya pixel art animasi — GIF berulang, efek, dan animasi sprite. Putar frame demi frame, lalu buat animasi pixel art-mu sendiri.",
-        "intro": "Pixel art animasi yang bisa diputar frame demi frame. Buat sendiri di <a href=\"/editor\">editor animasi pixel art</a>, lalu ekspor GIF atau sprite sheet untuk game-mu."
-      },
-      "character": {
-        "h1": "Karakter Pixel Art",
-        "title": "Karakter Pixel Art — Sprite Game & Karakter 16×16",
-        "description": "Jelajahi {count} karakter pixel art — sprite game, pahlawan chibi, dan karakter pixel 16×16. Buka di editor gratis untuk mewarnai ulang, menganimasikan, atau me-remix.",
-        "intro": "Karakter pixel untuk game dan fan art. Yang kecil mulai dari <a href=\"/arts/size-16x16\">16×16</a>; untuk kepala besar dan badan kecil lihat <a href=\"/arts/chibi\">pixel art chibi</a>, atau gambar sendiri di <a href=\"/editor\">editor</a>."
-      },
-      "pokemon": {
-        "h1": "Pixel Art Pokémon",
-        "title": "Pixel Art Pokémon — Sprite untuk Ditiru & Di-remix",
-        "description": "Jelajahi {count} karya pixel art Pokémon buatan komunitas — Pikachu, starter, dan banyak lagi, kebanyakan 16×16 sampai 32×32. Buka di editor gratis untuk me-remix.",
-        "intro": "Sprite Pokémon buatan penggemar yang digambar komunitas, paling disukai di urutan pertama. Lihat juga <a href=\"/arts/pikachu\">Pikachu</a>, <a href=\"/arts/bulbasaur\">Bulbasaur</a>, <a href=\"/arts/squirtle\">Squirtle</a>, dan <a href=\"/arts/charmander\">Charmander</a>."
-      },
-      "sonic": {
-        "h1": "Pixel Art Sonic",
-        "title": "Pixel Art Sonic — Sprite Fan untuk Ditiru & Di-remix",
-        "description": "Pixel art Sonic the Hedgehog buatan komunitas: {count} sprite fan yang bisa dibuka di editor online gratis, diwarnai ulang, dianimasikan, atau di-remix jadi karyamu sendiri.",
-        "intro": "Sprite Sonic buatan penggemar yang digambar komunitas, paling disukai di urutan pertama. Untuk karakter game lainnya lihat <a href=\"/arts/mario\">Mario</a>, <a href=\"/arts/pokemon\">Pokémon</a>, dan <a href=\"/arts/minecraft\">Minecraft</a>."
-      }
-    },
     "size": {
       "description": "Pixel art {size}: {count} desain untuk ditiru atau diwarnai — {by} template grid yang mudah untuk pemula. Buka salah satunya di editor online gratis dan remix."
     },
@@ -2688,14 +2662,6 @@
       "size-64x64": {
         "h2": "Untuk apa pixel art 64×64 cocok dipakai",
         "body": "<p>Kanvas 64×64 berisi 4.096 piksel, cukup untuk potret yang detail, scene kecil, sprite boss, atau fan art dengan latar. Ini grid terbesar yang kebanyakan orang gambar manual piksel demi piksel, dan butuh berjam-jam, bukan beberapa menit.</p><p>Di ukuran ini, rencanakan sebelum menaruh piksel. Sketsa komposisi dalam blok kasar, tentukan palet (sepuluh sampai dua puluh warna), lalu haluskan area demi area. Dithering, campuran dua warna seperti papan catur, membantu untuk gradasi di langit dan bayangan besar.</p><p>Buka karya 64×64 mana pun di atas untuk melihat cara membuatnya, atau mulai kanvas 64×64 kosong di <a href=\"/editor\">pembuat pixel art online</a>. Kamu juga bisa mengubah foto jadi titik awal 64×64 dengan <a href=\"/converter\">konverter gambar ke pixel art</a>.</p>"
-      },
-      "pokemon": {
-        "h2": "Cara menggambar pixel art Pokémon",
-        "body": "<p>Pokémon sudah menjadi pixel art sejak game Game Boy pertama, saat setiap makhluk adalah sprite kecil dalam empat gradasi hijau. Itu sebabnya mereka cocok sekali di grid: kepala bulat besar, tubuh sederhana, dan satu atau dua ciri khas (telinga dan pipi Pikachu, bulb Bulbasaur) yang terbaca bahkan di 16×16.</p><ol><li><strong>Pilih grid.</strong> 16×16 untuk gaya ikon menu, 32×32 kalau ingin wajah dengan ekspresi.</li><li><strong>Blok siluet</strong> dengan warna tubuh utama. Periksa di ukuran asli: kamu harus bisa mengenali Pokémon-nya hanya dari bentuk.</li><li><strong>Tambahkan detail khas</strong>: mata, pipi, corak. Pakai piksel sesedikit mungkin.</li><li><strong>Shading dan outline.</strong> Satu warna lebih gelap di sisi yang menjauhi cahaya, lalu outline gelap di sekeliling bentuk.</li></ol><p>Setiap karya di atas bisa dibuka di <a href=\"/editor\">pembuat pixel art online</a>, jadi kamu bisa mempelajari cara membuatnya atau me-remix jadi versimu sendiri. Karakter lainnya: <a href=\"/arts/mario\">Mario</a>, <a href=\"/arts/minecraft\">Minecraft</a>, <a href=\"/arts/sonic\">Sonic</a>, dan <a href=\"/arts/character\">karakter pixel art</a>. Semua karya di sini adalah fan art buatan anggota komunitas, bukan karya resmi.</p>"
-      },
-      "sonic": {
-        "h2": "Cara menggambar pixel art Sonic",
-        "body": "<p>Sonic lahir sebagai sprite 16-bit di Mega Drive / Genesis, jadi desainnya sudah dibuat untuk piksel: tubuh bulat biru, duri melengkung ke belakang, mata besar, sepatu merah dengan garis putih. Beberapa bentuk itulah yang membuatnya dikenali di ukuran berapa pun.</p><ol><li><strong>Mulai di 24×24 atau 32×32.</strong> 16×16 cukup untuk ikon, tetapi duri dan mata butuh ruang sedikit lebih besar.</li><li><strong>Blok siluet biru</strong> dulu, termasuk durinya. Buat duri sebagai anak tangga diagonal yang rapi (satu piksel ke samping, satu ke bawah) agar terlihat tajam.</li><li><strong>Tambahkan wajah dan sepatu</strong>: moncong krem, mata yang menyatu, sepatu merah. Inilah detail yang dicari orang.</li><li><strong>Shading dengan satu biru lebih gelap</strong> di punggung dan di bawah duri, lalu outline dengan biru navy tua, bukan hitam.</li></ol><p>Buka karya mana pun di atas di <a href=\"/editor\">pembuat pixel art online</a> untuk mempelajarinya, atau tambahkan frame dan animasikan siklus lari. Semua karya di sini adalah fan art buatan anggota komunitas, bukan karya resmi.</p>"
       }
     }
   },

@@ -2582,32 +2582,6 @@
     "tileCount": "1 kafelek | {count} kafelków"
   },
   "seo": {
-    "tagPage": {
-      "animation": {
-        "h1": "Animacja pixel art",
-        "title": "Animacja pixel art — animowane sprite’y i GIF-y",
-        "description": "Przeglądaj animowane prace pixel art ({count}) — zapętlone GIF-y, efekty i animacje sprite’ów. Odtwarzaj dowolną klatka po klatce, a potem zrób własną animację pixel art.",
-        "intro": "Animowany pixel art, który możesz odtwarzać klatka po klatce. Zrób własny w <a href=\"/editor\">edytorze animacji pixel art</a>, a potem wyeksportuj GIF lub arkusz sprite’ów do swojej gry."
-      },
-      "character": {
-        "h1": "Postacie pixel art",
-        "title": "Postacie pixel art — sprite’y do gier i postacie 16×16",
-        "description": "Przeglądaj postacie pixel art ({count}) — sprite’y do gier, bohaterowie chibi i postacie 16×16. Otwórz dowolną w darmowym edytorze, aby zmienić kolory, zanimować lub zremiksować.",
-        "intro": "Pikselowe postacie do gier i fan artów. Małe zaczynają się od <a href=\"/arts/size-16x16\">16×16</a>; dla dużych głów i małych ciał zobacz <a href=\"/arts/chibi\">pixel art chibi</a> albo narysuj własną w <a href=\"/editor\">edytorze</a>."
-      },
-      "pokemon": {
-        "h1": "Pixel art Pokémon",
-        "title": "Pixel art Pokémon — sprite’y do skopiowania i remiksu",
-        "description": "Przeglądaj prace pixel art z Pokémonami ({count}) stworzone przez społeczność — Pikachu, startery i więcej, głównie od 16×16 do 32×32. Otwórz dowolną w darmowym edytorze, aby ją zremiksować.",
-        "intro": "Sprite’y Pokémon stworzone przez fanów i narysowane przez społeczność, od najbardziej lubianych. Zobacz też <a href=\"/arts/pikachu\">Pikachu</a>, <a href=\"/arts/bulbasaur\">Bulbasaura</a>, <a href=\"/arts/squirtle\">Squirtle’a</a> i <a href=\"/arts/charmander\">Charmandera</a>."
-      },
-      "sonic": {
-        "h1": "Pixel art Sonic",
-        "title": "Pixel art Sonic — sprite’y fanów do skopiowania i remiksu",
-        "description": "Pixel art z Sonikiem stworzony przez społeczność: {count} sprite’ów fanów do otwarcia w darmowym edytorze online, zmiany kolorów, animacji lub remiksu na własną modłę.",
-        "intro": "Sprite’y Sonica stworzone przez fanów i narysowane przez społeczność, od najbardziej lubianych. Więcej postaci z gier znajdziesz tu: <a href=\"/arts/mario\">Mario</a>, <a href=\"/arts/pokemon\">Pokémon</a> i <a href=\"/arts/minecraft\">Minecraft</a>."
-      }
-    },
     "size": {
       "description": "Pixel art {size}: {count} wzorów do skopiowania lub pokolorowania — szablony siatek {by}, łatwe dla początkujących. Otwórz dowolny w darmowym edytorze online i zremiksuj go."
     },
@@ -2688,14 +2662,6 @@
       "size-64x64": {
         "h2": "Do czego nadaje się pixel art 64×64",
         "body": "<p>Płótno 64×64 mieści 4096 pikseli, czyli tyle, by zmieścić szczegółowy portret, małą scenę, sprite bossa albo fan art z tłem. To największa siatka, jaką większość osób rysuje ręcznie piksel po pikselu, i zajmuje to godziny, a nie minuty.</p><p>Przy tym rozmiarze planuj, zanim zaczniesz stawiać piksele. Naszkicuj kompozycję w zgrubnych blokach, ustal paletę (od dziesięciu do dwudziestu kolorów), a potem dopracowuj obszar po obszarze. Dithering, czyli szachownicowe mieszanie dwóch kolorów, pomaga przy gradientach na niebie i dużych cieniach.</p><p>Otwórz dowolną pracę 64×64 powyżej, aby zobaczyć, jak jest zbudowana, albo zacznij puste płótno 64×64 w <a href=\"/editor\">kreatorze pixel art online</a>. Możesz też zamienić zdjęcie w punkt wyjścia 64×64 za pomocą <a href=\"/converter\">konwertera obrazu na pixel art</a>.</p>"
-      },
-      "pokemon": {
-        "h2": "Jak narysować pixel art Pokémon",
-        "body": "<p>Pokémony są pixel artem od pierwszych gier na Game Boya, w których każde stworzenie było małym sprite’em w czterech odcieniach zieleni. Dlatego tak dobrze przekładają się na siatkę: wielkie okrągłe głowy, proste ciała i jedna lub dwie charakterystyczne cechy (uszy i policzki Pikachu, bulwa Bulbasaura), które są czytelne nawet w 16×16.</p><ol><li><strong>Wybierz siatkę.</strong> 16×16 dla stylu ikony w menu, 32×32, jeśli chcesz twarz z wyrazem.</li><li><strong>Zablokuj sylwetkę</strong> głównym kolorem ciała. Sprawdź ją w rzeczywistym rozmiarze: Pokémona powinieneś rozpoznać już po samym kształcie.</li><li><strong>Dodaj charakterystyczne szczegóły</strong>: oczy, policzki, znaczenia. Użyj jak najmniejszej liczby pikseli.</li><li><strong>Cieniuj i dodaj kontur.</strong> Jeden ciemniejszy odcień po stronie odwróconej od światła, a potem ciemny kontur wokół całego kształtu.</li></ol><p>Każda praca powyżej otwiera się w <a href=\"/editor\">kreatorze pixel art online</a>, więc możesz sprawdzić, jak jest zbudowana, albo zremiksować ją na własną wersję. Więcej postaci: <a href=\"/arts/mario\">Mario</a>, <a href=\"/arts/minecraft\">Minecraft</a>, <a href=\"/arts/sonic\">Sonic</a> i <a href=\"/arts/character\">postacie pixel art</a>. Wszystkie prace tutaj to fan arty członków społeczności, a nie oficjalna grafika.</p>"
-      },
-      "sonic": {
-        "h2": "Jak narysować pixel art Sonic",
-        "body": "<p>Sonic narodził się jako 16-bitowy sprite na Mega Drive / Genesis, więc jego projekt jest już stworzony pod piksele: niebieska kula ciała, zaczesane do tyłu kolce, wielkie oczy, czerwone buty z białym paskiem. Te kilka kształtów sprawia, że jest rozpoznawalny w każdym rozmiarze.</p><ol><li><strong>Zacznij od 24×24 lub 32×32.</strong> 16×16 wystarczy na ikonę, ale kolce i oczy potrzebują nieco więcej miejsca.</li><li><strong>Najpierw zablokuj niebieską sylwetkę</strong>, razem z kolcami. Rób kolce jako czyste ukośne schodki (jeden piksel w poprzek, jeden w dół), aby były ostre.</li><li><strong>Dodaj twarz i buty</strong>: beżowy pyszczek, połączone oczy, czerwone buty. To szczegóły, których ludzie szukają wzrokiem.</li><li><strong>Cieniuj jednym ciemniejszym błękitem</strong> na plecach i pod kolcami, a potem dodaj kontur w głębokim granacie zamiast czerni.</li></ol><p>Otwórz dowolną pracę powyżej w <a href=\"/editor\">kreatorze pixel art online</a>, aby ją przeanalizować, albo dodaj klatki i zanimuj cykl biegu. Wszystkie prace tutaj to fan arty członków społeczności, a nie oficjalna grafika.</p>"
       }
     }
   },

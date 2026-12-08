@@ -21,6 +21,16 @@ export interface TagSchema {
     id_string: string
     title: string
     desc: string
+    /** Detail only: this locale's hand-written page copy (Taxonomy.meta.seo),
+     *  or null. `description` may hold "{count}". */
+    seo?: {
+        title: string
+        description?: string
+        h1?: string
+        intro?: string
+        about_h2?: string
+        about?: string
+    } | null
     meta: TagMetaSchema
     type: string
     path: string

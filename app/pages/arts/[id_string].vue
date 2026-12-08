@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import {CBN_COLLECTIONS} from '~/helper/cbn-collections'
 import {MIN_TAG_ARTS} from '~/helper/thin-tags'
+import {TOPIC_TAGS, gridsOf, stripTags, topicFaq, topicSteps} from '~/helper/topic-guide'
 const {t, locale, defaultLocale, getLocaleMessage} = useI18n()
 const localHtml = useLocalHtml()
 const artAlt = useArtAlt()
@@ -173,18 +174,29 @@ const ogImage = computed(() => {
 
 // A few tags carry a whole search cluster ("pixel art animation", "pixel art
 // character") that the generic "<Tag> Pixel Art — Free Sprites" misses. They
-// get their own title, description and intro.
-// Shown in a locale only when that locale has its own copy (ko/es/ru/pt
-// for the top tags), never English text under /ko.
+// get their own title, description and intro, written per locale onto the
+// tag in the API (Taxonomy.meta.seo, set with `manage.py set_tag_seo`), so
+// a copy edit needs no web build and each page carries only its own. The
+// API sends only this locale's copy, never English text under /ko.
 const ownMessages = computed(() => getLocaleMessage(locale.value) as any)
 const pageCopy = computed(() => {
   if (page.value > 1 || hasFilterQuery.value) return null
-  return ownMessages.value?.seo?.tagPage?.[idString.value]?.title ? `seo.tagPage.${idString.value}` : null
+  return tag.value?.seo?.title ? tag.value.seo : null
 })
 
+const fmtNum = (n: number) => new Intl.NumberFormat(locale.value).format(n)
 const seoTitle = computed(() => {
-  if (pageCopy.value) return t(`${pageCopy.value}.title`)
+  if (pageCopy.value) return pageCopy.value.title
   if (page.value > 1) return t('seo.tag.titlePage', {tag: tagTitle.value, page: page.value})
+  // "16x16 Pixel Art: 1,909 Free Templates": the grid as people type it
+  // (x, not ×), keyword first, a count only when it is a big one -- "14
+  // Sprites" on size-10x10 had 0.8% CTR at position 6.
+  if (isSizeSlug.value && !hasFilterQuery.value && ownMessages.value?.seo?.size?.title && shownCount.value > 1) {
+    const size = sizeFromSlug.value!.replace('×', 'x')
+    return shownCount.value >= 24
+        ? t('seo.size.title', {size, count: fmtNum(shownCount.value)})
+        : t('seo.size.titleFew', {size})
+  }
   // Only past one: "32x32 Pixel Art - 1 Sprites" reads as a bug, and the
   // plain title already says everything at that point.
   if (isSizeSlug.value && shownCount.value > 1) {
@@ -193,8 +205,10 @@ const seoTitle = computed(() => {
   // Character tags sit at position 3-5 on Bing with CTR under 0.6%; a
   // concrete count ("Mario Pixel Art — 41 Free Sprites") gives the result a
   // reason to be clicked. Plain title when it would not fit the ~49
-  // characters left beside the site suffix.
-  if (!isSizeSlug.value && shownCount.value >= MIN_TAG_ARTS) {
+  // characters left beside the site suffix. Only a big count: "4 Free
+  // Sprites" (luffy, 0.9% CTR at position 7) tells the searcher the page
+  // is thin.
+  if (!isSizeSlug.value && shownCount.value >= 24) {
     const s = t('seo.tag.titleCountFree', {tag: tagTitle.value, count: shownCount.value})
     if (s.length <= 49) return s
   }
@@ -202,7 +216,7 @@ const seoTitle = computed(() => {
 })
 
 const seoDesc = computed(() => {
-  if (pageCopy.value) return t(`${pageCopy.value}.description`, {count: shownCount.value})
+  if (pageCopy.value?.description) return pageCopy.value.description.replace('{count}', fmtNum(shownCount.value))
   // `desc` is already a meta description, written to 140-160 characters by
   // rewrite_tag_desc. Appending the template to it made 300+, which Google
   // cuts in half, so it stands alone where it exists.
@@ -227,7 +241,6 @@ const seoDesc = computed(() => {
 // A written intro for every tag big enough for the sitemap, built only from
 // the tag's own numbers, so no two tags read alike and nothing is made up.
 // First page only, like the rest of the page copy.
-const fmtNum = (n: number) => new Intl.NumberFormat(locale.value).format(n)
 const intro = computed(() => {
   const st = tagStats.value
   if (!st || page.value > 1 || hasFilterQuery.value || st.count < MIN_TAG_ARTS) return null
@@ -253,12 +266,15 @@ const intro = computed(() => {
   }
 })
 
-// A longer write-up under the grid, for the slugs that have one in this
-// locale (sizes and character tags people search for). First page only.
-const aboutKey = computed(() => {
+// A longer write-up under the grid. Sizes keep theirs in the web's own
+// messages (seo.about.size-*; there is no tag row for a size); tags carry
+// theirs in the API copy. First page only.
+const about = computed<{h2: string, body: string} | null>(() => {
   if (page.value > 1 || hasFilterQuery.value) return null
+  if (pageCopy.value?.about) return {h2: pageCopy.value.about_h2 || '', body: pageCopy.value.about}
   // te() here also answers true for a key only English has.
-  return ownMessages.value?.seo?.about?.[idString.value]?.body ? `seo.about.${idString.value}` : null
+  const m = ownMessages.value?.seo?.about?.[idString.value]
+  return m?.body ? {h2: t(`seo.about.${idString.value}.h2`), body: t(`seo.about.${idString.value}.body`)} : null
 })
 
 const seoKeywords = computed(() =>
@@ -267,6 +283,26 @@ const seoKeywords = computed(() =>
 
 // The whole first page, as shown: the list in the schema is the grid.
 const items = computed(() => stats.value?.results || [])
+
+// The topic-page guide (featured pieces, sizes table, how-to, FAQ) on size
+// pages and a few seasonal tags, first page only, where this locale has it.
+const isTopic = computed(() =>
+    (isSizeSlug.value || TOPIC_TAGS.includes(idString.value))
+    && page.value === 1 && !hasFilterQuery.value && !isUnknownTag.value
+    && items.value.length >= 4 && !!ownMessages.value?.seo?.topic?.featured,
+)
+const topicLabel = computed(() => sizeFromSlug.value || tagTitle.value)
+const topicGrid = computed(() => {
+  const g = gridsOf(items.value)[0]
+  return g ? `${g.width}×${g.height}` : '32×32'
+})
+// The newest change among the pieces shown, not the first (most popular,
+// often years old) piece's.
+const bylineDate = computed(() => {
+  const latest = items.value.reduce((m, it) => (it.updated && it.updated > m ? it.updated : m), '')
+  if (!latest) return ''
+  try { return new Intl.DateTimeFormat(locale.value, {month: 'long', year: 'numeric'}).format(new Date(latest)) } catch { return '' }
+})
 
 const structuredData = computed(() => {
   const url = canonicalUrl.value
@@ -297,11 +333,36 @@ const structuredData = computed(() => {
           position: idx + 1,
           url: `https://simplepixelart.com/art/${it.id_string}`,
           name: artAlt(it.name, tagTitle.value, it),
-          image: `${config.public.api}/coloring/files/art-social/${it.id_string}.png`,
+          image: isTopic.value ? {
+            '@type': 'ImageObject',
+            contentUrl: `${config.public.api}/coloring/files/art-social/${it.id_string}.png`,
+            name: artAlt(it.name, tagTitle.value, it),
+            width: it.width,
+            height: it.height,
+            license: 'https://simplepixelart.com/terms',
+            acquireLicensePage: `https://simplepixelart.com/art/${it.id_string}`,
+            creditText: it.creator?.username ? `${it.creator.username} / SimplePixelArt` : 'SimplePixelArt',
+            creator: {'@type': 'Person', name: it.creator?.username || 'SimplePixelArt'},
+          } : `${config.public.api}/coloring/files/art-social/${it.id_string}.png`,
         })),
       },
     },
   ]
+  if (isTopic.value) {
+    graph.push({
+      '@type': 'HowTo',
+      name: t('seo.topic.howH2', {tag: topicLabel.value}),
+      step: topicSteps(t, topicLabel.value).map((s, i) => ({
+        '@type': 'HowToStep', position: i + 1, name: s.name, text: stripTags(s.text),
+      })),
+    }, {
+      '@type': 'FAQPage',
+      mainEntity: topicFaq(t, topicLabel.value, topicGrid.value).map(f => ({
+        '@type': 'Question', name: f.q,
+        acceptedAnswer: {'@type': 'Answer', text: stripTags(f.a)},
+      })),
+    })
+  }
   return {
     '@context': 'https://schema.org',
     '@graph': graph,
@@ -328,13 +389,15 @@ useCustomSeoMeta({
 <template>
   <div class="page">
     <item-list :limit="24" show-filter :title="$t('p_arts_id_string.xPixelArt', {x: tagTitle})" :desc="localDesc || fallbackDesc">
-      <template v-if="pageCopy || intro" #head>
-        <h1 class="screen-title">{{ pageCopy ? $t(`${pageCopy}.h1`) : $t('p_arts_id_string.xPixelArt', {x: tagTitle}) }}</h1>
-        <p v-if="pageCopy" class="screen-desc" v-html="localHtml($t(`${pageCopy}.intro`))"/>
+      <template v-if="pageCopy || intro || isTopic" #head>
+        <h1 class="screen-title">{{ pageCopy?.h1 || $t('p_arts_id_string.xPixelArt', {x: tagTitle}) }}</h1>
+        <p v-if="isTopic && bylineDate && !intro" class="topic-byline">{{ $t('seo.topic.byline', {date: bylineDate}) }}</p>
+        <p v-if="pageCopy?.intro" class="screen-desc" v-html="localHtml(pageCopy.intro)"/>
         <!-- A written description only when the tag has its own; the generic
              "Browse … creations" line is dropped here, since the facts below
              already say what the page holds. -->
         <p v-else-if="localDesc" class="screen-desc">{{ localDesc }}</p>
+        <p v-else-if="isTopic && isSizeSlug" class="screen-desc">{{ seoDesc }}</p>
         <!-- The tag's own numbers, each said once: one line of facts, then
              the tags its pieces share. -->
         <div v-if="intro" class="tag-intro">
@@ -364,6 +427,7 @@ useCustomSeoMeta({
               </NuxtLinkLocale>
               <span class="tag-intro-dim">{{ intro.newest.date }}</span>
             </li>
+            <li v-if="isTopic && bylineDate" class="tag-intro-dim">{{ $t('seo.topic.byline', {date: bylineDate}) }}</li>
           </ul>
           <div v-if="intro.related.length" class="tag-intro-related">
             <span class="tag-intro-sub">{{ $t('p_arts_id_string.introRelated', {tag: tagTitle}) }}</span>
@@ -387,14 +451,23 @@ useCustomSeoMeta({
           </BrowseOpt>
         </BrowseFilter>
       </template>
-      <template v-if="aboutKey || drawCta" #after>
-        <section v-if="aboutKey" class="tag-about prose">
-          <h2>{{ $t(`${aboutKey}.h2`) }}</h2>
-          <div v-html="localHtml($t(`${aboutKey}.body`))"/>
+      <template v-if="about || drawCta || isTopic" #after>
+        <TagTopicGuide
+            v-if="isTopic"
+            :items="items"
+            :tag="tagTitle"
+            :size="sizeFromSlug"
+            :related="intro?.related || []"
+            :cbn-link="cbnLink"
+            :about="about"
+        />
+        <section v-else-if="about" class="tag-about prose">
+          <h2 v-if="about.h2">{{ about.h2 }}</h2>
+          <div v-html="localHtml(about.body)"/>
         </section>
         <!-- The draw button points at ?new= (noindex, nofollow); this is the
              crawlable way into the maker from every tag and size page. -->
-        <p v-if="drawCta" class="tag-maker-link text-xs">
+        <p v-if="drawCta && !isTopic" class="tag-maker-link text-xs">
           <NuxtLinkLocale to="/editor">{{ $t('common.makerLink') }}</NuxtLinkLocale>
         </p>
       </template>
@@ -403,6 +476,13 @@ useCustomSeoMeta({
 </template>
 
 <style scoped>
+.topic-byline {
+  margin-top: var(--space-1);
+  font-size: var(--text-xs);
+  color: var(--muted);
+}
+
+
 .tag-maker-link {
   margin-top: var(--space-4);
   text-align: center;

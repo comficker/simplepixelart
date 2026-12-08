@@ -2548,7 +2548,9 @@
   },
   "seo": {
     "size": {
-      "description": "{count} desenhos de pixel art {size} para copiar ou colorir: modelos de grade {size} fáceis para iniciantes. Abra qualquer um no editor online grátis."
+      "description": "{count} desenhos de pixel art {size} para copiar ou colorir: modelos de grade {size} fáceis para iniciantes. Abra qualquer um no editor online grátis.",
+      "title": "Pixel Art {size}: {count} modelos grátis",
+      "titleFew": "Pixel Art {size}: modelos de grade grátis"
     },
     "arts": {
       "description": "Milhares de criações de pixel art gratuitas: sprites, designs de 8 e 16 bits, personagens e ícones. Remixe ou baixe qualquer peça para o seu projeto.",
@@ -2611,29 +2613,47 @@
       "size-32x32": {
         "h2": "Para que serve o pixel art 32×32",
         "body": "<p>32×32 tem 1.024 pixels e é o tamanho padrão para sprites de jogo detalhados, retratos de personagens, fotos de perfil e tiles de RPG com visão de cima. É grande o bastante para traços de rosto claros, dobras de roupa e sombra de verdade, e pequeno o bastante para cada pixel ainda importar.</p><p>Trabalhe do grande para o pequeno: posicione as formas principais, decida de onde vem a luz e acrescente dois ou três tons por cor. O anti-aliasing (um pixel de tom intermediário nas bordas curvas) começa a valer a pena neste tamanho. Confira a peça em 1×: se ela não se entende pequena, mais detalhe não vai salvá-la.</p><p>Cada peça acima abre no editor para estudar ou criar a sua versão. Para começar do zero, abra uma tela vazia de 32×32 no <a href=\"/editor\">criador de pixel art online</a> e adicione quadros se quiser animar.</p>"
-      },
-      "pokemon": {
-        "h2": "Como desenhar pixel art de Pokémon",
-        "body": "<p>Pokémon é pixel art desde os primeiros jogos de Game Boy, onde cada criatura era um sprite pequeno em quatro tons de verde. Por isso funciona tão bem numa grade: cabeças grandes e redondas, corpos simples e um ou dois traços marcantes (as orelhas e bochechas do Pikachu, o bulbo do Bulbasaur) que se reconhecem até em 16×16.</p><ol><li><strong>Escolha a grade.</strong> 16×16 para um estilo de ícone de menu, 32×32 se quiser um rosto com expressão.</li><li><strong>Preencha a silhueta</strong> com a cor principal do corpo. Confira no tamanho real: dá para reconhecer o Pokémon só pela forma.</li><li><strong>Adicione os traços marcantes</strong>: olhos, bochechas, manchas. Com o mínimo de pixels possível.</li><li><strong>Sombra e contorno.</strong> Um tom mais escuro no lado oposto à luz e depois um contorno escuro em volta de toda a figura.</li></ol><p>Cada peça acima abre no <a href=\"/editor\">criador de pixel art online</a>, para você ver como foi feita ou transformá-la na sua própria versão. Mais personagens: <a href=\"/arts/mario\">Mario</a>, <a href=\"/arts/minecraft\">Minecraft</a>, <a href=\"/arts/sonic\">Sonic</a> e <a href=\"/arts/character\">personagens em pixel art</a>. Todas as peças são fan art de membros da comunidade, não arte oficial.</p>"
-      },
-      "sonic": {
-        "h2": "Como desenhar pixel art do Sonic",
-        "body": "<p>O Sonic nasceu como sprite de 16 bits no Mega Drive, então o design dele já é feito para pixels: um corpo azul redondo, espinhos para trás, olhos grandes e tênis vermelhos com uma faixa branca. São essas poucas formas que o tornam reconhecível em qualquer tamanho.</p><ol><li><strong>Comece em 24×24 ou 32×32.</strong> 16×16 serve para um ícone, mas os espinhos e os olhos precisam de um pouco mais de espaço.</li><li><strong>Preencha primeiro a silhueta azul</strong>, com os espinhos. Faça os espinhos em degraus diagonais limpos (um pixel para o lado, um para baixo) para ficarem afiados.</li><li><strong>Adicione o rosto e os tênis</strong>: o focinho bege, os olhos juntos, os tênis vermelhos. São os detalhes que todo mundo procura.</li><li><strong>Sombreie com um azul mais escuro</strong> nas costas e embaixo dos espinhos, e faça o contorno em azul-marinho em vez de preto.</li></ol><p>Abra qualquer peça acima no <a href=\"/editor\">criador de pixel art online</a> para estudar, ou adicione quadros e anime uma corrida. Todas as peças são fan art de membros da comunidade, não arte oficial.</p>"
       }
     },
-    "tagPage": {
-      "pokemon": {
-        "h1": "Pixel art de Pokémon",
-        "title": "Pixel art de Pokémon — Sprites para copiar e remixar",
-        "description": "{count} peças de pixel art de Pokémon feitas pela comunidade: Pikachu, iniciais e mais, quase todas de 16×16 a 32×32. Abra no editor grátis e faça a sua versão.",
-        "intro": "Sprites de Pokémon feitos por fãs da comunidade, os mais curtidos primeiro. Veja também <a href=\"/arts/pikachu\">Pikachu</a>, <a href=\"/arts/bulbasaur\">Bulbasaur</a>, <a href=\"/arts/squirtle\">Squirtle</a> e <a href=\"/arts/charmander\">Charmander</a>."
-      },
-      "sonic": {
-        "h1": "Pixel art do Sonic",
-        "title": "Pixel art do Sonic — Sprites de fãs para copiar e remixar",
-        "description": "Pixel art do Sonic the Hedgehog feito pela comunidade: {count} sprites de fãs para abrir no editor online grátis, recolorir, animar ou refazer do seu jeito.",
-        "intro": "Sprites do Sonic feitos por fãs da comunidade, os mais curtidos primeiro. Mais personagens de games: <a href=\"/arts/mario\">Mario</a>, <a href=\"/arts/pokemon\">Pokémon</a> e <a href=\"/arts/minecraft\">Minecraft</a>."
-      }
+    "topic": {
+      "byline": "SimplePixelArt Studio · Atualizado em {date}",
+      "onThisPage": "Nesta página",
+      "featured": "Pixel art de {tag} em destaque",
+      "featuredSize": "Modelos populares de pixel art {size}",
+      "spec": "{size} · {cells} células",
+      "edit": "Editar",
+      "pdf": "PDF",
+      "sizesH2": "Pixel art de {tag} para miçangas e ponto cruz",
+      "colGrid": "Grade",
+      "colCells": "Células",
+      "colBeads": "Miçangas Hama (5 mm)",
+      "colBoards": "Placas grandes",
+      "colMini": "Mini miçangas (2,6 mm)",
+      "colAida14": "Aida 14",
+      "sizesNote": "Calculado a partir de cada grade: uma miçanga tem 5 mm, uma mini 2,6 mm e uma placa quadrada grande comporta 29×29. Células é o máximo de miçangas se tudo for preenchido.",
+      "howH2": "Como fazer pixel art de {tag}",
+      "step1Name": "Escolha um modelo ou uma grade vazia",
+      "step1Text": "Abra qualquer peça acima no editor, ou comece do zero no <a href=\"/editor\">criador de pixel art</a>.",
+      "step2Name": "Preencha a silhueta",
+      "step2Text": "Pinte a forma com uma cor chapada e acrescente um tom mais escuro de um lado para dar volume.",
+      "step3Name": "Use poucas cores",
+      "step3Text": "De quatro a oito cores deixam sprites pequenos nítidos. O modo espelho desenha formas simétricas na metade do tempo.",
+      "step4Name": "Contorno e brilho",
+      "step4Text": "Adicione um contorno escuro e um pixel claro onde a luz bate.",
+      "step5Name": "Exporte, imprima ou monte com miçangas",
+      "step5Text": "Baixe um PNG para jogos e adesivos, ou um PDF com a grade para miçangas ou ponto cruz.",
+      "faqH2": "Perguntas frequentes sobre pixel art de {tag}",
+      "q1": "Este pixel art de {tag} é grátis?",
+      "a1": "Sim. Cada peça abre no editor grátis, sem cadastro, e você pode baixá-la em PNG ou em PDF para imprimir. Cada peça mostra a licença na própria página: confira antes de vender algo feito com ela.",
+      "q2": "Como imprimo um gráfico de pixel art de {tag}?",
+      "a2": "Toque em PDF em qualquer peça acima. O PDF mostra a grade com uma legenda de cores numerada, pronta para miçangas, ponto cruz ou papel quadriculado.",
+      "q3": "Qual tamanho de grade serve para pixel art de {tag}?",
+      "a3": "A maioria das peças aqui é {grid}. Até 29×29 cabe em uma placa grande; grades maiores permitem sombras, mas pedem várias placas. A tabela acima mostra o tamanho final de cada grade.",
+      "q4": "Posso transformar minha imagem em pixel art de {tag}?",
+      "a4": "Sim. Envie-a ao <a href=\"/converter\">conversor de imagem para pixel art</a>, escolha o tamanho e a paleta e ajuste no editor.",
+      "moreH2": "Mais ideias de {tag} e pixel art",
+      "moreCbn": "Colorir por números",
+      "moreSizes": "Todos os tamanhos"
     }
   },
   "theme": {
