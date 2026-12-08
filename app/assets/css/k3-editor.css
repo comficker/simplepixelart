@@ -434,6 +434,7 @@ html:not(.editor-fullscreen) .k3-skin .editor > .editor-toolbar {
 
 .k3-skin .k3-desk > .canvas-col > .canvas-widget > .widget-body {
     height: 100%;
+    padding: 0; /* the window bodies' 8px top gap showed as a dark band over the canvas */
     background: transparent;
     box-shadow: none;
 }
