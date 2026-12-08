@@ -28,7 +28,7 @@ function openCommandPalette() {
       <button
           type="button"
           class="hdr-search"
-          :aria-label="$t('common.openCommandPalette')"
+          :title="$t('common.openCommandPalette')"
           @click="openCommandPalette"
       >
         <span class="icon icon-search"/>
@@ -242,7 +242,8 @@ header .brand-name-main {
     background: var(--surface);
     border: 1px solid var(--border);
     border-radius: var(--radius-sm);
-    color: var(--muted);
+    /* --muted on the surface failed contrast (Lighthouse). */
+    color: color-mix(in oklab, var(--foreground) 72%, var(--surface));
     font-size: var(--text-sm);
     text-align: left;
     cursor: pointer;
