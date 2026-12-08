@@ -255,12 +255,7 @@ onUnmounted(() => { store.isPlaying = false })
             <span class="icon icon-angle-left"/>
           </button>
           <button class="tl-play" :title="playing ? $t('c_Timeline.pause') : $t('c_Timeline.play')" @click="togglePlay">
-            <svg v-if="!playing" viewBox="0 0 24 24" width="17" height="17" aria-hidden="true">
-              <path d="M7 5v14l12-7z" fill="currentColor"/>
-            </svg>
-            <svg v-else viewBox="0 0 24 24" width="17" height="17" aria-hidden="true">
-              <path d="M7 5h4v14H7zM13 5h4v14h-4z" fill="currentColor"/>
-            </svg>
+            <span class="icon" :class="playing ? 'icon-pause' : 'icon-play'"/>
           </button>
           <button class="tl-op" :title="$t('c_Timeline.nextFrame')" :disabled="store.currentFrameIndex >= store.frameCount - 1" @click="step(1)">
             <span class="icon icon-angle-right"/>
@@ -294,9 +289,7 @@ onUnmounted(() => { store.isPlaying = false })
               :title="$t('c_Timeline.repeatTheAnimation')"
               @click="store.toggleLoop()"
           >
-            <svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true">
-              <path d="M7 7h8v3l4-4-4-4v3H5v6h2zM17 17H9v-3l-4 4 4 4v-3h10v-6h-2z" fill="currentColor"/>
-            </svg>
+            <span class="icon icon-repeat"/>
             <span>{{ $t('c_Timeline.loop') }}</span>
           </button>
           <button
@@ -305,10 +298,7 @@ onUnmounted(() => { store.isPlaying = false })
               :title="$t('c_Timeline.showFadedPreviousNextFramesWhile')"
               @click="store.onionSkin = !store.onionSkin"
           >
-            <svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true">
-              <circle cx="12" cy="12" r="7" fill="none" stroke="currentColor" stroke-width="2"/>
-              <circle cx="9" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="1.5" opacity="0.6"/>
-            </svg>
+            <span class="icon icon-onion"/>
             <span>{{ $t('c_Timeline.onion') }}</span>
           </button>
           <button
@@ -535,7 +525,7 @@ onUnmounted(() => { store.isPlaying = false })
   cursor: pointer;
 }
 
-.tl-op .icon { width: var(--icon-sm); height: var(--icon-sm); }
+.tl-op .icon, .tl-play .icon, .tl-toggle .icon { width: var(--icon-sm); height: var(--icon-sm); }
 .tl-op:hover:not(:disabled) { color: var(--foreground); }
 .tl-op:disabled { opacity: 0.35; cursor: not-allowed; }
 

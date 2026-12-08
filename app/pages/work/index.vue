@@ -873,7 +873,7 @@ onMounted(() => {
             <span class="icon" :class="statusIcon(item.status)"/>
           </span>
           <span v-if="isAnim(item)" class="work-anim-badge" :title="$t('common.animatedArtwork')">
-            <svg viewBox="0 0 24 24" width="10" height="10" aria-hidden="true"><path d="M8 5v14l11-7z" fill="currentColor"/></svg>
+            <span class="icon icon-play card-badge-ic"/>
             <span>{{ $t('c_Card.gif') }}</span>
           </span>
           <span v-if="item.is_tile" class="work-status work-kind badge-ic badge-draft" :title="$t('p_work.tile')">

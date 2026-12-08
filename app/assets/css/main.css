@@ -145,6 +145,7 @@ a {
     /* 16 / 16 / 24: the icons are pixel art on an 8x8 grid, and only a whole
        number of screen pixels per cell (2 or 3) keeps them sharp. The editor
        uses the large size for every glyph. */
+    --icon-xs: 0.5rem; /* 8px: one pixel per icon cell */
     --icon-sm: 1rem;
     --icon-md: 1rem;
     --icon-lg: 1.5rem;
@@ -3349,6 +3350,26 @@ canvas.iso-line { cursor: crosshair; }
 .widget-ctl-btn .icon {
     width: var(--icon-sm);
     height: var(--icon-sm);
+}
+
+/* Play marks on GIF badges ride beside 10px text: the smallest size. */
+.card-badge-ic {
+    width: var(--icon-xs);
+    height: var(--icon-xs);
+}
+
+/* The big play mark over a paused animation: 5px a cell. */
+.anim-art-play-ic {
+    width: 40px;
+    height: 40px;
+}
+
+/* Arrows on widget buttons ("View all ›", fold toggles) are cues, not
+   actions: the smallest size. */
+.widget-ctl-btn :is(.icon-angle-left, .icon-angle-right, .icon-chevron-down, .icon-chevron-up, .icon-chevron-right, .icon-expand-down, .icon-expand-up),
+.editor .widget-ctl-btn :is(.icon-angle-left, .icon-angle-right, .icon-chevron-down, .icon-chevron-up, .icon-chevron-right, .icon-expand-down, .icon-expand-up) {
+    width: var(--icon-xs);
+    height: var(--icon-xs);
 }
 
 .widget-ctl-name {

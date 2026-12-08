@@ -27,7 +27,7 @@
         />
         <span v-if="isAnim || isAi" class="card-badges">
           <span v-if="isAnim" class="card-badge" :title="$t('common.animatedArtwork')">
-            <svg viewBox="0 0 24 24" width="10" height="10"><path d="M8 5v14l11-7z" fill="currentColor"/></svg>
+            <span class="icon icon-play card-badge-ic"/>
             <span>{{ $t('c_Card.gif') }}</span>
           </span>
           <span v-if="isAi" class="card-badge" :title="$t('common.aiGenerated')">{{ $t('common.ai') }}</span>
