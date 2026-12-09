@@ -330,7 +330,7 @@
     "boardGridSize": "画板网格大小",
     "boardSize": "画板尺寸",
     "brush": "画笔",
-    "brushB": "画笔（B）",
+    "brushB": "画笔（B）——Shift+点击：画直线 · Alt+点击：取色",
     "cellStyle": "单元格样式",
     "center": "居中",
     "chooseHowToReadThePixels": "选择如何读取像素以及它们的去向。",

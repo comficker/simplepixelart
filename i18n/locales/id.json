@@ -344,7 +344,7 @@
     "boardGridSize": "Ukuran grid papan",
     "boardSize": "Ukuran papan",
     "brush": "Kuas",
-    "brushB": "Kuas (B)",
+    "brushB": "Kuas (B) — Shift+klik: garis lurus · Alt+klik: ambil warna",
     "cellStyle": "Gaya sel",
     "center": "Tengah",
     "chooseHowToReadThePixels": "Pilih cara membaca piksel dan ke mana hasilnya pergi.",

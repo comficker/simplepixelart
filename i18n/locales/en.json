@@ -344,7 +344,7 @@
     "boardGridSize": "Board grid size",
     "boardSize": "Board size",
     "brush": "Brush",
-    "brushB": "Brush (B)",
+    "brushB": "Brush (B) — Shift+click: straight line · Alt+click: pick color",
     "cellStyle": "Cell style",
     "center": "Center",
     "chooseHowToReadThePixels": "Choose how to read the pixels and where they go.",

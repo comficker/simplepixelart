@@ -330,7 +330,7 @@
     "boardGridSize": "Tamaño de la cuadrícula",
     "boardSize": "Tamaño del tablero",
     "brush": "Pincel",
-    "brushB": "Pincel (B)",
+    "brushB": "Pincel (B): Mayús+clic, línea recta · Alt+clic, tomar color",
     "cellStyle": "Estilo de celda",
     "center": "Centro",
     "chooseHowToReadThePixels": "Elige cómo leer los píxeles y adónde van.",

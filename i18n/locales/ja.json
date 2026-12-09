@@ -330,7 +330,7 @@
     "boardGridSize": "ボードのグリッドサイズ",
     "boardSize": "ボードサイズ",
     "brush": "ブラシ",
-    "brushB": "ブラシ（B）",
+    "brushB": "ブラシ（B） — Shift+クリック：直線 · Alt+クリック：色を取る",
     "cellStyle": "セルの形",
     "center": "中央",
     "chooseHowToReadThePixels": "ピクセルの読み取り方と配置先を選びます。",

@@ -330,7 +330,7 @@
     "boardGridSize": "보드 그리드 크기",
     "boardSize": "보드 크기",
     "brush": "브러시",
-    "brushB": "브러시（B）",
+    "brushB": "브러시（B） — Shift+클릭: 직선 · Alt+클릭: 색 가져오기",
     "cellStyle": "셀 모양",
     "center": "가운데",
     "chooseHowToReadThePixels": "픽셀을 어떻게 읽고 어디로 보낼지 고르세요.",

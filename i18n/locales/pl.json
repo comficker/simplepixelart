@@ -344,7 +344,7 @@
     "boardGridSize": "Rozmiar siatki planszy",
     "boardSize": "Rozmiar planszy",
     "brush": "Pędzel",
-    "brushB": "Pędzel (B)",
+    "brushB": "Pędzel (B) — Shift+klik: prosta linia · Alt+klik: pobierz kolor",
     "cellStyle": "Styl komórki",
     "center": "Środek",
     "chooseHowToReadThePixels": "Wybierz, jak odczytać piksele i gdzie mają trafić.",

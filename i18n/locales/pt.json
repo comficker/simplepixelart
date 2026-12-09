@@ -330,7 +330,7 @@
     "boardGridSize": "Tamanho da grade",
     "boardSize": "Tamanho da prancheta",
     "brush": "Pincel",
-    "brushB": "Pincel (B)",
+    "brushB": "Pincel (B) — Shift+clique: linha reta · Alt+clique: pegar a cor",
     "cellStyle": "Estilo da célula",
     "center": "Centro",
     "chooseHowToReadThePixels": "Escolha como ler os pixels e para onde eles vão.",
