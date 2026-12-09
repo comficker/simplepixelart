@@ -2371,9 +2371,44 @@ function stopDraw() {
   isStarted.value = false;
 }
 
+/* A drag that moves something (a board, the move tool, a selection, the
+   marquee) keeps going when the pointer leaves the canvas: on the K3 desk the
+   windows float over it, and crossing one used to end the drag right there
+   (mouseleave -> stopDraw), dropping the board or the moved pixels short of
+   where the pointer was headed. The window carries it until the button is
+   let go; the canvas's own handlers still take the events that land on it.
+   Painting strokes still end at the edge, as before. */
+let outsideDrag = false;
+function dragKeepsGoing(): boolean {
+  return isMovingBoard.value || isMarquee.value || isMoving.value || isMovingLayers.value || !!store.selectionState.selecting;
+}
+function onOutsideMove(e: MouseEvent) {
+  if (e.target === canvas.value) return;
+  draw(e);
+}
+function onOutsideUp(e: MouseEvent) {
+  endOutsideDrag();
+  if (e.target === canvas.value) return;
+  stopDraw();
+}
+function endOutsideDrag() {
+  if (!outsideDrag) return;
+  outsideDrag = false;
+  window.removeEventListener('mousemove', onOutsideMove);
+  window.removeEventListener('mouseup', onOutsideUp);
+}
+
 function leaveCanvas() {
   if (isResizingBoard.value) {
     if (hoverPos.value) { hoverPos.value = null; scheduleDraw(); }
+    return;
+  }
+  if (isStarted.value && dragKeepsGoing()) {
+    if (!outsideDrag) {
+      outsideDrag = true;
+      window.addEventListener('mousemove', onOutsideMove);
+      window.addEventListener('mouseup', onOutsideUp);
+    }
     return;
   }
   stopDraw();
@@ -4444,6 +4479,7 @@ onUnmounted(() => {
   window.removeEventListener('mouseup', endResizeFromWindow);
   window.removeEventListener('mousemove', doGuideDrag);
   window.removeEventListener('mouseup', endGuideDrag);
+  endOutsideDrag();
   store.isPlaying = false
   store.resetEditorData()
   clearListeners()
