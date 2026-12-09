@@ -8,7 +8,7 @@ const props = withDefaults(defineProps<{ k3?: boolean }>(), {k3: false})
 
 const localePath = useLocalePath()
 const artImage = useArtImage()
-import {onMounted, ref, toRaw} from "vue";
+import {markRaw, onMounted, ref, toRaw} from "vue";
 import {buildIsoPath, compositeFrame, drawThumbnail, editorDataToJSON, editorDataToSVG, layers2MapNumbers} from "~/helper/canvas";
 import {hexToRgb} from "~/helper/color";
 import {playUrl} from "~/helper/play";
@@ -2491,12 +2491,14 @@ function onWheel(e: WheelEvent) {
   }
 }
 
+let pinchMid = {x: 0, y: 0};
 function startPinch(e: TouchEvent) {
   if (e.touches.length === 2) {
     const t1 = e.touches[0];
     const t2 = e.touches[1];
     initialDistance.value = Math.sqrt((t1!.clientX - t2!.clientX) ** 2 + (t1!.clientY - t2!.clientY) ** 2);
     initialZoom.value = zoom.value;
+    pinchMid = {x: (t1!.clientX + t2!.clientX) / 2, y: (t1!.clientY + t2!.clientY) / 2};
     isPinching.value = true;
     e.preventDefault();
   }
@@ -2510,9 +2512,13 @@ function pinch(e: TouchEvent) {
     if (initialDistance.value < 1) return;
     const ratio = newDistance / initialDistance.value;
     const rect = canvas.value!.getBoundingClientRect();
-    const ax = (t1.clientX + t2.clientX) / 2 - rect.left;
-    const ay = (t1.clientY + t2.clientY) / 2 - rect.top;
-    setZoomAnchored(initialZoom.value * ratio, ax, ay);
+    // The fingers moving together pan, as they spread they zoom.
+    const mx = (t1.clientX + t2.clientX) / 2, my = (t1.clientY + t2.clientY) / 2;
+    cam.value = {x: cam.value.x + mx - pinchMid.x, y: cam.value.y + my - pinchMid.y};
+    pinchMid = {x: mx, y: my};
+    setZoomAnchored(initialZoom.value * ratio, mx - rect.left, my - rect.top);
+    scheduleMiniMap();
+    scheduleDraw();
     e.preventDefault();
   }
 }
@@ -2521,11 +2527,34 @@ function stopPinch() {
   isPinching.value = false;
 }
 
+/* Two fingers never land at once: the first one has already started a
+   stroke when the second arrives to pinch. That stroke is taken back (a
+   brush, eraser or fill leaves no stray dot behind the zoom); any other
+   gesture the first finger began is ended where it was. */
+let touchUndo: { board: string; layer: number; pixels: Record<string, number> } | null = null;
+const TOUCH_UNDOABLE = new Set(['brush', 'eraser', 'bucket']);
+
 function handleTouchStart(e: TouchEvent) {
   if (!canvas.value) return;
   if (e.touches.length === 2) {
+    if (touchUndo && isDrawing.value && touchUndo.board === store.activeBoardId) {
+      const layer = editorData.value.layers[touchUndo.layer];
+      if (layer) layer.pixels = markRaw(touchUndo.pixels);
+      store.markFullRedraw();
+      isDrawing.value = false;
+      isStarted.value = false;
+      needSave.value = false;
+      lastPaint = null;
+    } else if (isStarted.value) {
+      stopDraw();
+    }
+    touchUndo = null;
     startPinch(e);
-  } else {
+  } else if (e.touches.length === 1) {
+    const layer = editorData.value.layers[store.currentLayerIndex];
+    touchUndo = TOUCH_UNDOABLE.has(store.currentTool) && layer
+        ? {board: store.activeBoardId, layer: store.currentLayerIndex, pixels: {...layer.pixels}}
+        : null;
     startDraw(e);
   }
 }
