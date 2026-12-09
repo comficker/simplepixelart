@@ -2146,8 +2146,16 @@ function startDraw(e: any) {
       break;
     default:
       isDrawing.value = true;
-      lastPaint = getPixelPos(e);
-      if (!isPanning.value) store.paint(lastPaint);
+      if (isPanning.value) break;
+      // Shift + click draws a straight line on from where the last stroke
+      // ended (on this board), as in most pixel editors.
+      if (e.shiftKey && lastStrokeEnd && lastStrokeEnd.board === store.activeBoardId) {
+        lastPaint = {x: lastStrokeEnd.x, y: lastStrokeEnd.y};
+        paintStroke(getPixelPos(e));
+      } else {
+        lastPaint = getPixelPos(e);
+        store.paint(lastPaint);
+      }
       break;
   }
   if (store.currentTool !== 'select') {
@@ -2274,6 +2282,7 @@ function draw(e: any) {
 // painting only where the events landed left dotted gaps. Every pixel on
 // the way from the last one is painted, so a stroke is always unbroken.
 let lastPaint: { x: number; y: number } | null = null;
+let lastStrokeEnd: { x: number; y: number; board: string } | null = null;
 function paintStroke(pos: { x: number; y: number }) {
   const from = lastPaint;
   lastPaint = pos;
@@ -2383,6 +2392,7 @@ function stopDraw() {
     store.mergeVirtualLayer();
   } else {
     isDrawing.value = false;
+    if (lastPaint) lastStrokeEnd = {...lastPaint, board: store.activeBoardId};
     lastPaint = null;
   }
   if (needSave.value) store.saveState();
