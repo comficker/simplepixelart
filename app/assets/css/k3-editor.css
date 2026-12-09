@@ -30,7 +30,8 @@
 .k3-skin .k3-desk,
 .k3-skin .k3-mdock,
 html.k3-editor .ui-modal,
-html.k3-editor .board-menu {
+html.k3-editor .board-menu,
+html.k3-editor .dropdown-menu {
     --k3-ink: #2A2B30;
     --k3-cream: #E8E2D0;
     --k3-paper: #F2EEE4;
@@ -43,6 +44,21 @@ html.k3-editor .board-menu {
     --k3-well-edge: #1E1F23;
     --k3-desk: #34302B;
     --k3-grip: #8C826E;
+
+    /* The pixel face everywhere inside K3 (k3-design-system.md, Type):
+       windows, dialogs, menus. Micro 5 draws small for its size -- its
+       capitals are under half the em -- so the small steps go up to 16,
+       the face's smallest legible size, and body to 18. Characters it
+       lacks (Vietnamese tones, Cyrillic, CJK) fall back to the site face. */
+    --font-body: "Micro 5", "Geist", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    --font-display: var(--font-body);
+    --text-2xs: 16px;
+    --text-xs: 16px;
+    --text-sm: 16px;
+    --text-base: 18px;
+    font-family: var(--font-body);
+    font-synthesis: none; /* one weight: no synthetic bold */
+    -webkit-font-smoothing: none;
 
     --surface: var(--k3-cream);
     --surface-2: var(--k3-paper);
@@ -141,7 +157,7 @@ html:not(.editor-fullscreen) .k3-skin .editor > .editor-toolbar {
 .k3-skin .k3-head .toolbar-btn.zoom-readout {
     width: auto;
     padding: 0 var(--space-1);
-    font-size: var(--text-2xs);
+    font-size: 16px; /* the pixel face's smallest legible size */
 }
 
 /* Small icons in the head row, like the other widget heads (the editor's
@@ -839,9 +855,10 @@ html.k3-editor .ui-modal .publish-heading {
     margin: -6px -6px 0;
     padding: 0 30px 0 3px;
     background: var(--k3-bar);
-    font-size: var(--text-2xs);
-    font-weight: 700;
-    letter-spacing: 0.08em;
+    font-size: 16px;
+    font-weight: 400;
+    letter-spacing: 0;
+    line-height: 1;
     text-transform: uppercase;
     color: var(--k3-ink);
 }
@@ -1092,8 +1109,9 @@ html.k3-editor .ui-modal .btn,
     padding: 0 12px;
     justify-content: center;
     text-transform: uppercase;
-    letter-spacing: 0.06em;
-    font-weight: 700;
+    letter-spacing: 0;
+    font-weight: 400;
+    font-size: 16px;
     box-shadow: 2px 2px 0 0 var(--k3-ink);
 }
 
@@ -1414,4 +1432,50 @@ html.k3-editor .ui-modal .btn:disabled,
    no window can ever rise over a dialog (the New pixel art box). */
 .k3-skin .editor-body.k3-desk {
     isolation: isolate;
+}
+
+/* Form fields don't inherit a face by default: give them the pixel one. */
+html.k3-editor .ui-modal :is(input, select, textarea, button),
+.k3-skin .k3-desk :is(input, select, textarea, button),
+.k3-skin .k3-mdock :is(input, select, textarea, button) {
+    font-family: inherit;
+    letter-spacing: 0;
+}
+
+/* The head's dropdowns (File, settings): K3 menus -- cream, 2px ink edge,
+   hard drop, square, items 32 high with the tan hover. */
+html.k3-editor .dropdown .dropdown-menu {
+    background: var(--k3-cream);
+    border: 0;
+    border-radius: 0;
+    box-shadow: inset 0 0 0 2px var(--k3-ink), 4px 4px 0 0 rgba(0, 0, 0, 0.35);
+    padding: 4px;
+}
+
+html.k3-editor .dropdown .dropdown-menu > * + * {
+    border-top-color: rgba(42, 43, 48, 0.2);
+}
+
+html.k3-editor .dropdown .drop-item {
+    min-height: 32px;
+    align-items: center;
+    padding: 0 12px;
+    border-radius: 0;
+    color: var(--k3-ink);
+}
+
+@media (hover: hover) and (pointer: fine) {
+    html.k3-editor .dropdown .drop-item:hover {
+        background: var(--k3-accent);
+        color: var(--k3-ink);
+    }
+}
+
+/* The head's text readouts (FIT, the zoom %) in the pixel face, as Publish. */
+.k3-skin .k3-head :is(.fit-label, .zoom-readout) {
+    font-family: "Micro 5", var(--font-body);
+    font-size: 16px;
+    font-weight: 400;
+    letter-spacing: 0;
+    -webkit-font-smoothing: none;
 }
