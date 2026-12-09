@@ -1194,7 +1194,10 @@ const artOffset = computed(() => {
   const b = activeBoard.value
   const bx = b ? b.x : 0
   const by = b ? b.y : 0
-  return {x: cam.value.x + bx * zoom.value, y: cam.value.y + by * zoom.value}
+  // Whole screen px, as the pixels are drawn (drawPixels rounds): the hit
+  // test and the brush preview read the same origin, so the pixel under
+  // the pointer is the one that gets painted, at any zoom or pan.
+  return {x: Math.round(cam.value.x + bx * zoom.value), y: Math.round(cam.value.y + by * zoom.value)}
 })
 
 function boardScreen(bx: number, by: number) {
