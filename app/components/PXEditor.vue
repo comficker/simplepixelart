@@ -2607,6 +2607,11 @@ function handleKeyDown(e: any) {
   } else if (mod && key === 'y') {
     doRedo();
     e.preventDefault();
+  } else if (mod && key === 's' && !e.shiftKey && !e.altKey) {
+    // Saving is automatic; Ctrl / Cmd + S, pressed out of habit, saves now
+    // and says so instead of opening the browser's "save page" dialog.
+    e.preventDefault();
+    store.flush().then(() => toast.success(t('c_PXEditor.saved'))).catch(() => {});
   } else if (mod && key === 'c' && !e.shiftKey && !e.altKey) {
     onCopy();
     e.preventDefault();
