@@ -576,7 +576,7 @@
     "eraser": "지우개",
     "eraserEPaintWithTransparencyTo": "지우개（E） — 투명으로 칠해 픽셀을 지웁니다",
     "eyedropper": "스포이드",
-    "eyedropperClickAPixelToGrab": "스포이트 — 픽셀을 눌러 색을 가져온 뒤 계속 그리세요",
+    "eyedropperClickAPixelToGrab": "스포이트（I · Alt） — 픽셀을 눌러 색을 가져온 뒤 계속 그리세요",
     "mergeSimilar": "비슷한 색 병합",
     "nothingAlikeEnough": "충분히 비슷한 색이 없습니다",
     "pickTwoOrMoreColors": "두 가지 이상 색을 선택하세요",

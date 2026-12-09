@@ -1966,6 +1966,7 @@ function onDblClick(e: any) {
 }
 
 const FIRST_PRESS_PAINTS = new Set(['brush', 'eraser', 'bucket', 'picker', 'stamp', 'iso-line']);
+const ALT_PICKS = new Set(['brush', 'eraser', 'bucket', 'iso-line']);
 
 function startDraw(e: any) {
   if (!canvas.value) return;
@@ -2055,7 +2056,9 @@ function startDraw(e: any) {
   }
   const {x, y} = getPixelPos(e);
   noteStroke(store.currentTool);
-  if (store.currentTool === 'picker') {
+  // Alt + click with a painting tool picks the colour under the pointer and
+  // keeps the tool, as in most pixel editors: no trip to the eyedropper.
+  if (store.currentTool === 'picker' || (e.altKey && ALT_PICKS.has(store.currentTool))) {
     const ci = store.colorIndexAt(x, y);
     if (ci >= 0) store.pickColorAt(ci);
     return;
@@ -2541,7 +2544,7 @@ function handleKeyUp(e: any) {
 }
 
 const TOOL_KEYS: Record<string, string> = {
-  b: 'brush', l: 'iso-line', g: 'bucket', v: 'move', m: 'select', a: 'stamp',
+  b: 'brush', l: 'iso-line', g: 'bucket', v: 'move', m: 'select', a: 'stamp', i: 'picker',
 };
 
 function handleKeyDown(e: any) {

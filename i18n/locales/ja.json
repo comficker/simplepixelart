@@ -576,7 +576,7 @@
     "eraser": "消しゴム",
     "eraserEPaintWithTransparencyTo": "消しゴム（E） — 透明で塗ってピクセルを消します",
     "eyedropper": "スポイト",
-    "eyedropperClickAPixelToGrab": "スポイト — ピクセルをクリックして色を取り、そのまま描き続けられます",
+    "eyedropperClickAPixelToGrab": "スポイト（I · Alt） — ピクセルをクリックして色を取り、そのまま描き続けられます",
     "mergeSimilar": "似た色をまとめる",
     "nothingAlikeEnough": "十分に近い色がありません",
     "pickTwoOrMoreColors": "2色以上を選んでください",

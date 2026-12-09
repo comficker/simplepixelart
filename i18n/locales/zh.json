@@ -576,7 +576,7 @@
     "eraser": "橡皮",
     "eraserEPaintWithTransparencyTo": "橡皮（E）——用透明色绘制来擦除像素",
     "eyedropper": "吸管",
-    "eyedropperClickAPixelToGrab": "取色器——点击某个像素取它的颜色，然后继续作画",
+    "eyedropperClickAPixelToGrab": "取色器（I · Alt）——点击某个像素取它的颜色，然后继续作画",
     "mergeSimilar": "合并相近色",
     "nothingAlikeEnough": "没有足够接近的颜色",
     "pickTwoOrMoreColors": "选择两种或更多颜色",

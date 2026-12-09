@@ -576,7 +576,7 @@
     "eraser": "Goma",
     "eraserEPaintWithTransparencyTo": "Borrador (E): pinta con transparencia para quitar píxeles",
     "eyedropper": "Cuentagotas",
-    "eyedropperClickAPixelToGrab": "Cuentagotas: haz clic en un píxel para tomar su color y sigue dibujando",
+    "eyedropperClickAPixelToGrab": "Cuentagotas (I · Alt+click): haz clic en un píxel para tomar su color y sigue dibujando",
     "mergeSimilar": "Combinar similares",
     "nothingAlikeEnough": "Ningún color es lo bastante parecido",
     "pickTwoOrMoreColors": "Elige dos o más colores",

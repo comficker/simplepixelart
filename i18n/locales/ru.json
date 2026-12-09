@@ -576,7 +576,7 @@
     "eraser": "Ластик",
     "eraserEPaintWithTransparencyTo": "Ластик (E) — рисует прозрачностью и стирает пиксели",
     "eyedropper": "Пипетка",
-    "eyedropperClickAPixelToGrab": "Пипетка — щёлкните пиксель, чтобы взять его цвет, и продолжайте рисовать",
+    "eyedropperClickAPixelToGrab": "Пипетка (I · Alt+click) — щёлкните пиксель, чтобы взять его цвет, и продолжайте рисовать",
     "mergeSimilar": "Похожие цвета",
     "nothingAlikeEnough": "Нет достаточно похожих цветов",
     "pickTwoOrMoreColors": "Выберите два цвета или больше",
