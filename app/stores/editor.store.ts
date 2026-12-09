@@ -89,6 +89,8 @@ export const useEditor = defineStore('editor', () => {
     // disappearing for any other reason (opening another piece, a new canvas,
     // leaving the editor) is a different board, not this one renamed.
     const boardRenumbered = shallowRef<{ from: string; to: string } | null>(null)
+    // The art pixel under the pointer (status bar readout); null off the art.
+    const hoverCell = shallowRef<{ x: number; y: number } | null>(null)
 
     function stashActiveBoard() {
         const cur = boards.value.find(b => b.id === activeBoardId.value)
@@ -3075,6 +3077,7 @@ export const useEditor = defineStore('editor', () => {
         selectionState,
         validBounds,
         drawTurn,
+        hoverCell,
         boardAddedRev,
         consumeRenderDirty,
         markFullRedraw,

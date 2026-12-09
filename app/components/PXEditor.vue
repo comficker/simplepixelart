@@ -610,6 +610,7 @@ let moveCopy = false;
 const needSave = ref(false);
 const canvasReady = ref(false);
 const hoverPos = ref<{ x: number; y: number } | null>(null);
+watch(hoverPos, (p) => { store.hoverCell = p ? {x: p.x, y: p.y} : null; });
 const hoverInSelection = computed(() =>
     store.currentTool === 'select' &&
     store.selectionState.bounds.active &&
@@ -4571,6 +4572,7 @@ onBeforeRouteLeave(flushBeforeLeave)
 onBeforeRouteUpdate(flushBeforeLeave)
 
 onUnmounted(() => {
+  store.hoverCell = null;
   if (drawRafId !== null) cancelAnimationFrame(drawRafId);
   if (miniMapRafId !== null) cancelAnimationFrame(miniMapRafId);
   if (playbackTimer) clearTimeout(playbackTimer);

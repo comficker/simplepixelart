@@ -105,7 +105,8 @@ useCustomSeoMeta({
         {{ store.editorData.width }}×{{ store.editorData.height }}px ·
         {{ $t('p_editor.nLayers', store.layerCount, {count: store.layerCount}) }} ·
         {{ $t('common.nColors', {count: store.editorData.colors.length}) }}<template v-if="store.isAnimated"> ·
-          {{ $t('p_editor.nFrames', {count: store.frameCount}) }}</template>
+          {{ $t('p_editor.nFrames', {count: store.frameCount}) }}</template><template v-if="store.hoverCell"> ·
+          {{ store.hoverCell.x }}, {{ store.hoverCell.y }}</template>
       </p>
       <span class="text-xs text-muted">{{ $t('common.tool_' + store.currentTool) }}</span>
     </template>
