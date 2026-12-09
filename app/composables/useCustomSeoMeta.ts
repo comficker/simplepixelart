@@ -101,7 +101,7 @@ export const useCustomSeoMeta = (options: UseSeoMetaOptions) => {
       { property: 'og:type', content: () => toValue(options.ogType) || 'website' },
       { property: 'og:url', content: localised(options.canonical) },
       { property: 'og:site_name', content: 'SimplePixelArt.com' },
-      { property: 'og:image', content: () => toValue(options.ogImage) || `${baseUrl}/og-image.png` },
+      { property: 'og:image', content: () => toValue(options.ogImage) || `${baseUrl}/og-image-v2.png` },
       { property: 'og:image:width', content: '1200' },
       { property: 'og:image:height', content: '630' },
       { property: 'og:image:alt', content: v(options.title) },
@@ -111,7 +111,7 @@ export const useCustomSeoMeta = (options: UseSeoMetaOptions) => {
       { name: 'twitter:creator', content: '@comficker' },
       { name: 'twitter:title', content: v(options.title) },
       { name: 'twitter:description', content: desc },
-      { name: 'twitter:image', content: () => toValue(options.ogImage) || `${baseUrl}/og-image.png` },
+      { name: 'twitter:image', content: () => toValue(options.ogImage) || `${baseUrl}/og-image-v2.png` },
 
       ...(options.articleSection ? [{ property: 'article:section', content: v(options.articleSection) }] : []),
       ...(options.publishedTime ? [{ property: 'article:published_time', content: v(options.publishedTime) }] : []),

@@ -79,7 +79,7 @@ const coverItem = computed(() => items.value[0])
 const ogImage = computed(() =>
     coverItem.value?.id_string
         ? `${config.public.api}/coloring/files/art-social/${coverItem.value.id_string}.png`
-        : `${config.public.siteUrl}/og-image.png`,
+        : `${config.public.siteUrl}/og-image-v2.png`,
 )
 
 const formattedDate = computed(() => {

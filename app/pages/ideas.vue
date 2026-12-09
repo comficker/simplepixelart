@@ -40,7 +40,7 @@ useCustomSeoMeta({
   canonical: 'https://simplepixelart.com/ideas',
   ogImage: () => firstArt.value
       ? `${config.public.api}/coloring/files/art-social/${firstArt.value.id_string}.png`
-      : 'https://simplepixelart.com/og-image.png',
+      : 'https://simplepixelart.com/og-image-v2.png',
   ogType: 'website',
   script: [
     {

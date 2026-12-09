@@ -42,7 +42,7 @@ useCustomSeoMeta({
   keywords: () => t('seo.arts.keywords'),
   canonical: canonicalUrl,
   robots: () => (page.value > 1 || hasFilterQuery.value) ? 'noindex, follow' : 'index, follow',
-  ogImage: 'https://simplepixelart.com/og-image.png',
+  ogImage: 'https://simplepixelart.com/og-image-v2.png',
   script: [
     {
       type: 'application/ld+json',

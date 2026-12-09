@@ -169,7 +169,7 @@ const ogImage = computed(() => {
   if (firstSample.value?.id_string) {
     return `${config.public.api}/coloring/files/art-social/${firstSample.value.id_string}.png`
   }
-  return 'https://simplepixelart.com/og-image.png'
+  return 'https://simplepixelart.com/og-image-v2.png'
 })
 
 // A few tags carry a whole search cluster ("pixel art animation", "pixel art
