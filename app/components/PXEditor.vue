@@ -1965,6 +1965,8 @@ function onDblClick(e: any) {
   store.activateLayer(0);
 }
 
+const FIRST_PRESS_PAINTS = new Set(['brush', 'eraser', 'bucket', 'picker', 'stamp', 'iso-line']);
+
 function startDraw(e: any) {
   if (!canvas.value) return;
   if (spacePressed.value) return;
@@ -2046,7 +2048,10 @@ function startDraw(e: any) {
     store.nothingSelected = false;
     store.activateLayer();
     scheduleDraw();
-    return;
+    // A painting tool paints with the same press: the editor opens with
+    // nothing selected, and a first stroke that only picked the board read
+    // as the pen not working. Move and select still just pick it first.
+    if (!FIRST_PRESS_PAINTS.has(store.currentTool)) return;
   }
   const {x, y} = getPixelPos(e);
   noteStroke(store.currentTool);
