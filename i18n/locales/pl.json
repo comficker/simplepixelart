@@ -582,7 +582,8 @@
     "mdockMirrorY": "Lustro ↕",
     "mdockFlipX": "Odbij ↔",
     "mdockFlipY": "Odbij ↕",
-    "mdockEditColor": "Stuknij, aby zmienić ten kolor"
+    "mdockEditColor": "Stuknij, aby zmienić ten kolor",
+    "clickChangeColor": "Kliknij, aby zmienić ten kolor"
   },
   "c_Paginator": {},
   "c_Palette": {

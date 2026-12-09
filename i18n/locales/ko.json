@@ -568,7 +568,8 @@
     "mdockMirrorY": "대칭 ↕",
     "mdockFlipX": "뒤집기 ↔",
     "mdockFlipY": "뒤집기 ↕",
-    "mdockEditColor": "탭하여 이 색 바꾸기"
+    "mdockEditColor": "탭하여 이 색 바꾸기",
+    "clickChangeColor": "클릭해 이 색 바꾸기"
   },
   "c_Palette": {
     "colorNHex": "색 {n}: {hex}",

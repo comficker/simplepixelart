@@ -4706,6 +4706,15 @@ function dockAddColor() {
   nextTick(() => dockColorInput.value?.click())
 }
 const dockColorInput = ref<HTMLInputElement | null>(null)
+// Desktop: Add selects the new (black) swatch and opens the colour editor
+// on it, as the phone dock does -- it used to leave a black duplicate the
+// visitor had to find and then edit through Edit mode.
+const curColorInput = ref<HTMLInputElement | null>(null)
+function addColourAndEdit() {
+  paletteRef.value?.addColor()
+  store.useColor(editorData.value.colors.length - 1)
+  nextTick(() => curColorInput.value?.click())
+}
 let dockColorTimer: ReturnType<typeof setTimeout> | null = null
 function onDockColor(e: Event) {
   const v = (e.target as HTMLInputElement).value
@@ -5449,7 +5458,24 @@ watch(
         <Widget label :title="$t('common.palette')" class="palette-widget" win="colours">
           <template v-if="k3" #chip><span class="k3-chip-swatch" :style="{background: chipColor}"/></template>
           <div v-if="k3" class="k3-colour-head">
-            <span class="k3-colour-cur" :class="{erasing: store.currentTool === 'eraser'}" :style="{background: store.currentTool === 'eraser' ? undefined : chipColor}"/>
+            <!-- The colour in hand opens the colour editor, as on the phone
+                 dock: the obvious place to click to change it. -->
+            <label
+                class="k3-colour-cur"
+                :class="{erasing: store.currentTool === 'eraser'}"
+                :style="{background: store.currentTool === 'eraser' ? undefined : chipColor}"
+                :title="store.currentColorIndex >= 0 && store.currentTool !== 'eraser' ? $t('c_PXEditor.clickChangeColor') : undefined"
+            >
+              <input
+                  v-if="store.currentColorIndex >= 0 && store.currentTool !== 'eraser'"
+                  ref="curColorInput"
+                  type="color"
+                  class="k3-colour-cur-input"
+                  :value="chipColor"
+                  :aria-label="$t('c_PXEditor.clickChangeColor')"
+                  @input="onDockColor"
+              >
+            </label>
             <span class="k3-colour-meta">
               <span>{{ store.currentTool === 'eraser' ? $t('common.tool_eraser') : chipColor }}</span>
               <span class="k3-colour-sub">{{ $t('common.nColors', {count: editorData.colors.length}) }} · #{{ store.currentColorIndex + 1 }}</span>
@@ -5477,7 +5503,7 @@ watch(
                 <span class="icon icon-grid"/>
                 <span>{{ $t('c_PXEditor.library') }}</span>
               </button>
-              <button class="widget-ctl-btn" @click="paletteRef?.addColor()" :title="$t('c_PXEditor.addColor')">
+              <button class="widget-ctl-btn" @click="k3 ? addColourAndEdit() : paletteRef?.addColor()" :title="$t('c_PXEditor.addColor')">
                 <span class="icon icon-plus"/>
                 <span>{{ $t('common.add') }}</span>
               </button>

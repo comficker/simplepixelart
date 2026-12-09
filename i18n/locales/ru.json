@@ -568,7 +568,8 @@
     "mdockMirrorY": "Зеркало ↕",
     "mdockFlipX": "Отразить ↔",
     "mdockFlipY": "Отразить ↕",
-    "mdockEditColor": "Нажмите, чтобы изменить цвет"
+    "mdockEditColor": "Нажмите, чтобы изменить цвет",
+    "clickChangeColor": "Нажмите, чтобы изменить этот цвет"
   },
   "c_Palette": {
     "colorNHex": "Цвет {n}: {hex}",

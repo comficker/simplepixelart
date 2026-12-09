@@ -568,7 +568,8 @@
     "mdockMirrorY": "ミラー ↕",
     "mdockFlipX": "反転 ↔",
     "mdockFlipY": "反転 ↕",
-    "mdockEditColor": "タップしてこの色を変更"
+    "mdockEditColor": "タップしてこの色を変更",
+    "clickChangeColor": "クリックしてこの色を変更"
   },
   "c_Palette": {
     "colorNHex": "色 {n}: {hex}",

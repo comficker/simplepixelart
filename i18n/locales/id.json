@@ -582,7 +582,8 @@
     "mdockMirrorY": "Cermin ↕",
     "mdockFlipX": "Balik ↔",
     "mdockFlipY": "Balik ↕",
-    "mdockEditColor": "Ketuk untuk mengubah warna ini"
+    "mdockEditColor": "Ketuk untuk mengubah warna ini",
+    "clickChangeColor": "Klik untuk mengganti warna ini"
   },
   "c_Paginator": {},
   "c_Palette": {

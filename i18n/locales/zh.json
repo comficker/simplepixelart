@@ -568,7 +568,8 @@
     "mdockMirrorY": "镜像 ↕",
     "mdockFlipX": "翻转 ↔",
     "mdockFlipY": "翻转 ↕",
-    "mdockEditColor": "点按以更改此颜色"
+    "mdockEditColor": "点按以更改此颜色",
+    "clickChangeColor": "点击更改此颜色"
   },
   "c_Palette": {
     "colorNHex": "颜色 {n}：{hex}",

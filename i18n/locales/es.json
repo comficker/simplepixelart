@@ -568,7 +568,8 @@
     "mdockMirrorY": "Espejo ↕",
     "mdockFlipX": "Voltear ↔",
     "mdockFlipY": "Voltear ↕",
-    "mdockEditColor": "Toca para cambiar este color"
+    "mdockEditColor": "Toca para cambiar este color",
+    "clickChangeColor": "Haz clic para cambiar este color"
   },
   "c_Palette": {
     "colorNHex": "Color {n}: {hex}",
