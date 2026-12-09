@@ -2283,6 +2283,7 @@ function draw(e: any) {
 // the way from the last one is painted, so a stroke is always unbroken.
 let lastPaint: { x: number; y: number } | null = null;
 let lastStrokeEnd: { x: number; y: number; board: string } | null = null;
+const shiftHeld = ref(false);
 function paintStroke(pos: { x: number; y: number }) {
   const from = lastPaint;
   lastPaint = pos;
@@ -2551,6 +2552,10 @@ function handleKeyUp(e: any) {
   if (e.code === 'Space') {
     spacePressed.value = false;
   }
+  if (e.key === 'Shift' && shiftHeld.value) {
+    shiftHeld.value = false;
+    scheduleDraw();
+  }
 }
 
 const TOOL_KEYS: Record<string, string> = {
@@ -2585,6 +2590,11 @@ function handleKeyDown(e: any) {
     scheduleDraw();
     e.preventDefault();
     return;
+  }
+
+  if (e.key === 'Shift' && !shiftHeld.value) {
+    shiftHeld.value = true;
+    if (lastStrokeEnd) scheduleDraw();
   }
 
   if (e.code === 'Space') {
@@ -2670,6 +2680,7 @@ function onVisibilityChange() {
 
 function onWindowBlur() {
   spacePressed.value = false;
+  shiftHeld.value = false;
 }
 
 function setupKeyListeners() {
@@ -3445,6 +3456,19 @@ function drawBrushPreview(): void {
     ctx.globalAlpha = 0.45;
   } else {
     ctx.fillStyle = 'rgba(255, 255, 255, 0.18)';
+  }
+  // Shift held: the straight line a Shift + click would paint, from the end
+  // of the last stroke (one fill, so overlapping squares don't darken).
+  const end = shiftHeld.value && !isStarted.value && lastStrokeEnd?.board === store.activeBoardId ? lastStrokeEnd : null;
+  if (end) {
+    const W = editorData.value.width, H = editorData.value.height;
+    ctx.beginPath();
+    for (const c of cellsBetween(end.x, end.y, hoverPos.value.x, hoverPos.value.y)) {
+      const x0 = Math.max(0, c.c - offset), y0 = Math.max(0, c.r - offset);
+      const x1 = Math.min(W, c.c - offset + size), y1 = Math.min(H, c.r - offset + size);
+      if (x1 > x0 && y1 > y0) ctx.rect(ox + x0 * z, oy + y0 * z, (x1 - x0) * z, (y1 - y0) * z);
+    }
+    ctx.fill();
   }
   ctx.fillRect(px, py, w, h);
   ctx.globalAlpha = 1;
