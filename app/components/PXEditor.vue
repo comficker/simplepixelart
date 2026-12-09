@@ -2479,6 +2479,17 @@ function stopPan() {
   isPanning.value = false;
 }
 
+/* Wheel and pinch zoom glide through any scale, but a fractional zoom
+   draws the art's pixels at uneven sizes (some 7 screen px, some 8). When
+   the gesture ends the zoom settles on the nearest whole step (above
+   100%), anchored where it was aimed, as the zoom buttons and Fit do. */
+let wheelSnapTimer: ReturnType<typeof setTimeout> | null = null;
+function snapZoom(ax: number, ay: number) {
+  if (zoom.value < 1) return;
+  const nz = Math.round(zoom.value);
+  if (nz !== zoom.value) setZoomAnchored(nz, ax, ay);
+}
+
 function onWheel(e: WheelEvent) {
   if (!canvas.value) return;
   e.preventDefault();
@@ -2487,6 +2498,8 @@ function onWheel(e: WheelEvent) {
     const ax = e.clientX - rect.left;
     const ay = e.clientY - rect.top;
     setZoomAnchored(zoom.value * Math.exp(-e.deltaY * 0.0015), ax, ay);
+    if (wheelSnapTimer) clearTimeout(wheelSnapTimer);
+    wheelSnapTimer = setTimeout(() => { wheelSnapTimer = null; snapZoom(ax, ay); }, 160);
   } else {
     cam.value = {x: cam.value.x - e.deltaX, y: cam.value.y - e.deltaY};
     scheduleMiniMap();
@@ -2528,6 +2541,8 @@ function pinch(e: TouchEvent) {
 
 function stopPinch() {
   isPinching.value = false;
+  const rect = canvas.value?.getBoundingClientRect();
+  if (rect) snapZoom(pinchMid.x - rect.left, pinchMid.y - rect.top);
 }
 
 /* Two fingers never land at once: the first one has already started a
@@ -4562,6 +4577,7 @@ onUnmounted(() => {
   // A pan or zoom still waiting for its debounced save is written now:
   // leaving within 400ms of it used to drop it, and the editor reopened on
   // the view before.
+  if (wheelSnapTimer) { clearTimeout(wheelSnapTimer); wheelSnapTimer = null; }
   if (camSaveTimer) {
     clearTimeout(camSaveTimer);
     try {
