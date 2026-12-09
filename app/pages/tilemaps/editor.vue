@@ -3220,14 +3220,7 @@ const faq = computed(() => [
       </Widget>
 
       <!-- Lines a dragged window snapped to (useK3Desk). -->
-      <div
-          v-for="(g, i) in k3desk.guides.value"
-          :key="i"
-          class="k3-guide"
-          :class="`k3-guide-${g.axis}`"
-          :style="g.axis === 'x' ? {left: `${g.at}px`} : {top: `${g.at}px`}"
-          aria-hidden="true"
-      />
+      <K3Guides/>
     </div>
 
 

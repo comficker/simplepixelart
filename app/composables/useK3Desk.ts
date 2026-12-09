@@ -5,16 +5,16 @@ import type {InjectionKey, Ref} from 'vue'
    from the mobile app's K3 editor (editor_screen.dart: _Place, _lift, _drag,
    _fold):
    - each window has a pin (top-left on the desk) and a z; the one touched
-     last sits on top. No snapping, windows may overlap.
+     last sits on top. Windows may overlap.
    - dragging keeps at least 64px of the window and its whole title band on
      the desk.
    - folding/opening keeps the top-left corner, then pushes the whole window
      inside the desk, with a 140ms scale-and-fade from the top-left.
    - a window resizes from the grip in its bottom-right corner (the web has
      room for it; the app has no window resize yet).
-   - a dragged window snaps (within SNAP px) to the desk's margins and to the
-     other windows' edges, lined up or side by side; the lines it snapped to
-     show while dragging (guides).
+   - a dragged window snaps (within SNAP px) to the desk's margins and
+     centre and to the other windows' edges and centres, lined up or side by
+     side; the lines it snapped to show while dragging (guides).
    - the layout is remembered per browser (localStorage), one for wide and
      one for narrow screens; resetLayout() forgets it and puts every window
      back on the default layout (editor settings menu).
@@ -235,6 +235,50 @@ export function provideK3Desk(desk: Ref<HTMLElement | null>, layout: K3Layout, s
     }
   }
 
+  // Only a real change reaches the guides: every desk that draws them
+  // re-renders when the ref changes, and a fresh array on every pointer move
+  // re-rendered the whole editor once per event while a window was dragged.
+  function setGuides(g: K3Guide[]) {
+    const cur = guides.value
+    if (g.length === cur.length && g.every((v, i) => v.axis === cur[i]!.axis && v.at === cur[i]!.at)) return
+    guides.value = g
+  }
+
+  // The pointer stays with the handle that took it until it is let go, so a
+  // drag that passes over an iframe, the canvas or another window keeps
+  // going instead of dropping. Moves are applied once a frame.
+  function follow(e: PointerEvent, move: (ev: PointerEvent) => void, end: () => void) {
+    const el = e.currentTarget as HTMLElement | null
+    const pid = e.pointerId
+    try { el?.setPointerCapture(pid) } catch { /* pointer already gone */ }
+    let last: PointerEvent | null = null
+    let raf = 0
+    const flush = () => {
+      raf = 0
+      if (last) { const ev = last; last = null; move(ev) }
+    }
+    const onMove = (ev: PointerEvent) => {
+      if (ev.pointerId !== pid) return
+      last = ev
+      if (!raf) raf = requestAnimationFrame(flush)
+    }
+    const onUp = (ev: PointerEvent) => {
+      if (ev.pointerId !== pid) return
+      window.removeEventListener('pointermove', onMove)
+      window.removeEventListener('pointerup', onUp)
+      window.removeEventListener('pointercancel', onUp)
+      if (raf) cancelAnimationFrame(raf)
+      // The last position counts, even when it came in after the last frame.
+      if (last && ev.type === 'pointerup') move(last)
+      last = null
+      try { el?.releasePointerCapture(pid) } catch { /* already released */ }
+      end()
+    }
+    window.addEventListener('pointermove', onMove)
+    window.addEventListener('pointerup', onUp)
+    window.addEventListener('pointercancel', onUp)
+  }
+
   function startDrag(id: string, e: PointerEvent, onTap?: () => void) {
     const p = places[id]
     if (!p || e.button > 0) return
@@ -251,11 +295,21 @@ export function provideK3Desk(desk: Ref<HTMLElement | null>, layout: K3Layout, s
     // the pin, forced a layout per pointer event.
     const d = deskSize()
     const s = sizeOf(id)
-    // Lines to snap to, from the desk margins and every other open window:
-    // for each axis, where this window's near edge may sit (a) and where its
-    // far edge may sit (b), each with the line to draw when it snaps there.
-    const xs: { at: number, line: number }[] = [{at: GAP, line: GAP}, {at: d.w - GAP - s.w, line: d.w - GAP}]
-    const ys: { at: number, line: number }[] = [{at: GAP, line: GAP}, {at: d.h - GAP - s.h, line: d.h - GAP}]
+    // Lines to snap to, from the desk margins and centre and every other
+    // open window: for each axis, where this window's left (top) edge may
+    // sit (at) and the line drawn when it snaps there. The window's near
+    // edge, far edge and centre are all tried against each line: edges
+    // lined up, centres lined up, or set side by side a gap apart.
+    const xs: { at: number, line: number }[] = [
+      {at: GAP, line: GAP},
+      {at: d.w - GAP - s.w, line: d.w - GAP},
+      {at: (d.w - s.w) / 2, line: d.w / 2},
+    ]
+    const ys: { at: number, line: number }[] = [
+      {at: GAP, line: GAP},
+      {at: d.h - GAP - s.h, line: d.h - GAP},
+      {at: (d.h - s.h) / 2, line: d.h / 2},
+    ]
     for (const [oid, q] of Object.entries(places)) {
       if (oid === id || !q.placed || !els.has(oid)) continue
       const o = sizeOf(oid)
@@ -263,12 +317,14 @@ export function provideK3Desk(desk: Ref<HTMLElement | null>, layout: K3Layout, s
       xs.push(
         {at: q.x, line: q.x}, // left edges lined up
         {at: q.x + o.w - s.w, line: q.x + o.w}, // right edges lined up
+        {at: q.x + (o.w - s.w) / 2, line: q.x + o.w / 2}, // centres lined up
         {at: q.x + o.w + GAP, line: q.x + o.w + GAP}, // to its right
         {at: q.x - GAP - s.w, line: q.x - GAP}, // to its left
       )
       ys.push(
         {at: q.y, line: q.y},
         {at: q.y + o.h - s.h, line: q.y + o.h},
+        {at: q.y + (o.h - s.h) / 2, line: q.y + o.h / 2},
         {at: q.y + o.h + GAP, line: q.y + o.h + GAP},
         {at: q.y - GAP - s.h, line: q.y - GAP},
       )
@@ -278,8 +334,11 @@ export function provideK3Desk(desk: Ref<HTMLElement | null>, layout: K3Layout, s
       for (const o of opts) if (Math.abs(o.at - v) <= SNAP && (!best || Math.abs(o.at - v) < Math.abs(best.at - v))) best = o
       return best
     }
+    const minX = KEEP - s.w
+    const maxX = d.w - KEEP
+    const maxY = Math.max(0, d.h - BAND)
     let moved = false
-    const move = (ev: PointerEvent) => {
+    follow(e, (ev) => {
       const dx = ev.clientX - sx
       const dy = ev.clientY - sy
       if (!moved && Math.hypot(dx, dy) < TAP) return
@@ -288,28 +347,22 @@ export function provideK3Desk(desk: Ref<HTMLElement | null>, layout: K3Layout, s
       let nx = ox + dx
       let ny = oy + dy
       const g: K3Guide[] = []
-      // Alt drags freely, no snapping.
+      // Alt drags freely, no snapping. A line the clamp would pull the
+      // window off is not drawn.
       if (!ev.altKey) {
         const bx = snap(nx, xs)
         const by = snap(ny, ys)
-        if (bx) { nx = bx.at; g.push({axis: 'x', at: bx.line}) }
-        if (by) { ny = by.at; g.push({axis: 'y', at: by.line}) }
+        if (bx && bx.at >= minX && bx.at <= maxX) { nx = bx.at; g.push({axis: 'x', at: Math.round(bx.line)}) }
+        if (by && by.at >= 0 && by.at <= maxY) { ny = by.at; g.push({axis: 'y', at: Math.round(by.line)}) }
       }
-      guides.value = g
-      p.x = Math.round(Math.min(Math.max(nx, KEEP - s.w), d.w - KEEP))
-      p.y = Math.round(Math.min(Math.max(ny, 0), Math.max(0, d.h - BAND)))
-    }
-    const up = () => {
-      window.removeEventListener('pointermove', move)
-      window.removeEventListener('pointerup', up)
-      window.removeEventListener('pointercancel', up)
-      guides.value = []
+      setGuides(g)
+      p.x = Math.round(Math.min(Math.max(nx, minX), maxX))
+      p.y = Math.round(Math.min(Math.max(ny, 0), maxY))
+    }, () => {
+      setGuides([])
       if (moved) persist()
       if (!moved && onTap) onTap()
-    }
-    window.addEventListener('pointermove', move)
-    window.addEventListener('pointerup', up)
-    window.addEventListener('pointercancel', up)
+    })
   }
 
   // Drag the corner grip: width and height follow the pointer in the
@@ -338,23 +391,14 @@ export function provideK3Desk(desk: Ref<HTMLElement | null>, layout: K3Layout, s
       return o + n * step
     }
     const d = deskSize()
-    const move = (ev: PointerEvent) => {
+    follow(e, (ev) => {
       p.w = Math.round(fit(ow, ev.clientX - sx, sxs, snap.minW ?? MIN_W, d.w - p.x))
       p.h = snap.autoH
         ? null
         : snap.square
         ? Math.round(p.w + (oh - ow))
         : Math.round(fit(oh, ev.clientY - sy, sys, MIN_H, d.h - p.y))
-    }
-    const up = () => {
-      window.removeEventListener('pointermove', move)
-      window.removeEventListener('pointerup', up)
-      window.removeEventListener('pointercancel', up)
-      persist()
-    }
-    window.addEventListener('pointermove', move)
-    window.addEventListener('pointerup', up)
-    window.addEventListener('pointercancel', up)
+    }, persist)
   }
 
   // Forget every drag, resize and fold: back to the default layout.
