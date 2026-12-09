@@ -2138,7 +2138,8 @@ function startDraw(e: any) {
       break;
     default:
       isDrawing.value = true;
-      if (!isPanning.value) store.paint(getPixelPos(e));
+      lastPaint = getPixelPos(e);
+      if (!isPanning.value) store.paint(lastPaint);
       break;
   }
   if (store.currentTool !== 'select') {
@@ -2255,10 +2256,22 @@ function draw(e: any) {
         if (store.brushGrid) dragTile(pos);
         else dragStamp(pos);
       }
-      else if (store.currentTool !== 'bucket') store.paint(pos);
+      else if (store.currentTool !== 'bucket') paintStroke(pos);
     }
   }
   scheduleDraw();
+}
+
+// A quick brush stroke moves several pixels between two pointer events;
+// painting only where the events landed left dotted gaps. Every pixel on
+// the way from the last one is painted, so a stroke is always unbroken.
+let lastPaint: { x: number; y: number } | null = null;
+function paintStroke(pos: { x: number; y: number }) {
+  const from = lastPaint;
+  lastPaint = pos;
+  if (!from) { store.paint(pos); return; }
+  if (from.x === pos.x && from.y === pos.y) return;
+  for (const c of cellsBetween(from.x, from.y, pos.x, pos.y).slice(1)) store.paint({x: c.c, y: c.r});
 }
 
 let lastStamp = {x: 0, y: 0};
@@ -2362,6 +2375,7 @@ function stopDraw() {
     store.mergeVirtualLayer();
   } else {
     isDrawing.value = false;
+    lastPaint = null;
   }
   if (needSave.value) store.saveState();
   needSave.value = false;
