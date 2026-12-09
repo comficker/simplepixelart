@@ -2702,6 +2702,12 @@ function handleKeyDown(e: any) {
       && (store.currentTool === 'brush' || store.currentTool === 'eraser')) {
     store.setBrushSize(Number(key));
     e.preventDefault();
+  } else if (!mod && !e.altKey && (e.key === '[' || e.key === ']')
+      && (store.currentTool === 'brush' || store.currentTool === 'eraser')) {
+    // Smaller / bigger brush, the usual keys in drawing apps.
+    store.setBrushSize(store.brushSize + (e.key === ']' ? 1 : -1));
+    scheduleDraw();
+    e.preventDefault();
   } else if (!mod && !e.altKey && (key === ',' || key === '.') && store.isAnimated) {
     store.isPlaying = false;
     store.setActiveFrame(Math.max(0, store.currentFrameIndex) + (key === ',' ? -1 : 1));
