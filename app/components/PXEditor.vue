@@ -1210,8 +1210,8 @@ function boardScreen(bx: number, by: number) {
 // held (right-click still opens it). Screen-space rects.
 const K3_BTN = 20; // window keys on a band
 function k3BoardBtns(b: any): { del: Rect4; close: Rect4 } | null {
-  const bw = b.data.width * zoom.value;
-  if (bw < K3_BAR_MIN_W) return null;
+  const bw = k3WinW(b);
+  if (!bw) return null;
   const {x: sx, y: sy} = boardScreen(b.x, b.y);
   // The band sits 4 above the pixels (k3 frame: 2 ink + 4 cream, band 24).
   const by = Math.round(sy) - 4 - K3_BAR_H, right = Math.round(sx) + Math.round(bw) - 2;
@@ -1453,9 +1453,11 @@ function boardChromeAt(e: MouseEvent | TouchEvent): any {
   for (let i = store.boards.length - 1; i >= 0; i--) {
     const b = store.boards[i]!;
     const {x: sx, y: sy} = boardScreen(b.x, b.y);
-    const bw = b.data.width * zoom.value, bh = b.data.height * zoom.value;
+    const bh = b.data.height * zoom.value;
     // K3 board windows: band above (34 with the frame), grip strip below.
-    const k3bar = props.k3 && bw >= K3_BAR_MIN_W;
+    const ww = props.k3 ? k3WinW(b) : 0;
+    const k3bar = ww > 0;
+    const bw = k3bar ? ww : b.data.width * zoom.value;
     const top = k3bar ? 6 + K3_BAR_H + 4 : 20, bottom = k3bar ? 14 : 6;
     if (px >= sx - 6 && px <= sx + bw + 6 && py >= sy - top && py <= sy + bh + bottom) return b;
   }
@@ -1923,8 +1925,8 @@ function k3BandAt(e: MouseEvent): any {
   const px = e.clientX - rect.left, py = e.clientY - rect.top;
   for (let i = store.boards.length - 1; i >= 0; i--) {
     const b = store.boards[i]!;
-    const bw = b.data.width * zoom.value;
-    if (bw < K3_BAR_MIN_W) continue;
+    const bw = k3WinW(b);
+    if (!bw) continue;
     const {x: sx, y: sy} = boardScreen(b.x, b.y);
     const by = sy - 4 - K3_BAR_H;
     if (px >= sx && px <= sx + bw && py >= by && py <= by + K3_BAR_H) return b;
@@ -1935,7 +1937,7 @@ function k3BandAt(e: MouseEvent): any {
 function startRename(b: any) {
   if (b.id !== store.activeBoardId) store.setActiveBoard(b.id);
   const {x: sx, y: sy} = boardScreen(b.x, b.y);
-  const bw = b.data.width * zoom.value;
+  const bw = k3WinW(b) || b.data.width * zoom.value;
   // The input sits in the canvas's container, which the canvas may not fill
   // from its corner: offset by where the canvas actually is.
   const cr = canvas.value!.getBoundingClientRect();
@@ -2203,6 +2205,10 @@ function draw(e: any) {
     scheduleDraw();
     return;
   }
+  if (props.k3 && !isStarted.value && !('touches' in e)) {
+    const hb = (boardAt(e) || boardChromeAt(e))?.id || '';
+    if (hb !== hoverBoardId.value) { hoverBoardId.value = hb; scheduleDraw(); }
+  }
   if (!isStarted.value && !draggingGuide.value) {
     const gh = guideAt(e);
     const prev = hoverGuide.value;
@@ -2451,6 +2457,10 @@ function leaveCanvas() {
   stopDraw();
   if (hoverPos.value) {
     hoverPos.value = null;
+    scheduleDraw();
+  }
+  if (hoverBoardId.value) {
+    hoverBoardId.value = '';
     scheduleDraw();
   }
 }
@@ -3043,9 +3053,23 @@ function k3Ticks(x: number, y: number): void {
 // a plain 2px ink edge (tan when active) and no head.
 const K3_BAR_MIN_W = 96;
 
+/* How wide a board's K3 window is on screen, 0 for none (a plain edge).
+   A board narrower than the band still gets one -- a compact window,
+   K3_BAR_MIN_W wide, the art in its top-left -- while it is the active
+   board or under the pointer: zoomed out, small boards otherwise lost
+   their head, and with it every way to drag, hide, delete or rename them.
+   Others keep the plain edge so a zoomed-out grid of tiles stays clean. */
+const hoverBoardId = ref('');
+function k3WinW(b: any): number {
+  const bw = b.data.width * zoom.value;
+  if (bw >= K3_BAR_MIN_W) return bw;
+  return b.id === store.activeBoardId || b.id === hoverBoardId.value ? K3_BAR_MIN_W : 0;
+}
+
 function drawK3BoardChrome(b: any, sx: number, sy: number, bw: number, bh: number, active: boolean): void {
   const c = ctx!;
-  if (bw < K3_BAR_MIN_W) {
+  const ww = k3WinW(b);
+  if (!ww) {
     c.save();
     c.fillStyle = active ? K3_ACCENT : K3_INK;
     const x = Math.round(sx), y = Math.round(sy), w = Math.round(bw), h = Math.round(bh);
@@ -3058,7 +3082,12 @@ function drawK3BoardChrome(b: any, sx: number, sy: number, bw: number, bh: numbe
   }
   // A K3 window: 2px ink edge, 4px cream frame, the band 4 from the top and
   // 4 above the pixels, and a 12px strip under them holding the resize grip.
-  const x = Math.round(sx), y = Math.round(sy), w = Math.round(bw), h = Math.round(bh);
+  // A compact window (art narrower than the band) is wider than its art:
+  // the room to the art's right is cream, and it has no grip (the resize
+  // dots sit on the art's own edge).
+  const compact = ww > bw;
+  const aw = Math.round(bw);
+  const x = Math.round(sx), y = Math.round(sy), w = Math.round(ww), h = Math.round(bh);
   const ox = x - 6, oy = y - 6 - K3_BAR_H - 4;
   const ow = w + 12, oh = (y + h + 14) - oy;
   c.save();
@@ -3073,6 +3102,7 @@ function drawK3BoardChrome(b: any, sx: number, sy: number, bw: number, bh: numbe
   c.fillRect(ox + 2, y + h, ow - 4, 12);
   c.fillRect(ox + 2, y, 4, h);
   c.fillRect(x + w, y, 4, h);
+  if (compact) c.fillRect(x + aw, y, w - aw, h);
   // Notched corners, in the desk's colour.
   c.fillStyle = deskBg.value || EDITOR_BG;
   c.fillRect(ox, oy, 2, 2);
@@ -3080,9 +3110,11 @@ function drawK3BoardChrome(b: any, sx: number, sy: number, bw: number, bh: numbe
   c.fillRect(ox, oy + oh - 2, 2, 2);
   c.fillRect(ox + ow - 2, oy + oh - 2, 2, 2);
   // Grip: three steps of 2px dots in the strip's corner.
-  c.fillStyle = '#8C826E';
-  const gx = x + w - 10, gy = y + h + 1;
-  for (const [dx, dy] of [[8, 0], [4, 4], [8, 4], [0, 8], [4, 8], [8, 8]] as const) c.fillRect(gx + dx, gy + dy, 2, 2);
+  if (!compact) {
+    c.fillStyle = '#8C826E';
+    const gx = x + w - 10, gy = y + h + 1;
+    for (const [dx, dy] of [[8, 0], [4, 4], [8, 4], [0, 8], [4, 8], [8, 8]] as const) c.fillRect(gx + dx, gy + dy, 2, 2);
+  }
   // Title band.
   const bx = x, by = oy + 6, bwid = w;
   c.fillStyle = active ? K3_ACCENT : K3_BAR;
