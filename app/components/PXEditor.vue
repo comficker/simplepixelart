@@ -2687,6 +2687,10 @@ function handleKeyDown(e: any) {
   } else if (mod && key === '-') {
     zoomOut();
     e.preventDefault();
+  } else if (mod && key === '0' && !e.shiftKey && !e.altKey) {
+    // Fit, as most editors bind it (and not the browser's page zoom reset).
+    fitAllBoards();
+    e.preventDefault();
   } else if (!mod && !e.altKey && TOOL_KEYS[key] && !e.repeat) {
     if (key === 'm') toggleSelect();
     else store.setTool(TOOL_KEYS[key]!);
@@ -5211,7 +5215,7 @@ watch(
         <ui-tooltip :text="`${$t('common.zoomIn')} (${modK}=)`">
           <button class="toolbar-btn" :aria-label="$t('common.zoomIn')" @click="zoomIn"><span class="icon icon-zoom-in"/></button>
         </ui-tooltip>
-        <ui-tooltip :text="$t('c_PXEditor.fitAllBoardsInView')">
+        <ui-tooltip :text="`${$t('c_PXEditor.fitAllBoardsInView')} (${modK}0)`">
           <button class="toolbar-btn" @click="fitAllBoards"><span class="fit-label">{{ $t('common.fit') }}</span></button>
         </ui-tooltip>
         <ui-tooltip :text="$t('c_PXEditor.zoomLevelClickFor100')">
