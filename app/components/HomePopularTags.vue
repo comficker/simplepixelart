@@ -8,7 +8,7 @@
     <!-- Server render and first paint are the placeholder grid: the section
          takes its full height from the start (no shift) and costs the home
          page nothing until it nears the viewport. -->
-    <TagTileGrid :tags="tags" :slots="SLOTS"/>
+    <TagTileGrid :tags="tags" :slots="SLOTS" chips/>
   </Widget>
 </template>
 

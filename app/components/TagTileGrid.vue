@@ -2,10 +2,14 @@
   <!-- Tag tiles: a cover art, the tag and its count. Without rows yet it
        draws `slots` placeholders of the same size, so the grid keeps its
        height while the rows load. -->
-  <ul class="tag-grid">
+  <ul class="tag-grid" :class="{'is-chips': chips}">
     <template v-if="tags">
       <li v-for="(t, i) in tags" :key="t.slug">
-        <NuxtLinkLocale :to="`/arts/${t.slug}`" class="tag-tile" :title="t.title">
+        <NuxtLinkLocale
+            :to="`/arts/${t.slug}`"
+            class="tag-tile"
+            :title="chips ? `${t.title} · ${$t('p_index.tagArtCount', {count: compact(t.count)}, t.count)}` : t.title"
+        >
           <span class="tag-tile-thumb">
             <img
                 v-if="t.cover"
@@ -19,7 +23,7 @@
             >
           </span>
           <span class="tag-tile-name">{{ t.title }}</span>
-          <span class="tag-tile-count">{{ $t('p_index.tagArtCount', {count: compact(t.count)}, t.count) }}</span>
+          <span v-if="!chips" class="tag-tile-count">{{ $t('p_index.tagArtCount', {count: compact(t.count)}, t.count) }}</span>
         </NuxtLinkLocale>
       </li>
     </template>
@@ -28,7 +32,7 @@
         <span class="tag-tile is-ghost">
           <span class="tag-tile-thumb"/>
           <span class="tag-tile-name">&nbsp;</span>
-          <span class="tag-tile-count">&nbsp;</span>
+          <span v-if="!chips" class="tag-tile-count">&nbsp;</span>
         </span>
       </li>
     </template>
@@ -40,7 +44,8 @@ import type {HomeTag} from '~~/server/api/home-tags.get'
 
 // `eager`: how many covers load straight away (a page that opens on the grid);
 // the home page, where the grid is below the fold, leaves them all lazy.
-withDefaults(defineProps<{ tags: HomeTag[] | null, slots?: number, eager?: number }>(), {slots: 20, eager: 0})
+// `chips`: a wrapping row of compact chips (icon + name) instead of tiles.
+withDefaults(defineProps<{ tags: HomeTag[] | null, slots?: number, eager?: number, chips?: boolean }>(), {slots: 20, eager: 0, chips: false})
 
 const {locale} = useI18n()
 const artImage = useArtImage()
@@ -113,7 +118,48 @@ const compact = (n: number) => new Intl.NumberFormat(locale.value, {notation: 'c
   .tag-tile.is-ghost .tag-tile-thumb { animation: none; }
 }
 
+/* Chips: icon in a small light square, then the name, wrapping in rows. */
+.tag-grid.is-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}
+
+.is-chips .tag-tile {
+  flex-direction: row;
+  align-items: center;
+  gap: var(--space-3);
+  max-width: 220px;
+  padding: var(--space-2) var(--space-5) var(--space-2) var(--space-2);
+  border: 1px solid transparent;
+  border-radius: var(--radius-pill);
+  background: var(--surface-2);
+  transition: border-color var(--transition);
+}
+
+.is-chips .tag-tile-thumb {
+  flex: none;
+  width: 32px;
+  height: 32px;
+  margin: 0;
+  padding: 3px;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+}
+
+.is-chips .tag-tile-name {
+  font-size: var(--text-sm);
+}
+
+.is-chips .tag-tile.is-ghost .tag-tile-name {
+  width: 64px;
+}
+
 @media (hover: hover) and (pointer: fine) {
+  .is-chips .tag-tile:hover {
+    border-color: var(--foreground);
+  }
   .tag-tile:hover .tag-tile-thumb {
     border-color: var(--foreground);
   }
