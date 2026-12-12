@@ -1,6 +1,14 @@
 export default defineNuxtPlugin(() => {
   if (import.meta.dev) return
 
+  // Crawlers and headless browsers run JS too; keep them out of GA (the site
+  // still serves them). ?analytics_debug forces analytics on for testing.
+  const force = /[?&]analytics_debug\b/.test(location.search)
+  const bot =
+    navigator.webdriver ||
+    /bot|crawl|spider|slurp|headless|lighthouse|chrome-lighthouse|pagespeed|gtmetrix|pingdom|prerender|phantom|puppeteer|playwright|python|curl|wget|node-fetch|axios|scrapy|httpclient|preview|monitor|scanner|scan/i.test(navigator.userAgent)
+  if (bot && !force) return
+
   const config = useRuntimeConfig().public.firebase as Record<string, string>
 
   const init = async () => {
