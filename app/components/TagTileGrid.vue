@@ -130,7 +130,7 @@ const compact = (n: number) => new Intl.NumberFormat(locale.value, {notation: 'c
   align-items: center;
   gap: var(--space-3);
   max-width: 220px;
-  padding: var(--space-2) var(--space-5) var(--space-2) var(--space-2);
+  padding: var(--space-1);
   border: 1px solid transparent;
   border-radius: var(--radius-pill);
   background: var(--surface-2);
@@ -139,13 +139,19 @@ const compact = (n: number) => new Intl.NumberFormat(locale.value, {notation: 'c
 
 .is-chips .tag-tile-thumb {
   flex: none;
-  width: 32px;
-  height: 32px;
+  width: 16px;
+  height: 16px;
   margin: 0;
-  padding: 3px;
+  padding: 0;
   border: 0;
-  border-radius: var(--radius-sm);
-  background: var(--surface);
+  border-radius: 0;
+  background: none;
+}
+
+/* No tile behind the icon now: a 1px shadow keeps white art (Vfx, Effect)
+   readable on the chip. */
+.is-chips .tag-tile-thumb img {
+  filter: drop-shadow(0 0 1px rgba(0, 0, 0, 0.45));
 }
 
 .is-chips .tag-tile-name {
