@@ -3029,10 +3029,6 @@
     "squareH": "정사각형 격자",
     "otherH": "기타 크기"
   },
-  "c_HeroDinos": {
-    "hide": "공룡 숨기기",
-    "show": "공룡 보이기"
-  },
   "c_Widget": {
     "collapse": "접기",
     "expand": "펼치기"

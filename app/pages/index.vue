@@ -249,7 +249,6 @@ useCustomSeoMeta({
             </NuxtLinkLocale>
           </div>
         </div>
-        <HeroDinos/>
       </section>
 
       <!-- Phones/tablets only (the desktop sidebar lists the tools): its own
@@ -655,18 +654,6 @@ useCustomSeoMeta({
 /* Only the actions here: they open the hero. */
 .page-hero .page-hero-cta {
   margin-top: 0;
-}
-
-/* The dinos (HeroDinos) walk along the bottom, in front of the copy. */
-.page-hero {
-  position: relative;
-  isolation: isolate;
-  overflow: hidden;
-}
-
-.page-hero > .page-hero-main {
-  position: relative;
-  z-index: 1;
 }
 
 .home-library {

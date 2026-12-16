@@ -3029,10 +3029,6 @@
     "squareH": "Cuadrículas cuadradas",
     "otherH": "Otros tamaños"
   },
-  "c_HeroDinos": {
-    "hide": "Ocultar los dinos",
-    "show": "Mostrar los dinos"
-  },
   "c_Widget": {
     "collapse": "Contraer",
     "expand": "Expandir"

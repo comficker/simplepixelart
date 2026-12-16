@@ -2973,10 +2973,6 @@
     "squareH": "正方形のグリッド",
     "otherH": "その他のサイズ"
   },
-  "c_HeroDinos": {
-    "hide": "恐竜を隠す",
-    "show": "恐竜を表示"
-  },
   "c_Widget": {
     "collapse": "折りたたむ",
     "expand": "展開"

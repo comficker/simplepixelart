@@ -2987,10 +2987,6 @@
     "squareH": "正方形网格",
     "otherH": "其他尺寸"
   },
-  "c_HeroDinos": {
-    "hide": "隐藏恐龙",
-    "show": "显示恐龙"
-  },
   "c_Widget": {
     "collapse": "收起",
     "expand": "展开"
