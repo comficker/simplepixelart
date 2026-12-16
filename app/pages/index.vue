@@ -385,12 +385,12 @@ useCustomSeoMeta({
             <h2 class="home-stat-title">{{ $t('p_index.weeklyChallenge') }}</h2>
             <ol class="rank-list">
               <li v-for="c in homeChallenges" :key="c.id_string">
-                <NuxtLinkLocale :to="`/challenges/${c.id_string}`" class="rank-row">
+                <NuxtLinkLocale :to="`/challenges/${c.id_string}`" class="rank-row" :title="c.active ? c.name : `${c.name} · ${challengeRange(c)}`">
                   <img v-if="c.art" class="rank-art" :src="tileImageUrl(apiBase, c.art.id_string)" :alt="c.art.name" loading="lazy">
                   <span v-else class="rank-art home-chal-empty"><span class="icon icon-trophy"/></span>
                   <span class="rank-name">{{ c.name }}</span>
                   <span v-if="c.active" class="rank-count home-chal-live">{{ $t('p_index.daysLeft', c.days, {count: c.days}) }}</span>
-                  <span v-else class="rank-count">{{ challengeRange(c) }}</span>
+                  <span v-else class="rank-count home-chal-range">{{ challengeRange(c) }}</span>
                 </NuxtLinkLocale>
               </li>
             </ol>
@@ -524,6 +524,21 @@ useCustomSeoMeta({
 @container (min-width: 860px) {
   .home-row {
     grid-template-columns: calc(300px + 2 * var(--space-1)) repeat(3, minmax(0, 1fr));
+  }
+
+  /* ~170px a card here: a past theme's dates left its name a few letters
+     ("Rain…"). The name gets the room; the dates move to the tooltip. */
+  .home-chal-range {
+    display: none;
+  }
+}
+
+/* Phones: the art comes first. Tags and What's new move up under the
+   tools; the creator and challenge cards follow them. */
+@container (max-width: 689px) {
+  .home-row,
+  .home-badges {
+    order: 1;
   }
 }
 
