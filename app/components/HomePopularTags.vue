@@ -1,7 +1,7 @@
 <template>
   <Widget class="home-tags" :title="$t('p_index.popularTags')">
     <template #ctl>
-      <NuxtLinkLocale to="/tags" class="widget-ctl-btn">
+      <NuxtLinkLocale to="/tags" class="widget-ctl-btn" :aria-label="`${$t('p_index.viewAll')}: ${$t('p_index.popularTags')}`">
         <span class="widget-ctl-name">{{ $t('p_index.viewAll') }}</span><span class="icon icon-angle-right"/>
       </NuxtLinkLocale>
     </template>

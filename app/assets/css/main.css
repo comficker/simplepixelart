@@ -206,7 +206,9 @@ a {
     --secondary: #3c3833;
     --secondary-foreground: #fdfcfa;
 
-    --muted: color-mix(in oklab, #6a655b 75%, transparent);
+    /* Solid, not 75%: the see-through mix came out near #8f8b83, 3.4:1 on
+       --surface, under AA. Solid is 5.8:1 (4.7:1 on --surface-2). */
+    --muted: #6a655b;
     --surface: #fdfcfa;
     --surface-2: #eae7e0;
 
@@ -4699,6 +4701,9 @@ select.publish-input { height: var(--tm-ctl, 34px); cursor: pointer; }
 
 .prose a { color: var(--primary); text-decoration: none; }
 .prose a:hover { text-decoration: underline; text-underline-offset: 2px; }
+/* A link inside running text is underlined, so it is not told apart by
+   colour alone (WCAG 1.4.1). */
+.prose :is(p, li, dd) a { text-decoration: underline; text-underline-offset: 2px; }
 
 .prose strong { font-weight: 600; }
 

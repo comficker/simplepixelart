@@ -259,7 +259,7 @@ useCustomSeoMeta({
 
       <Widget v-if="showStudio" class="home-well" :title="auth.logged ? $t('p_index.yourStudio') : $t('p_index.startAProject')">
         <template #ctl>
-          <NuxtLinkLocale to="/work" class="widget-ctl-btn">
+          <NuxtLinkLocale to="/work" class="widget-ctl-btn" :aria-label="`${$t('p_index.viewAll')}: ${auth.logged ? $t('p_index.yourStudio') : $t('p_index.startAProject')}`">
             <span class="widget-ctl-name">{{ $t('p_index.viewAll') }}</span><span class="icon icon-angle-right"/>
           </NuxtLinkLocale>
         </template>
@@ -347,7 +347,7 @@ useCustomSeoMeta({
           </div>
           <div class="home-stat-foot">
             <span class="icon icon-user" aria-hidden="true"/>
-            <NuxtLinkLocale to="/creator" class="widget-ctl-btn">
+            <NuxtLinkLocale to="/creator" class="widget-ctl-btn" :aria-label="`${$t('p_index.viewAll')}: ${$t('p_index.newCreators')}`">
               <span class="widget-ctl-name">{{ $t('p_index.viewAll') }}</span><span class="icon icon-angle-right"/>
             </NuxtLinkLocale>
           </div>
@@ -375,7 +375,7 @@ useCustomSeoMeta({
           </div>
           <div class="home-stat-foot">
             <span class="icon icon-crown" aria-hidden="true"/>
-            <NuxtLinkLocale to="/creator" class="widget-ctl-btn">
+            <NuxtLinkLocale to="/creator" class="widget-ctl-btn" :aria-label="`${$t('p_index.viewAll')}: ${$t('p_index.topCreators')}`">
               <span class="widget-ctl-name">{{ $t('p_index.viewAll') }}</span><span class="icon icon-angle-right"/>
             </NuxtLinkLocale>
           </div>
@@ -397,7 +397,7 @@ useCustomSeoMeta({
           </div>
           <div class="home-stat-foot">
             <span class="icon icon-trophy" aria-hidden="true"/>
-            <NuxtLinkLocale to="/challenges" class="widget-ctl-btn">
+            <NuxtLinkLocale to="/challenges" class="widget-ctl-btn" :aria-label="`${$t('p_index.viewAll')}: ${$t('p_index.weeklyChallenge')}`">
               <span class="widget-ctl-name">{{ $t('p_index.viewAll') }}</span><span class="icon icon-angle-right"/>
             </NuxtLinkLocale>
           </div>
@@ -424,7 +424,7 @@ useCustomSeoMeta({
 
       <Widget :title="$t('p_index.whatSNew')" class="home-library home-well">
         <template #ctl>
-          <NuxtLinkLocale to="/arts/new" class="widget-ctl-btn">
+          <NuxtLinkLocale to="/arts/new" class="widget-ctl-btn" :aria-label="`${$t('p_index.viewAll')}: ${$t('p_index.whatSNew')}`">
             <span class="widget-ctl-name">{{ $t('p_index.viewAll') }}</span><span class="icon icon-angle-right"/>
           </NuxtLinkLocale>
         </template>
