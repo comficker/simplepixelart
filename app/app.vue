@@ -66,11 +66,18 @@ if (import.meta.client) {
       if (/bot|crawl|spider|slurp|lighthouse|headless|preview/i.test(navigator.userAgent) || navigator.webdriver) return true
       return /^\/(?:[a-z]{2}\/)?(?:editor|auth|tilesets\/(?:editor|slicer)|tilemaps\/editor)(?:\/|$)/.test(route.path)
     }
+    // Not on a timer: it waits for the visitor's first scroll, tap or key.
+    // A dialog that opened by itself seconds after load was the last thing
+    // to change on screen, so it set the page's Speed Index (8.2s on PSI
+    // mobile), and it interrupted someone who had not done anything yet.
     const open = () => {
       if (skip()) return
-      const idle = (window as any).requestIdleCallback as ((cb: () => void, o?: object) => number) | undefined
-      const go = () => { if (!skip()) showWelcome.value = true }
-      setTimeout(() => (idle ? idle(go, {timeout: 2000}) : go()), 1200)
+      const EVENTS = ['scroll', 'pointerdown', 'keydown'] as const
+      const first = () => {
+        for (const e of EVENTS) window.removeEventListener(e, first, true)
+        setTimeout(() => { if (!skip()) showWelcome.value = true }, 600)
+      }
+      for (const e of EVENTS) window.addEventListener(e, first, {capture: true, passive: true})
     }
     if (document.readyState === 'complete') open()
     else window.addEventListener('load', open, {once: true})
