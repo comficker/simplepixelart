@@ -412,7 +412,10 @@ useCustomSeoMeta({
            one goes live: AdSlot skips a unit whose box is hidden. -->
       <Widget class="home-leaderboard" :title="$t('c_AdSlot.advertisement')">
         <div class="home-ad-fixed"><AdSlot slot="8090404628" :width="728" :height="90" bare/></div>
-        <div class="home-ad-fluid"><AdSlot slot="7838948172" size="small" bare/></div>
+        <!-- Fixed 300x250, not the responsive unit: on phones that one
+             reserved 180px and came back 375x375, pushing the tags and the
+             gallery down as it filled (the home page's CLS). -->
+        <div class="home-ad-fluid"><AdSlot slot="7838948172" :width="300" :height="250" bare/></div>
       </Widget>
 
       <!-- Below the fold and loaded only as it nears the viewport (see the
