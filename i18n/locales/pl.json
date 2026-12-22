@@ -842,7 +842,11 @@
   },
   "c_TopProgress": {},
   "c_Topbar": {
-    "breadcrumb": "Ścieżka nawigacji"
+    "breadcrumb": "Ścieżka nawigacji",
+    "browse": "Przeglądaj",
+    "allTags": "Wszystkie tagi",
+    "allSizes": "Wszystkie rozmiary",
+    "allArt": "Cały pixel art"
   },
   "c_WalletMenu": {
     "credits": "kredytów",

@@ -817,7 +817,11 @@
     "theme": "Тема"
   },
   "c_Topbar": {
-    "breadcrumb": "Навигационная цепочка"
+    "breadcrumb": "Навигационная цепочка",
+    "browse": "Обзор",
+    "allTags": "Все теги",
+    "allSizes": "Все размеры",
+    "allArt": "Весь пиксель-арт"
   },
   "c_WalletMenu": {
     "credits": "кредитов",

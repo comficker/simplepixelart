@@ -817,7 +817,11 @@
     "theme": "テーマ"
   },
   "c_Topbar": {
-    "breadcrumb": "パンくず"
+    "breadcrumb": "パンくず",
+    "browse": "探す",
+    "allTags": "すべてのタグ",
+    "allSizes": "すべてのサイズ",
+    "allArt": "すべてのドット絵"
   },
   "c_WalletMenu": {
     "credits": "クレジット",

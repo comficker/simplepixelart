@@ -817,7 +817,11 @@
     "theme": "主题"
   },
   "c_Topbar": {
-    "breadcrumb": "面包屑导航"
+    "breadcrumb": "面包屑导航",
+    "browse": "浏览",
+    "allTags": "全部标签",
+    "allSizes": "全部尺寸",
+    "allArt": "全部像素画"
   },
   "c_WalletMenu": {
     "credits": "积分",

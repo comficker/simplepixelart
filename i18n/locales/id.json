@@ -842,7 +842,11 @@
   },
   "c_TopProgress": {},
   "c_Topbar": {
-    "breadcrumb": "Breadcrumb"
+    "breadcrumb": "Breadcrumb",
+    "browse": "Jelajahi",
+    "allTags": "Semua tag",
+    "allSizes": "Semua ukuran",
+    "allArt": "Semua pixel art"
   },
   "c_WalletMenu": {
     "credits": "kredit",

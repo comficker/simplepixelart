@@ -1,0 +1,195 @@
+<script setup lang="ts">
+import type {BrowseMenu} from '~~/server/api/browse-menu.get'
+
+// The top bar's way into the library: popular tags, sizes and colours, each
+// A-Z. Loaded the first time it opens, so no page pays for it up front.
+const {locale} = useI18n()
+const data = ref<BrowseMenu | null>(null)
+const loading = ref(false)
+
+async function onOpen() {
+  if (data.value || loading.value) return
+  loading.value = true
+  try {
+    data.value = await $fetch<BrowseMenu>('/api/browse-menu', {query: {lang: locale.value}})
+  } catch {
+    data.value = {tags: [], sizes: [], colors: []}
+  } finally {
+    loading.value = false
+  }
+}
+
+watch(locale, () => { data.value = null })
+</script>
+
+<template>
+  <ui-dropdown-menu class="browse-dd" :label="$t('c_Topbar.browse')" @open="onOpen">
+    <button type="button" class="hdr-link browse-btn">
+      <span class="icon icon-apps"/>
+      <span>{{ $t('c_Topbar.browse') }}</span>
+      <span class="icon icon-chevron-down browse-caret"/>
+    </button>
+    <template #menu>
+      <div class="browse-menu">
+        <section class="browse-col browse-col-tags">
+          <div class="widget-head"><div class="title"><span class="icon icon-tag"/>{{ $t('p_index.popularTags') }}</div></div>
+          <ul v-if="data?.tags.length" class="browse-list is-cols">
+            <li v-for="t in data.tags" :key="t.slug">
+              <NuxtLinkLocale :to="`/arts/${t.slug}`" class="browse-link">{{ t.title }}</NuxtLinkLocale>
+            </li>
+          </ul>
+          <div v-else class="browse-empty">{{ loading ? $t('common.loading') : '' }}</div>
+          <NuxtLinkLocale to="/tags" class="browse-more">{{ $t('c_Topbar.allTags') }}<span class="icon icon-angle-right"/></NuxtLinkLocale>
+        </section>
+
+        <section class="browse-col">
+          <div class="widget-head"><div class="title"><span class="icon icon-ruler"/>{{ $t('crumb.sizes') }}</div></div>
+          <ul v-if="data?.sizes.length" class="browse-list">
+            <li v-for="s in data.sizes" :key="`${s.w}x${s.h}`">
+              <NuxtLinkLocale :to="`/arts/size-${s.w}x${s.h}`" class="browse-link browse-size">{{ s.w }}×{{ s.h }}</NuxtLinkLocale>
+            </li>
+          </ul>
+          <div v-else class="browse-empty">{{ loading ? $t('common.loading') : '' }}</div>
+          <NuxtLinkLocale to="/arts/sizes" class="browse-more">{{ $t('c_Topbar.allSizes') }}<span class="icon icon-angle-right"/></NuxtLinkLocale>
+        </section>
+
+        <section class="browse-col">
+          <div class="widget-head"><div class="title"><span class="icon icon-palette"/>{{ $t('common.colors') }}</div></div>
+          <ul v-if="data?.colors.length" class="browse-list">
+            <li v-for="c in data.colors" :key="c.slug">
+              <NuxtLinkLocale :to="`/arts/${c.slug}`" class="browse-link">
+                <span class="browse-swatch" :style="{background: c.swatch}" aria-hidden="true"/>{{ c.title }}
+              </NuxtLinkLocale>
+            </li>
+          </ul>
+          <div v-else class="browse-empty">{{ loading ? $t('common.loading') : '' }}</div>
+          <NuxtLinkLocale to="/arts" class="browse-more">{{ $t('c_Topbar.allArt') }}<span class="icon icon-angle-right"/></NuxtLinkLocale>
+        </section>
+      </div>
+    </template>
+  </ui-dropdown-menu>
+</template>
+
+<style scoped>
+.browse-btn {
+  background: transparent;
+  border: 0;
+  cursor: pointer;
+  color: var(--foreground);
+}
+
+.browse-caret {
+  width: var(--icon-sm);
+  height: var(--icon-sm);
+  color: var(--muted);
+}
+
+.browse-menu {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) minmax(0, 1fr);
+  width: min(40rem, calc(100vw - 2 * var(--space-4)));
+  max-height: min(32rem, calc(100vh - 5rem));
+  overflow-y: auto;
+}
+
+.browse-col {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: var(--space-3);
+}
+
+.browse-col + .browse-col {
+  border-left: 1px solid var(--border);
+}
+
+.browse-col .widget-head {
+  padding: 0 0 var(--space-2);
+}
+
+.browse-col .widget-head .title {
+  justify-content: flex-start;
+  gap: var(--space-2);
+}
+
+.browse-col .widget-head .icon {
+  width: var(--icon-sm);
+  height: var(--icon-sm);
+  color: var(--muted);
+}
+
+.browse-list {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.browse-list.is-cols {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: var(--space-3);
+  align-content: start;
+}
+
+.browse-link {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-1) var(--space-2);
+  margin: 0 calc(-1 * var(--space-2));
+  border-radius: var(--radius-sm);
+  font-size: var(--text-sm);
+  color: var(--foreground);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.browse-link:hover,
+.browse-link:focus-visible {
+  background: var(--surface-2);
+  color: var(--primary);
+}
+
+.browse-size {
+  font-variant-numeric: tabular-nums;
+}
+
+.browse-swatch {
+  flex-shrink: 0;
+  width: var(--icon-sm);
+  height: var(--icon-sm);
+  border-radius: var(--radius-sm);
+  box-shadow: inset 0 0 0 1px var(--border);
+}
+
+.browse-empty {
+  flex: 1;
+  font-size: var(--text-xs);
+  color: var(--muted);
+}
+
+.browse-more {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  margin-top: var(--space-3);
+  font-size: var(--text-xs);
+  font-weight: 700;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+.browse-more:hover {
+  color: var(--primary);
+}
+
+.browse-more .icon {
+  width: var(--icon-sm);
+  height: var(--icon-sm);
+}
+</style>

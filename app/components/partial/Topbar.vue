@@ -129,6 +129,7 @@ useHead({
         <span v-else class="dash-crumb" :class="{'is-current': i === crumbs.length - 1}" :aria-current="i === crumbs.length - 1 ? 'page' : undefined">{{ c.label }}</span>
       </template>
     </nav>
+    <PartialBrowseMenu v-if="desktop !== false" class="dash-top-browse"/>
     <PartialSystemNotice/>
     <div class="dash-top-ctl">
       <template v-if="desktop !== false && auth.isLogged">

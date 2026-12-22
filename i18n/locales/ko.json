@@ -817,7 +817,11 @@
     "theme": "테마"
   },
   "c_Topbar": {
-    "breadcrumb": "탐색 경로"
+    "breadcrumb": "탐색 경로",
+    "browse": "둘러보기",
+    "allTags": "모든 태그",
+    "allSizes": "모든 크기",
+    "allArt": "모든 픽셀 아트"
   },
   "c_WalletMenu": {
     "credits": "크레딧",

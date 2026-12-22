@@ -843,7 +843,11 @@
   },
   "c_TopProgress": {},
   "c_Topbar": {
-    "breadcrumb": "Breadcrumb"
+    "breadcrumb": "Breadcrumb",
+    "browse": "Browse",
+    "allTags": "All tags",
+    "allSizes": "All sizes",
+    "allArt": "All pixel art"
   },
   "c_WalletMenu": {
     "credits": "credits",

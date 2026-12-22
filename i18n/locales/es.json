@@ -817,7 +817,11 @@
     "theme": "Tema"
   },
   "c_Topbar": {
-    "breadcrumb": "Ruta de navegación"
+    "breadcrumb": "Ruta de navegación",
+    "browse": "Explorar",
+    "allTags": "Todas las etiquetas",
+    "allSizes": "Todos los tamaños",
+    "allArt": "Todo el pixel art"
   },
   "c_WalletMenu": {
     "credits": "créditos",
