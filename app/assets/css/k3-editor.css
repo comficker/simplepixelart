@@ -1,21 +1,4 @@
-/* Micro 5 (OFL, Google Fonts), self-hosted: the K3 pixel face for the
-   editor's window and board title bars. Characters it lacks (Vietnamese tones, Cyrillic, CJK) fall back. */
-@font-face {
-    font-family: "Micro 5";
-    font-style: normal;
-    font-weight: 400;
-    font-display: swap;
-    src: url("/fonts/micro5-latin-ext.woff2") format("woff2");
-    unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
-}
-@font-face {
-    font-family: "Micro 5";
-    font-style: normal;
-    font-weight: 400;
-    font-display: swap;
-    src: url("/fonts/micro5-latin.woff2") format("woff2");
-    unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
-}
+/* Micro 5 (the pixel face) is declared in main.css: page titles use it too. */
 
 /* K3 "pixel windows" skin for the editor (pages/editor.vue puts .k3-skin on
    the ToolLayout root; PXEditor k3 marks its body .k3-desk). Only the desk is
@@ -805,7 +788,10 @@ html:not(.editor-fullscreen) .k3-skin .editor > .editor-toolbar {
     white-space: nowrap;
 }
 
-.k3-skin .k3-desk .k3-win.palette-widget > .widget-head > .title::after {
+/* Windows with a control on the band: the trailing grip sat right against
+   the first key and read as part of it. */
+.k3-skin .k3-desk .k3-win.palette-widget > .widget-head > .title::after,
+.k3-skin .k3-desk .k3-win.cstrip > .widget-head > .title::after {
     display: none;
 }
 
@@ -995,11 +981,13 @@ html.k3-editor .board-menu .file-menu-item {
 }
 
 /* Dropdown triggers in a title bar (tileset, art brush): touch screens give
-   their wrapper a 32px minimum, which lifted the button out of the 16px bar. */
+   their wrapper a 32px minimum, which lifted the button out of the bar. As
+   tall as the 20px window keys: a 16px wrapper cut the trigger's top and
+   bottom edge off. */
 .k3-skin .k3-desk .widget-head :is(.dropdown, .dropdown-trigger-wrap) {
     display: inline-flex;
     align-items: center;
-    height: 16px;
+    height: 20px;
     min-height: 0;
     min-width: 0;
 }
@@ -1160,68 +1148,6 @@ html.k3-editor .ui-modal .btn:disabled,
 
     .k3-skin .editor {
         --mdock-h: 116px;
-    }
-
-    .k3-skin .editor.mdock-app {
-        --mdock-h: 148px;
-    }
-
-    .k3-mdock .mdock-app-bar {
-        display: flex;
-        align-items: center;
-        gap: 8px;
-        height: 32px;
-        padding: 0 4px 0 10px;
-        background: var(--k3-paper);
-        box-shadow: inset 0 2px 0 var(--k3-ink), inset 0 -1px 0 var(--k3-faint);
-        font-size: 12px;
-    }
-
-    .k3-mdock .mdock-app-bar > .icon {
-        flex: 0 0 auto;
-        width: 16px;
-        height: 16px;
-        color: #3ddc84;
-    }
-
-    .k3-mdock .mdock-app-link {
-        display: flex;
-        flex: 1 1 auto;
-        align-items: center;
-        justify-content: space-between;
-        gap: 8px;
-        min-width: 0;
-        color: var(--k3-ink);
-        text-decoration: none;
-    }
-
-    .k3-mdock .mdock-app-link strong {
-        overflow: hidden;
-        text-overflow: ellipsis;
-        white-space: nowrap;
-    }
-
-    .k3-mdock .mdock-app-link span {
-        flex: 0 0 auto;
-        padding: 2px 8px;
-        background: var(--k3-accent);
-        box-shadow: inset 0 0 0 2px var(--k3-ink);
-        font-weight: 600;
-    }
-
-    .k3-mdock .mdock-app-x {
-        display: grid;
-        place-items: center;
-        width: 32px;
-        height: 32px;
-        border: 0;
-        background: transparent;
-        color: var(--k3-ink);
-    }
-
-    .k3-mdock .mdock-app-x .icon {
-        width: 16px;
-        height: 16px;
     }
 
     .k3-skin .k3-mdock {

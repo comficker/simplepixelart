@@ -11,7 +11,6 @@ const artImage = useArtImage()
 import {markRaw, onMounted, ref, toRaw} from "vue";
 import {buildIsoPath, compositeFrame, drawThumbnail, editorDataToJSON, editorDataToSVG, layers2MapNumbers} from "~/helper/canvas";
 import {hexToRgb} from "~/helper/color";
-import {playUrl} from "~/helper/play";
 import {downloadBlob, generateUUID, sharedPage2EditorData} from "~/helper/utils";
 import {cellsBetween} from "~/helper/tileBrush";
 import {LICENSES} from "~/helper/constants";
@@ -953,7 +952,7 @@ const COLOR_COUNTS = Object.keys(COLOR_PRESETS).map(Number);
 
 const showOnboarding = ref(false);
 const onbSize = ref(16);
-const onbColorCount = ref(8);
+const onbColorCount = ref(16);
 const onbRefImage = ref<HTMLImageElement | null>(null);
 
 function pickOnbReference() {
@@ -1214,7 +1213,7 @@ function k3BoardBtns(b: any): { del: Rect4; close: Rect4 } | null {
   if (!bw) return null;
   const {x: sx, y: sy} = boardScreen(b.x, b.y);
   // The band sits 4 above the pixels (k3 frame: 2 ink + 4 cream, band 24).
-  const by = Math.round(sy) - 4 - K3_BAR_H, right = Math.round(sx) + Math.round(bw) - 2;
+  const by = Math.round(sy) - 4 - K3_BAR_H, right = k3WinLeft(b, Math.round(sx), bw) + Math.round(bw) - 2;
   const del = {x: right - K3_BTN, y: by + 2, w: K3_BTN, h: K3_BTN};
   const close = {x: del.x - 4 - K3_BTN, y: by + 2, w: K3_BTN, h: K3_BTN};
   return {del, close};
@@ -1458,8 +1457,9 @@ function boardChromeAt(e: MouseEvent | TouchEvent): any {
     const ww = props.k3 ? k3WinW(b) : 0;
     const k3bar = ww > 0;
     const bw = k3bar ? ww : b.data.width * zoom.value;
+    const lx = k3bar ? k3WinLeft(b, sx, ww) : sx;
     const top = k3bar ? 6 + K3_BAR_H + 4 : 20, bottom = k3bar ? 14 : 6;
-    if (px >= sx - 6 && px <= sx + bw + 6 && py >= sy - top && py <= sy + bh + bottom) return b;
+    if (px >= lx - 6 && px <= lx + bw + 6 && py >= sy - top && py <= sy + bh + bottom) return b;
   }
   return null;
 }
@@ -1715,6 +1715,7 @@ const shiftK = computed(() => isMacUA.value ? '⇧' : 'Shift+');
 
 const FS_KEY = 'editor_fullscreen';
 const editorRoot = ref<HTMLElement | null>(null);
+useNoTranslate();
 
 const deskEl = ref<HTMLElement | null>(null);
 // The toolbar renders in place on the server and moves into the head row
@@ -1928,8 +1929,8 @@ function k3BandAt(e: MouseEvent): any {
     const bw = k3WinW(b);
     if (!bw) continue;
     const {x: sx, y: sy} = boardScreen(b.x, b.y);
-    const by = sy - 4 - K3_BAR_H;
-    if (px >= sx && px <= sx + bw && py >= by && py <= by + K3_BAR_H) return b;
+    const by = sy - 4 - K3_BAR_H, lx = k3WinLeft(b, sx, bw);
+    if (px >= lx && px <= lx + bw && py >= by && py <= by + K3_BAR_H) return b;
   }
   return null;
 }
@@ -1937,7 +1938,9 @@ function k3BandAt(e: MouseEvent): any {
 function startRename(b: any) {
   if (b.id !== store.activeBoardId) store.setActiveBoard(b.id);
   const {x: sx, y: sy} = boardScreen(b.x, b.y);
-  const bw = k3WinW(b) || b.data.width * zoom.value;
+  const ww = k3WinW(b);
+  const bw = ww || b.data.width * zoom.value;
+  const lx = ww ? k3WinLeft(b, sx, ww) : sx;
   // The input sits in the canvas's container, which the canvas may not fill
   // from its corner: offset by where the canvas actually is.
   const cr = canvas.value!.getBoundingClientRect();
@@ -1945,7 +1948,7 @@ function startRename(b: any) {
   const hr = host?.getBoundingClientRect() ?? cr;
   const ox = cr.left - hr.left, oy = cr.top - hr.top;
   // Leave the band's tick and its two keys uncovered.
-  renaming.value = {id: b.id, x: ox + sx + 14, y: oy + sy - 4 - K3_BAR_H + 2, w: Math.max(80, bw - 14 - 2 * K3_BTN - 12), name: editorData.value.name || ''};
+  renaming.value = {id: b.id, x: ox + lx + 14, y: oy + sy - 4 - K3_BAR_H + 2, w: Math.max(80, bw - 14 - 2 * K3_BTN - 12), name: editorData.value.name || ''};
   nextTick(() => { renameInput.value?.focus(); renameInput.value?.select(); });
 }
 
@@ -3055,15 +3058,79 @@ const K3_BAR_MIN_W = 96;
 
 /* How wide a board's K3 window is on screen, 0 for none (a plain edge).
    A board narrower than the band still gets one -- a compact window,
-   K3_BAR_MIN_W wide, the art in its top-left -- while it is the active
-   board or under the pointer: zoomed out, small boards otherwise lost
-   their head, and with it every way to drag, hide, delete or rename them.
-   Others keep the plain edge so a zoomed-out grid of tiles stays clean. */
+   K3_BAR_MIN_W wide, the art centred in it -- whenever it has room: no
+   other board under the window. Shown only on hover, it popped in and out
+   as the pointer crossed the art, and the frame jumped with it. Where
+   boards sit close (a zoomed-out grid of tiles) the window still appears
+   only for the active board or the one under the pointer, so the grid
+   stays clean and small boards keep a way to drag, hide, delete or
+   rename them. */
 const hoverBoardId = ref('');
+// Art smaller than this on screen keeps the plain edge unless active or
+// hovered: zoomed far out, a window per board would bury the art.
+const K3_COMPACT_MIN = 12;
 function k3WinW(b: any): number {
   const bw = b.data.width * zoom.value;
   if (bw >= K3_BAR_MIN_W) return bw;
-  return b.id === store.activeBoardId || b.id === hoverBoardId.value ? K3_BAR_MIN_W : 0;
+  if (b.id === store.activeBoardId || b.id === hoverBoardId.value) return K3_BAR_MIN_W;
+  return k3CompactHasRoom(b) ? K3_BAR_MIN_W : 0;
+}
+
+/** Screen x of a board window's inner left edge: the art's own x, or for a
+ *  compact window, half the spare width to the art's left. */
+function k3WinLeft(b: any, sx: number, ww: number): number {
+  const bw = b.data.width * zoom.value;
+  return ww > bw ? Math.round(sx - (ww - bw) / 2) : sx;
+}
+
+function k3CompactHasRoom(b: any): boolean {
+  const z = zoom.value;
+  const bw = b.data.width * z, bh = b.data.height * z;
+  if (bw < K3_COMPACT_MIN || bh < K3_COMPACT_MIN) return false;
+  // The compact window's outer box, in world units.
+  const pad = (K3_BAR_MIN_W - bw) / 2 + 6;
+  const l = b.x - pad / z, r = b.x + b.data.width + pad / z;
+  const t = b.y - (6 + K3_BAR_H + 4) / z, btm = b.y + b.data.height + 14 / z;
+  for (const o of store.boards) {
+    if (o.id === b.id) continue;
+    // The other board's art plus the room its own band and strip take.
+    const ol = o.x - 6 / z, or = o.x + o.data.width + 6 / z;
+    const ot = o.y - (6 + K3_BAR_H + 4) / z, ob = o.y + o.data.height + 14 / z;
+    if (l < or && r > ol && t < ob && btm > ot) return false;
+  }
+  return true;
+}
+
+/* Icon glyphs for keys drawn on the canvas: the same SVGs the CSS icons
+   mask with (public/icons/<set>/<name>.svg), turned into Path2D once per
+   set and name. Null while loading; the board redraws when it lands. */
+const k3Glyphs = new Map<string, {paths: Path2D[], vb: number, rule: CanvasFillRule, pixel: boolean} | null>();
+const iconSetDefault = useRuntimeConfig().public.iconSet as string;
+function k3Glyph(name: string) {
+  const set = document.documentElement.dataset.icons || iconSetDefault || 'mdi';
+  const key = `${set}/${name}`;
+  if (k3Glyphs.has(key)) return k3Glyphs.get(key);
+  k3Glyphs.set(key, null);
+  fetch(`/icons/${key}.svg`).then(r => r.text()).then(svg => {
+    const vb = Number(svg.match(/viewBox="[\d.-]+ [\d.-]+ ([\d.]+)/)?.[1]) || 24;
+    const paths = [...svg.matchAll(/\sd="([^"]+)"/g)].map(m => new Path2D(m[1]));
+    k3Glyphs.set(key, {paths, vb, rule: /evenodd/.test(svg) ? 'evenodd' : 'nonzero', pixel: /crispEdges/.test(svg)});
+    scheduleDraw();
+  }).catch(() => {});
+  return null;
+}
+function k3DrawGlyph(c: CanvasRenderingContext2D, name: string, r: Rect4) {
+  const g = k3Glyph(name);
+  if (!g) return;
+  // Pixel icons fill the key's 16px face at a whole 2px a cell; vector ones
+  // sit at 14px with a pixel of room.
+  const size = g.pixel ? 16 : 14;
+  const x = r.x + (r.w - size) / 2, y = r.y + (r.h - size) / 2;
+  c.save();
+  c.translate(x, y);
+  c.scale(size / g.vb, size / g.vb);
+  for (const p of g.paths) c.fill(p, g.rule);
+  c.restore();
 }
 
 function drawK3BoardChrome(b: any, sx: number, sy: number, bw: number, bh: number, active: boolean): void {
@@ -3083,11 +3150,11 @@ function drawK3BoardChrome(b: any, sx: number, sy: number, bw: number, bh: numbe
   // A K3 window: 2px ink edge, 4px cream frame, the band 4 from the top and
   // 4 above the pixels, and a 12px strip under them holding the resize grip.
   // A compact window (art narrower than the band) is wider than its art:
-  // the room to the art's right is cream, and it has no grip (the resize
-  // dots sit on the art's own edge).
+  // the art sits centred, cream either side, and it has no grip (the
+  // resize dots sit on the art's own edge).
   const compact = ww > bw;
-  const aw = Math.round(bw);
-  const x = Math.round(sx), y = Math.round(sy), w = Math.round(ww), h = Math.round(bh);
+  const aw = Math.round(bw), ax = Math.round(sx);
+  const x = k3WinLeft(b, ax, ww), y = Math.round(sy), w = Math.round(ww), h = Math.round(bh);
   const ox = x - 6, oy = y - 6 - K3_BAR_H - 4;
   const ow = w + 12, oh = (y + h + 14) - oy;
   c.save();
@@ -3102,7 +3169,10 @@ function drawK3BoardChrome(b: any, sx: number, sy: number, bw: number, bh: numbe
   c.fillRect(ox + 2, y + h, ow - 4, 12);
   c.fillRect(ox + 2, y, 4, h);
   c.fillRect(x + w, y, 4, h);
-  if (compact) c.fillRect(x + aw, y, w - aw, h);
+  if (compact) {
+    c.fillRect(x, y, ax - x, h);
+    c.fillRect(ax + aw, y, x + w - ax - aw, h);
+  }
   // Notched corners, in the desk's colour.
   c.fillStyle = deskBg.value || EDITOR_BG;
   c.fillRect(ox, oy, 2, 2);
@@ -3146,24 +3216,11 @@ function drawK3BoardChrome(b: any, sx: number, sy: number, bw: number, bh: numbe
       c.fillStyle = K3_CREAM;
       c.fillRect(r.x + 2, r.y + 2, r.w - 4, r.h - 4);
     }
+    // The app's own icons (eye-cross, trash), in whichever icon set is on,
+    // so the keys match every other button. Drawn once their SVG is in.
     c.fillStyle = K3_INK;
-    // Hide: a pixel eye, struck through (14px glyph centred in the key).
-    const xr = {x: btns.close.x + 3, y: btns.close.y + 3};
-    c.fillRect(xr.x + 5, xr.y + 4, 4, 1);
-    c.fillRect(xr.x + 3, xr.y + 5, 2, 1);
-    c.fillRect(xr.x + 9, xr.y + 5, 2, 1);
-    c.fillRect(xr.x + 3, xr.y + 8, 2, 1);
-    c.fillRect(xr.x + 9, xr.y + 8, 2, 1);
-    c.fillRect(xr.x + 5, xr.y + 9, 4, 1);
-    c.fillRect(xr.x + 6, xr.y + 6, 2, 2);
-    for (let i = 0; i < 9; i++) c.fillRect(xr.x + 3 + i, xr.y + 11 - i, 1, 1);
-    // Trash: lid, then a can outline.
-    const tr = {x: btns.del.x + 3, y: btns.del.y + 3};
-    c.fillRect(tr.x + 3, tr.y + 3, 8, 2);
-    c.fillRect(tr.x + 6, tr.y + 2, 2, 1);
-    c.fillRect(tr.x + 4, tr.y + 6, 2, 5);
-    c.fillRect(tr.x + 8, tr.y + 6, 2, 5);
-    c.fillRect(tr.x + 4, tr.y + 10, 6, 1);
+    k3DrawGlyph(c, 'eye-cross', btns.close);
+    k3DrawGlyph(c, 'trash', btns.del);
   }
   c.restore();
 }
@@ -4234,27 +4291,12 @@ function afterExport() {
   exportedThisVisit = true
   sendToolUsage('export')
   try {
-    if (localStorage.getItem('feedback_asked')) return androidNudge()
+    if (localStorage.getItem('feedback_asked')) return
     localStorage.setItem('feedback_asked', '1')
   } catch {
     return
   }
   setTimeout(() => openFeedback('export'), 2500)
-}
-
-// The first export asks for feedback; a later one mentions the Android app,
-// once per device, so the two never stack.
-function androidNudge() {
-  try {
-    if (localStorage.getItem('android_export_nudge')) return
-    localStorage.setItem('android_export_nudge', '1')
-  } catch {
-    return
-  }
-  setTimeout(() => toast(t('c_AndroidApp.title'), {
-    description: t('c_AndroidApp.sub'),
-    action: {label: t('c_AndroidApp.get'), onClick: () => window.open(playUrl('export_done'), '_blank', 'noopener')},
-  }), 1500)
 }
 
 // People who draw and leave without exporting never saw the export prompt,
@@ -4315,7 +4357,7 @@ function sendToolUsage(trigger: string) {
 }
 
 function exportFailed(format: string, e: unknown) {
-  track('export_failed', {format, reason: failReason(e)})
+  track('export_failed', {format, reason: failReason(e), message: failMessage(e)})
   toast.error(t('c_PXEditor.exportFailed'))
 }
 
@@ -4358,7 +4400,7 @@ async function exportGif() {
     afterExport();
   } catch (e) {
     console.error(e);
-    track('export_failed', {format: 'gif', reason: failReason(e)});
+    track('export_failed', {format: 'gif', reason: failReason(e), message: failMessage(e)});
     toast.error(t('c_PXEditor.gifExportFailed'));
   }
 }
@@ -4382,7 +4424,7 @@ async function exportSpritesheet() {
     afterExport();
   } catch (e) {
     console.error(e);
-    track('export_failed', {format: 'spritesheet', reason: failReason(e)});
+    track('export_failed', {format: 'spritesheet', reason: failReason(e), message: failMessage(e)});
     toast.error(t('c_PXEditor.spritesheetExportFailed'));
   }
 }
@@ -4418,7 +4460,7 @@ async function exportGame() {
     afterExport();
   } catch (e) {
     console.error(e);
-    track('export_failed', {format: 'game', reason: failReason(e)});
+    track('export_failed', {format: 'game', reason: failReason(e), message: failMessage(e)});
     toast.error(t('c_PXEditor.gameExportFailed'));
   }
 }
@@ -4704,19 +4746,19 @@ function doRedo() {
    tools, the rarer tools behind "More". Eraser here is the transparent
    swatch (as the E key), so Brush brings back the colour it replaced. */
 const dockMore = ref(false)
-// Android phones also get a one-line "Get the Android app" bar on the dock,
-// closed for good with its x.
-const APP_BAR_KEY = 'editor_app_bar_closed'
-const dockAppBar = ref(false)
-onMounted(() => {
-  try { dockAppBar.value = /Android/i.test(navigator.userAgent) && !localStorage.getItem(APP_BAR_KEY) } catch { dockAppBar.value = false }
-})
-function closeAppBar() {
-  dockAppBar.value = false
-  try { localStorage.setItem(APP_BAR_KEY, '1') } catch {  }
-}
 let dockLastColor = 0
 const PAINT_TOOLS = ['brush', 'iso-line', 'bucket', 'stamp']
+// Pixels are markRaw, so isBlank() alone is not reactive: read it again on
+// every step saved (history is a new array each time), undo/redo and board
+// switch.
+const boardBlank = computed(() => {
+  void store.history; void store.historyIndex; void store.activeBoardId
+  return store.isBlank()
+})
+function openGenerator() {
+  track('generator_open', {source: 'editor', blank: boardBlank.value})
+  navigateTo(localePath({path: '/generator', query: {from: 'editor'}}))
+}
 function dockBrush() {
   if (store.currentColorIndex < 0) store.useColor(Math.min(dockLastColor, Math.max(0, editorData.value.colors.length - 1)))
   store.setTool('brush')
@@ -4748,10 +4790,33 @@ function addColourAndEdit() {
   nextTick(() => curColorInput.value?.click())
 }
 let dockColorTimer: ReturnType<typeof setTimeout> | null = null
+// The colour in hand picks the colour to draw with next; it does not repaint
+// the art. Pixels point at palette slots, so editing a slot that is already
+// on the canvas recoloured every pixel in it ("changing a palette colour
+// changes the whole picture", ru). The first change of an opened picker
+// copies such a slot to a new swatch and edits that; recolouring the art
+// stays in the palette's Edit mode.
+let forkReady = false
+let forkToldOnce = false
+function onColorPickerOpen() {
+  forkReady = true
+}
 function onDockColor(e: Event) {
   const v = (e.target as HTMLInputElement).value
-  const i = store.currentColorIndex
+  let i = store.currentColorIndex
   if (!v || i < 0) return
+  if (forkReady) {
+    forkReady = false
+    if ((store.colorUsage()[i] ?? 0) > 0) {
+      editorData.value.colors.push(editorData.value.colors[i]!)
+      i = editorData.value.colors.length - 1
+      store.useColor(i)
+      if (!forkToldOnce) {
+        forkToldOnce = true
+        toast.info(t('c_PXEditor.colorForked'))
+      }
+    }
+  }
   editorData.value.colors[i] = v.toUpperCase()
   if (dockColorTimer) clearTimeout(dockColorTimer)
   dockColorTimer = setTimeout(() => store.saveState(), 300)
@@ -4808,7 +4873,7 @@ watch(
 </script>
 
 <template>
-  <div ref="editorRoot" class="editor" :class="{'mdock-app': k3 && dockAppBar}" :style="{'--editor-width': EDITOR_SIZE + 'px','--editor-minimap-size': MINIMAP_SIZE + 'px'}">
+  <div ref="editorRoot" class="editor" :style="{'--editor-width': EDITOR_SIZE + 'px','--editor-minimap-size': MINIMAP_SIZE + 'px'}">
 
     <Teleport to="#k3-head" :disabled="!k3 || isFullscreen || !k3Mounted">
     <div class="editor-toolbar">
@@ -4840,6 +4905,9 @@ watch(
               </button>
               <button class="file-menu-item" @click="openBasePicker">
                 <span class="icon icon-stamp"/><span>{{ $t('c_PXEditor.startFromBase') }}</span>
+              </button>
+              <button class="file-menu-item" @click="openGenerator">
+                <span class="icon icon-auto-fix"/><span>{{ $t('c_CommandPalette.generateWithAi') }}</span>
               </button>
               <div class="file-menu-sep"/>
               <button class="file-menu-item" @click="onImportFiles">
@@ -5291,6 +5359,47 @@ watch(
       </div>
       </div>
       <div class="toolbar-end">
+        <!-- On a blank board, a way to have it drawn from a prompt: a third
+             of the feedback notes were prompts typed into the feedback box. -->
+        <ui-tooltip v-if="boardBlank" :text="$t('c_PXEditor.generateTip')">
+          <button class="publish-toolbar-btn tm-publish tm-ghost" :aria-label="$t('c_CommandPalette.generateWithAi')" @click="openGenerator">
+            <span class="icon icon-auto-fix"/>
+            <span class="tm-publish-label">{{ $t('nav.generator') }}</span>
+          </button>
+        </ui-tooltip>
+        <!-- Export in plain sight: people looked for it under File for
+             minutes, or took the Converter in the sidebar for it. -->
+        <ui-dropdown-menu position="right" :label="$t('c_PXEditor.export')">
+          <button class="publish-toolbar-btn tm-publish tm-ghost" :aria-label="$t('c_PXEditor.export')">
+            <span class="icon icon-download"/>
+            <span class="tm-publish-label">{{ $t('c_PXEditor.export') }}</span>
+          </button>
+          <template #menu>
+            <div class="file-menu">
+              <button class="file-menu-item" @click="exportFile('png')">
+                <span class="icon icon-download"/><span>{{ $t('common.downloadPng') }}</span>
+              </button>
+              <button class="file-menu-item" @click="exportFile('svg')">
+                <span class="icon icon-download"/><span>{{ $t('c_PXEditor.downloadSvg') }}</span>
+              </button>
+              <button class="file-menu-item" @click="exportFile('json')">
+                <span class="icon icon-download"/><span>{{ $t('c_PXEditor.downloadJson') }}</span>
+              </button>
+              <template v-if="store.isAnimated">
+                <div class="file-menu-sep"/>
+                <button class="file-menu-item" @click="exportGif">
+                  <span class="icon icon-download"/><span>{{ $t('c_PXEditor.downloadGifAnimated') }}</span>
+                </button>
+                <button class="file-menu-item" @click="exportSpritesheet">
+                  <span class="icon icon-download"/><span>{{ $t('c_PXEditor.downloadSpritesheet') }}</span>
+                </button>
+                <button class="file-menu-item" @click="exportGame">
+                  <span class="icon icon-download"/><span>{{ $t('c_PXEditor.exportForGameSheetJson') }}</span>
+                </button>
+              </template>
+            </div>
+          </template>
+        </ui-dropdown-menu>
         <ui-tooltip :text="$t('c_PXEditor.publishShareYourWorkAutosavesAs')">
           <button class="publish-toolbar-btn tm-publish" :aria-label="$t('c_PXEditor.publishAndShare')" @click="openPublish">
             <span class="icon icon-earth"/>
@@ -5308,8 +5417,15 @@ watch(
         <template v-if="k3" #chip><span class="icon" :class="toolChipIcon"/></template>
         <div class="tools tools-rail no-scrollbar">
           <ui-tooltip :text="$t('c_PXEditor.brushB')">
-            <Square :aria-label="$t('c_PXEditor.brush')" @click="store.setTool('brush')" :class="{ active: store.currentTool === 'brush' }">
+            <Square :aria-label="$t('c_PXEditor.brush')" @click="dockBrush" :class="{ active: store.currentTool === 'brush' && store.currentColorIndex >= 0 }">
               <span class="icon icon-pencil"/>
+            </Square>
+          </ui-tooltip>
+          <!-- The eraser was only the first swatch of the palette; three
+               people wrote in that they could not find one. -->
+          <ui-tooltip :text="$t('c_PXEditor.eraserE')">
+            <Square :aria-label="$t('c_Palette.eraser')" @click="dockEraser" :class="{ active: (store.currentTool === 'brush' || store.currentTool === 'iso-line') && store.currentColorIndex < 0 }">
+              <span class="icon icon-eraser"/>
             </Square>
           </ui-tooltip>
           <ui-tooltip :text="$t('c_PXEditor.isoLineL')">
@@ -5505,6 +5621,7 @@ watch(
                   class="k3-colour-cur-input"
                   :value="chipColor"
                   :aria-label="$t('c_PXEditor.clickChangeColor')"
+                  @click="onColorPickerOpen"
                   @input="onDockColor"
               >
             </label>
@@ -5543,7 +5660,7 @@ watch(
                   class="widget-ctl-btn"
                   :class="{active: paletteModify}"
                   @click="paletteRef?.toggleModify()"
-                  :title="$t('c_PXEditor.toggleEditMode')"
+                  :title="$t('c_PXEditor.editRecolorsArt')"
               >
                 <span class="icon icon-adjust"/>
                 <span>{{ $t('common.edit') }}</span>
@@ -5560,7 +5677,7 @@ watch(
               </button>
             </div>
           </template>
-          <editor-palette ref="paletteRef" v-model:modify="paletteModify" v-model:merge="paletteMerge"/>
+          <editor-palette ref="paletteRef" v-model:modify="paletteModify" v-model:merge="paletteMerge" @add="k3 ? addColourAndEdit() : paletteRef?.addColor()"/>
         </Widget>
       </div>
 
@@ -5759,17 +5876,6 @@ watch(
         </div>
       </div>
 
-      <div v-if="dockAppBar" class="mdock-app-bar">
-        <span class="icon icon-android" aria-hidden="true"/>
-        <a :href="playUrl('editor_dock')" target="_blank" rel="noopener" class="mdock-app-link">
-          <strong>{{ $t('c_AndroidApp.title') }}</strong>
-          <span>{{ $t('c_AndroidApp.install') }}</span>
-        </a>
-        <button type="button" class="mdock-app-x" :aria-label="$t('common.close')" :title="$t('common.close')" @click="closeAppBar">
-          <span class="icon icon-close"/>
-        </button>
-      </div>
-
       <div class="mdock-colors">
         <label
             class="mdock-cur"
@@ -5784,6 +5890,7 @@ watch(
               class="mdock-cur-input"
               :value="chipColor"
               :aria-label="$t('c_PXEditor.mdockEditColor')"
+              @click="onColorPickerOpen"
               @input="onDockColor"
           >
           <span v-else class="icon icon-eraser"/>
@@ -5966,12 +6073,6 @@ watch(
                   <span>{{ $t('common.download') }}</span>
                 </button>
               </div>
-              <!-- The app, as one more way out of the modal: same row as the
-                   share buttons above, not a card of its own. -->
-              <a :href="playUrl('publish_done')" target="_blank" rel="noopener" class="social-btn">
-                <img src="/images/google-play.svg" alt="Google Play" class="social-btn-img">
-                <span>{{ $t('c_AndroidApp.get') }}</span>
-              </a>
               <NuxtLinkLocale
                   :to="`/art/${editorData.id_string}`"
                   class="btn primary wide"
@@ -6039,6 +6140,12 @@ watch(
             </span>
             <button v-if="onbRefImage" class="onb-ref-clear" @click="onbRefImage = null">
               <span class="icon icon-trash"/>
+            </button>
+            <!-- Or skip drawing it by hand: a third of the feedback notes
+                 were prompts asking us to draw something. -->
+            <button v-else class="onb-ref-btn" :title="$t('c_PXEditor.generateTip')" @click="openGenerator">
+              <span class="icon icon-auto-fix"/>
+              <span>{{ $t('c_CommandPalette.generateWithAi') }}</span>
             </button>
           </div>
         </div>

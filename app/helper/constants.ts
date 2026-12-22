@@ -7,10 +7,13 @@ export const PALETTE_THEMES = [
     'Cream', 'Coffee', 'Wedding', 'Christmas', 'Halloween',
 ] as const
 
+// Sixteen to start with, the editor's 16-colour preset: dark and light,
+// skin and wood tones beside the brights. Eight pure primaries drew
+// "too few colours" (zh, ru) in the feedback box.
 export const DEFAULT_COLORS = [
-    "#000000", "#ffffff", "#ff0000", "#00ff00",
-    "#ffff00", "#ff00ff", "#00ffff", "#ffa500"
-].map(x => x.toUpperCase());
+    '#000000', '#1D2B53', '#7E2553', '#008751', '#AB5236', '#5F574F', '#C2C3C7', '#FFF1E8',
+    '#FF004D', '#FFA300', '#FFEC27', '#00E436', '#29ADFF', '#83769C', '#FF77A8', '#FFCCAA',
+];
 
 export const DEFAULT_LAYERS = [{
     name: 'Layer 1',

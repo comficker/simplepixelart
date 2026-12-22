@@ -3082,6 +3082,7 @@ export const useEditor = defineStore('editor', () => {
         consumeRenderDirty,
         markFullRedraw,
         history,
+        historyIndex,
         load,
         flipSelectionHorizontal,
         flipSelectionVertical,

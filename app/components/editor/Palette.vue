@@ -4,6 +4,9 @@ import {debounce} from "~/helper/utils";
 const store = useEditor()
 
 const isModify = defineModel<boolean>('modify', {default: false})
+// A "+" at the end of the swatches: the editor decides what adding means
+// (on the K3 desk it also opens the colour editor on the new swatch).
+const emit = defineEmits<{ add: [] }>()
 
 const wrapperRef = ref<HTMLElement | null>(null)
 watch(() => store.pickedColorIndex, (idx) => {
@@ -140,6 +143,15 @@ defineExpose({addColor, toggleModify, removeColor, toggleMerge})
               :title="color"
               @click="store.useColor(index)"
           />
+          <button
+              type="button"
+              class="item add-item"
+              :aria-label="$t('c_PXEditor.addColor')"
+              :title="$t('c_PXEditor.addColor')"
+              @click="emit('add')"
+          >
+            <span class="icon icon-plus"/>
+          </button>
         </template>
         <template v-else-if="!isMerge">
           <input
@@ -292,6 +304,13 @@ input.item {
 
 .tool-item.active {
   color: var(--primary);
+}
+
+.add-item {
+  border: 1px dashed var(--border);
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
 }
 
 .palette .item {
