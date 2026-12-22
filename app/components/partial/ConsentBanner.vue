@@ -1,61 +1,28 @@
 <script setup lang="ts">
-import {asksForConsent, CONSENT_KEY as STORAGE_KEY} from '~/helper/consent'
-
-const config = useRuntimeConfig()
-const adsEnabled = config.public.adsEnabled !== false
-
-const visible = ref(false)
-
-function applyConsent(granted: boolean) {
-  const w = window as any
-  if (typeof w.gtag !== 'function') {
-    w.dataLayer = w.dataLayer || []
-    w.gtag = function () { w.dataLayer.push(arguments) }
-  }
-  const state = granted ? 'granted' : 'denied'
-  w.gtag('consent', 'update', {
-    ad_storage: state,
-    ad_user_data: state,
-    ad_personalization: state,
-    analytics_storage: state,
-  })
-}
-
-function persist(choice: 'accepted' | 'rejected') {
-  try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify({choice, ts: Date.now()}))
-  } catch {}
-}
-
-function accept() {
-  applyConsent(true)
-  persist('accepted')
-  visible.value = false
-}
-
-function reject() {
-  applyConsent(false)
-  persist('rejected')
-  visible.value = false
-}
+const adsEnabled = useRuntimeConfig().public.adsEnabled !== false
+const {open, choose, restore, googleAsks} = useConsent()
 
 onMounted(() => {
-  if (!adsEnabled) return
-  try {
-    const raw = localStorage.getItem(STORAGE_KEY)
-    if (raw) {
-      const saved = JSON.parse(raw)
-      applyConsent(saved.choice === 'accepted')
-      return
-    }
-  } catch {}
-  visible.value = asksForConsent()
+  if (adsEnabled) restore()
 })
+
+// Google's message asks the same question: when it turns up with the ad
+// script, ours steps back.
+let poll: ReturnType<typeof setInterval> | undefined
+watch(open, (shown) => {
+  clearInterval(poll)
+  if (shown && import.meta.client) {
+    poll = setInterval(() => {
+      if (googleAsks()) open.value = false
+    }, 500)
+  }
+})
+onBeforeUnmount(() => clearInterval(poll))
 </script>
 
 <template>
   <Transition name="consent">
-    <div v-if="visible" class="consent" role="dialog" aria-live="polite" :aria-label="$t('c_ConsentBanner.cookieConsent')">
+    <div v-if="open" class="consent" role="dialog" aria-live="polite" :aria-label="$t('c_ConsentBanner.cookieConsent')">
       <div class="consent-inner">
         <div class="consent-text">
           <strong>{{ $t('c_ConsentBanner.weUseCookies') }}</strong>
@@ -63,8 +30,8 @@ onMounted(() => {
           </span>
         </div>
         <div class="consent-actions">
-          <button type="button" class="btn" @click="reject">{{ $t('c_ConsentBanner.reject') }}</button>
-          <button type="button" class="btn primary" @click="accept">{{ $t('c_ConsentBanner.acceptAll') }}</button>
+          <button type="button" class="btn" @click="choose(false)">{{ $t('c_ConsentBanner.reject') }}</button>
+          <button type="button" class="btn" @click="choose(true)">{{ $t('c_ConsentBanner.acceptAll') }}</button>
         </div>
       </div>
     </div>
@@ -153,6 +120,34 @@ onMounted(() => {
   }
   .consent-actions {
     justify-content: flex-end;
+  }
+}
+
+/* The tools' canvases, palettes and prompt boxes reach the foot of the screen
+   and do not scroll; the README column on the right does. */
+@media (min-width: 1024px) {
+  .consent {
+    left: auto;
+  }
+
+  .consent-inner {
+    max-width: 336px;
+  }
+
+  .consent-actions {
+    flex: 1;
+  }
+
+  .consent-actions .btn {
+    flex: 1;
+    justify-content: center;
+  }
+}
+
+/* The phone editor's colours and tools sit at the foot: stay above them. */
+@media (max-width: 767px) {
+  :global(body:has(.k3-mdock) .consent) {
+    bottom: 116px;
   }
 }
 

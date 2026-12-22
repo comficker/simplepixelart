@@ -3485,5 +3485,20 @@
     "mCraftP": "Una cuadrícula de píxeles también es un esquema de manualidades: cada píxel es una cuenta, una puntada o un cuadrito. Limita la paleta a los colores que de verdad tienes, comprueba el ancho y el alto en píxeles antes de empezar y exporta un PNG grande para imprimirlo y contar sobre él.",
     "mPrintH": "Láminas, pegatinas y camisetas",
     "mPrintP": "Las imprentas reescalan las imágenes pequeñas y las emborronan, así que nunca subas un PNG de 32×32. Exporta a 16× o 32×, o en SVG, que se ve nítido a cualquier tamaño y es lo que esperan los plotters de corte y los grabadores láser."
+  },
+  "p_privacy": {
+    "cookieSettings": "Configuración de cookies",
+    "consentTitle": "Consentimiento de cookies",
+    "consentWho": "Si la zona horaria de tu navegador está en el EEE, el Reino Unido o Suiza, te preguntamos antes de usar cookies de publicidad y analítica, y permanecen desactivadas hasta que las aceptes. En los demás lugares están activadas por defecto.",
+    "consentChange": "Tu elección se guarda en tu navegador. Puedes cambiarla cuando quieras, estés donde estés:",
+    "rightsTitle": "Tus derechos en la UE y el Reino Unido",
+    "rightsIntro": "Si vives en la UE, el EEE o el Reino Unido, puedes:",
+    "rightsAccess": "Acceder: preguntar qué datos personales tuyos guardamos y obtener una copia.",
+    "rightsCorrect": "Corregir: pedirnos que corrijamos datos erróneos, o editar tú mismo tu nombre, nombre de usuario y biografía en",
+    "rightsCorrectLink": "Ajustes",
+    "rightsDelete": "Eliminar: pedirnos que eliminemos tu cuenta y los datos vinculados a ella.",
+    "rightsWithdraw": "Retirar el consentimiento: usa el botón Configuración de cookies de arriba. Al elegir Rechazar también se borran las cookies de Google Analytics y Google Ads que este sitio ya haya creado.",
+    "rightsObject": "Oponerte o reclamar: oponerte al uso que hacemos de tus datos o reclamar ante la autoridad de protección de datos de tu país.",
+    "rightsHow": "Para ejercer cualquiera de estos derechos, escribe a"
   }
 }

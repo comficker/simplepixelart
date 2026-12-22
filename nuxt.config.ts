@@ -1,3 +1,4 @@
+import {CONSENT_KEY, CONSENT_ZONES} from './app/helper/consent';
 import {LOCALES as SITE_LOCALES} from './app/helper/locales';
 import {MERGED_TAGS} from './app/helper/thin-tags';
 
@@ -225,16 +226,25 @@ export default defineNuxtConfig({
                 // the EEA, the UK and Switzerland, where consent comes first;
                 // granted elsewhere. Denied everywhere hid ~65% of visits from
                 // GA after 2026-09-26 (Search Console clicks rose meanwhile).
-                // ConsentBanner asks in the same regions.
+                // ConsentBanner asks in the same regions. Google tells the
+                // region by IP and the banner by time zone, so whoever the
+                // banner asks is denied here too, wherever their IP is. A saved
+                // choice wins, and is read here so no Google tag runs before it.
                 {
                     innerHTML: `
                       window.dataLayer = window.dataLayer || [];
                       function gtag(){dataLayer.push(arguments);}
+                      var deny = true;
+                      try {
+                        var saved = JSON.parse(localStorage.getItem('${CONSENT_KEY}') || 'null');
+                        deny = saved ? saved.choice !== 'accepted' : ${CONSENT_ZONES}.test(Intl.DateTimeFormat().resolvedOptions().timeZone || '');
+                      } catch (e) {}
+                      var base = deny ? 'denied' : 'granted';
                       gtag('consent', 'default', {
-                        'ad_storage': 'granted',
-                        'ad_user_data': 'granted',
-                        'ad_personalization': 'granted',
-                        'analytics_storage': 'granted',
+                        'ad_storage': base,
+                        'ad_user_data': base,
+                        'ad_personalization': base,
+                        'analytics_storage': base,
                         'functionality_storage': 'granted',
                         'security_storage': 'granted'
                       });

@@ -3477,5 +3477,20 @@
     "mCraftP": "Siatka pikseli to też gotowy schemat rękodzielniczy: każdy piksel to jeden koralik, krzyżyk albo oczko. Ogranicz paletę do kolorów, które naprawdę masz, przed startem sprawdź szerokość i wysokość w pikselach, a potem wyeksportuj duży PNG do wydruku i liczenia.",
     "mPrintH": "Wydruki, naklejki i koszulki",
     "mPrintP": "Drukarnie przeskalowują małe obrazki i je rozmywają, więc nigdy nie wysyłaj PNG w rozmiarze 32×32. Eksportuj w 16× lub 32× albo do SVG, który pozostaje ostry w każdym rozmiarze i jest formatem, jakiego oczekują ploterki tnące i grawerki laserowe."
+  },
+  "p_privacy": {
+    "cookieSettings": "Ustawienia plików cookie",
+    "consentTitle": "Zgoda na pliki cookie",
+    "consentWho": "Jeśli strefa czasowa Twojej przeglądarki leży w EOG, Wielkiej Brytanii lub Szwajcarii, pytamy o zgodę przed użyciem reklamowych i analitycznych plików cookie i pozostają one wyłączone, dopóki ich nie zaakceptujesz. W innych miejscach są domyślnie włączone.",
+    "consentChange": "Twój wybór jest zapisywany w przeglądarce. Możesz go zmienić w każdej chwili, gdziekolwiek jesteś:",
+    "rightsTitle": "Twoje prawa w UE i Wielkiej Brytanii",
+    "rightsIntro": "Jeśli mieszkasz w UE, EOG lub Wielkiej Brytanii, możesz skorzystać z tych praw:",
+    "rightsAccess": "Dostęp: zapytaj, jakie Twoje dane osobowe przechowujemy, i otrzymaj ich kopię.",
+    "rightsCorrect": "Poprawianie: poproś nas o poprawienie błędnych danych albo samodzielnie zmień imię, nazwę użytkownika i opis w sekcji",
+    "rightsCorrectLink": "Ustawienia",
+    "rightsDelete": "Usunięcie: poproś nas o usunięcie konta i powiązanych z nim danych.",
+    "rightsWithdraw": "Wycofanie zgody: użyj przycisku Ustawienia plików cookie powyżej. Wybranie Odrzuć usuwa też pliki cookie Google Analytics i Google Ads zapisane wcześniej przez tę stronę.",
+    "rightsObject": "Sprzeciw lub skarga: sprzeciw się temu, jak używamy Twoich danych, albo złóż skargę do krajowego organu ochrony danych.",
+    "rightsHow": "Aby skorzystać z tych praw, napisz na adres"
   }
 }

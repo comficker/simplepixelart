@@ -30,6 +30,7 @@ const askAi = computed(() => {
       <NuxtLinkLocale to="/guidelines">{{ $t('common.guidelines') }}</NuxtLinkLocale>
       <NuxtLinkLocale to="/privacy">{{ $t('c_FooterBar.privacy') }}</NuxtLinkLocale>
       <NuxtLinkLocale to="/terms">{{ $t('c_FooterBar.terms') }}</NuxtLinkLocale>
+      <NuxtLinkLocale to="/dmca">{{ $t('common.dmca') }}</NuxtLinkLocale>
     </nav>
     <div class="footer-end">
       <div class="footer-ai">

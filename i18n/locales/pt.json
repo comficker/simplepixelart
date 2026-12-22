@@ -3485,5 +3485,20 @@
     "mCraftP": "Uma grade de pixels também é um gráfico de artesanato: cada pixel é uma miçanga, um ponto ou um quadradinho. Limite a paleta às cores que você realmente tem, confira a largura e a altura em pixels antes de começar e exporte um PNG grande para imprimir e ir contando.",
     "mPrintH": "Pôsteres, adesivos e camisetas",
     "mPrintP": "Gráficas redimensionam imagens pequenas e elas ficam borradas, então nunca envie um PNG de 32×32. Exporte em 16× ou 32×, ou em SVG, que fica nítido em qualquer tamanho e é o formato que plotters de recorte e gravadoras a laser esperam."
+  },
+  "p_privacy": {
+    "cookieSettings": "Configurações de cookies",
+    "consentTitle": "Consentimento de cookies",
+    "consentWho": "Se o fuso horário do seu navegador for do EEE, do Reino Unido ou da Suíça, perguntamos antes de usar cookies de publicidade e análise, e eles ficam desativados até você aceitar. Em outros lugares, ficam ativados por padrão.",
+    "consentChange": "Sua escolha fica salva no navegador. Você pode mudá-la quando quiser, onde quer que esteja:",
+    "rightsTitle": "Seus direitos na UE e no Reino Unido",
+    "rightsIntro": "Se você mora na UE, no EEE ou no Reino Unido, pode:",
+    "rightsAccess": "Acessar: perguntar quais dados pessoais seus nós guardamos e receber uma cópia.",
+    "rightsCorrect": "Corrigir: pedir que corrijamos dados errados, ou editar você mesmo seu nome, nome de usuário e bio em",
+    "rightsCorrectLink": "Configurações",
+    "rightsDelete": "Excluir: pedir que excluamos sua conta e os dados ligados a ela.",
+    "rightsWithdraw": "Retirar o consentimento: use o botão Configurações de cookies acima. Escolher Rejeitar também remove os cookies do Google Analytics e do Google Ads já criados por este site.",
+    "rightsObject": "Opor-se ou reclamar: opor-se ao uso que fazemos dos seus dados ou reclamar à autoridade de proteção de dados do seu país.",
+    "rightsHow": "Para exercer qualquer um desses direitos, escreva para"
   }
 }

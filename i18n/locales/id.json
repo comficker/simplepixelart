@@ -3477,5 +3477,20 @@
     "mCraftP": "Grid piksel juga bisa jadi pola kerajinan: setiap piksel adalah satu manik, satu tusukan, atau satu kotak. Batasi palet ke warna yang benar-benar kamu punya, cek lebar dan tinggi dalam piksel sebelum mulai, lalu ekspor PNG berukuran besar untuk dicetak dan dihitung.",
     "mPrintH": "Cetakan, stiker, dan kaos",
     "mPrintP": "Percetakan akan memperbesar gambar kecil sehingga hasilnya buram, jadi jangan pernah mengunggah PNG 32×32. Ekspor di 16× atau 32×, atau sebagai SVG yang tetap tajam di ukuran berapa pun dan memang format yang dibutuhkan mesin cutting dan laser engraver."
+  },
+  "p_privacy": {
+    "cookieSettings": "Pengaturan cookie",
+    "consentTitle": "Persetujuan cookie",
+    "consentWho": "Jika zona waktu browsermu berada di EEA, Inggris Raya, atau Swiss, kami bertanya dulu sebelum memakai cookie iklan dan analitik, dan cookie itu tetap nonaktif sampai kamu menerimanya. Di tempat lain, cookie tersebut aktif secara default.",
+    "consentChange": "Pilihanmu disimpan di browser. Kamu bisa mengubahnya kapan saja, di mana pun kamu berada:",
+    "rightsTitle": "Hakmu di Uni Eropa dan Inggris Raya",
+    "rightsIntro": "Jika kamu tinggal di Uni Eropa, EEA, atau Inggris Raya, kamu bisa:",
+    "rightsAccess": "Mengakses: menanyakan data pribadi apa yang kami simpan tentangmu dan meminta salinannya.",
+    "rightsCorrect": "Memperbaiki: meminta kami membetulkan data yang salah, atau mengubah sendiri nama, nama pengguna, dan biomu di",
+    "rightsCorrectLink": "Pengaturan",
+    "rightsDelete": "Menghapus: meminta kami menghapus akunmu dan data yang terkait dengannya.",
+    "rightsWithdraw": "Menarik persetujuan: pakai tombol Pengaturan cookie di atas. Memilih Tolak juga menghapus cookie Google Analytics dan Google Ads yang sudah dibuat situs ini.",
+    "rightsObject": "Menolak atau mengadu: menolak cara kami memakai datamu, atau mengadu ke otoritas perlindungan data setempat.",
+    "rightsHow": "Untuk memakai hak-hak ini, kirim email ke"
   }
 }

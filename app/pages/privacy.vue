@@ -6,12 +6,14 @@ useCustomSeoMeta({
   keywords: "privacy policy, simplepixelart privacy, data protection",
   canonical: "https://simplepixelart.com/privacy",
 });
+
+const {openSettings} = useConsent()
 </script>
 
 <template>
   <div class="page prose">
     <h1>Privacy Policy</h1>
-    <p class="page-meta">Last updated: April 2026</p>
+    <p class="page-meta">Last updated: December 2026</p>
     <p>This Privacy Policy describes how SimplePixelArt.com ("we", "us", or "our") collects, uses, and shares information when you use our website at <strong>simplepixelart.com</strong>.</p>
 
     <h2>Information We Collect</h2>
@@ -38,9 +40,21 @@ useCustomSeoMeta({
       <li>You may also opt out at <a href="https://www.aboutads.info" target="_blank" rel="noopener noreferrer">aboutads.info</a>.</li>
     </ul>
 
-    <h2>Consent & EEA/UK Users</h2>
-    <p>We use Google's Consent Mode v2. On your first visit you'll see a cookie banner asking whether to accept or reject advertising and analytics cookies. Until you make a choice, ad storage, ad personalization, ad user data, and analytics storage are denied by default.</p>
-    <p>Your choice is stored in your browser. To change it at any time, clear the <code>sp_consent_v1</code> entry in your browser's local storage (or clear site data for simplepixelart.com) — the banner will reappear on the next visit.</p>
+    <h2>{{ $t('p_privacy.consentTitle') }}</h2>
+    <p>{{ $t('p_privacy.consentWho') }}</p>
+    <p>{{ $t('p_privacy.consentChange') }}</p>
+    <button type="button" class="btn" @click="openSettings">{{ $t('p_privacy.cookieSettings') }}</button>
+
+    <h2>{{ $t('p_privacy.rightsTitle') }}</h2>
+    <p>{{ $t('p_privacy.rightsIntro') }}</p>
+    <ul>
+      <li>{{ $t('p_privacy.rightsAccess') }}</li>
+      <li>{{ $t('p_privacy.rightsCorrect') }} <NuxtLinkLocale to="/settings">{{ $t('p_privacy.rightsCorrectLink') }}</NuxtLinkLocale></li>
+      <li>{{ $t('p_privacy.rightsDelete') }}</li>
+      <li>{{ $t('p_privacy.rightsWithdraw') }}</li>
+      <li>{{ $t('p_privacy.rightsObject') }}</li>
+    </ul>
+    <p>{{ $t('p_privacy.rightsHow') }} <a href="mailto:comficker@gmail.com?subject=Privacy%20Request">comficker@gmail.com</a></p>
 
     <h2>Third-Party Services</h2>
     <ul>

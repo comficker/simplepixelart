@@ -3529,5 +3529,20 @@
     "mCraftP": "A pixel grid is also a craft chart: each pixel is one bead, stitch or square. Keep the palette to the colors you actually own, check the width and height in pixels before you start, and export a large PNG to print and count from.",
     "mPrintH": "Prints, stickers and shirts",
     "mPrintP": "Print shops resample small images and blur them, so never upload a 32×32 PNG. Export at 16× or 32×, or as SVG, which stays sharp at any size and is what cutting machines and laser engravers expect."
+  },
+  "p_privacy": {
+    "cookieSettings": "Cookie settings",
+    "consentTitle": "Cookie consent",
+    "consentWho": "If your browser's time zone is in the EEA, the UK or Switzerland, we ask before using advertising and analytics cookies, and they stay off until you accept. Elsewhere they are on by default.",
+    "consentChange": "Your choice is stored in your browser. You can change it at any time, wherever you are:",
+    "rightsTitle": "Your rights in the EU and UK",
+    "rightsIntro": "If you live in the EU, the EEA or the UK, you can:",
+    "rightsAccess": "Access: ask what personal data we hold about you and get a copy.",
+    "rightsCorrect": "Correct: ask us to fix wrong data, or edit your name, username and bio yourself in",
+    "rightsCorrectLink": "Settings",
+    "rightsDelete": "Delete: ask us to delete your account and the data tied to it.",
+    "rightsWithdraw": "Withdraw consent: use the Cookie settings button above. Choosing Reject also removes the Google Analytics and Google Ads cookies already set by this site.",
+    "rightsObject": "Object or complain: object to how we use your data, or complain to your local data protection authority.",
+    "rightsHow": "To use any of these rights, email"
   }
 }
