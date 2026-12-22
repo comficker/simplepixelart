@@ -23,7 +23,7 @@ const askAi = computed(() => {
 <template>
   <div class="footer-left">
     <nav class="footer-links" :aria-label="$t('c_FooterBar.footer')">
-      <NuxtLinkLocale to="/learn/how-to-make-pixel-art">{{ $t('c_FooterBar.tutorial') }}</NuxtLinkLocale>
+      <NuxtLink to="/learn/how-to-make-pixel-art">{{ $t('c_FooterBar.tutorial') }}</NuxtLink>
       <NuxtLinkLocale to="/compare">{{ $t('c_FooterBar.compare') }}</NuxtLinkLocale>
       <NuxtLinkLocale to="/contact">{{ $t('c_FooterBar.contact') }}</NuxtLinkLocale>
       <span class="footer-sep" aria-hidden="true"/>

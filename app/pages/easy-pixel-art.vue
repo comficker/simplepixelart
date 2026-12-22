@@ -289,7 +289,7 @@ useCustomSeoMeta({
             </tbody>
           </table>
         </div>
-        <p>That is 20 outline squares, 20 red squares and 2 white ones. Once it works, try the same steps on a strawberry at 10×10: a red shape that narrows to a point at the bottom, four green leaf squares across the top row and yellow seeds where the white highlight was. The full method for bigger pieces is in the <NuxtLink to="/learn/how-to-make-pixel-art">how to make pixel art</NuxtLink> tutorial.</p>
+        <p>That is 18 outline squares, 20 red squares and 2 white ones. Once it works, try the same steps on a strawberry at 10×10: a red shape that narrows to a point at the bottom, four green leaf squares across the top row and yellow seeds where the white highlight was. The full method for bigger pieces is in the <NuxtLink to="/learn/how-to-make-pixel-art">how to make pixel art</NuxtLink> tutorial.</p>
 
         <h2>Easy pixel art grid: planning the squares</h2>
         <h3>Easy pixel art with a grid on paper</h3>

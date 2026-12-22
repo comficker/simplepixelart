@@ -16,7 +16,7 @@ const steps = [
   {name: 'Add in-between frames', text: 'Duplicate a frame in the timeline under the canvas and change only what moves. Onion skin shows the previous frame in red and the next one in blue.'},
   {name: 'Set the timing', text: 'Each frame starts at 100 ms. Type a new duration in the Frame field to hold a pose longer, or turn on all-frames mode to change every frame at once.'},
   {name: 'Tag the loops', text: 'If one file holds several animations, tag each frame range (idle, walk, attack) and pick forward, reverse or ping-pong playback.'},
-  {name: 'Export', text: 'Download an animated GIF to share, or a sprite sheet with JSON for Unity, Godot or Phaser.'},
+  {name: 'Export', text: 'Download an animated GIF to share, or a sprite sheet for Unity, Godot or Phaser, with an Aseprite-format JSON that Phaser reads directly.'},
 ]
 const faq = [
   {q: 'How do I make a pixel art animation?', a: 'Draw one frame, duplicate it, and change only the moving parts. A walk cycle usually needs 4 to 8 frames; an idle loop 2 to 4.'},

@@ -1,5 +1,4 @@
 <script setup lang="ts">
-const {locale, defaultLocale} = useI18n()
 
 const PAGE_URL = 'https://simplepixelart.com/learn/how-to-make-pixel-art'
 const IMG = '/images/learn/how-to-make-pixel-art'
@@ -29,16 +28,13 @@ const faq = [
   {q: 'Can I turn a photo into pixel art?', a: 'Yes, as a starting point. Run it through an image to pixel art converter at a small size, then redraw the outline and reduce the colors by hand. Converted art without cleanup almost always looks noisy.'},
 ]
 
-// Written in English only: the other locales point Google back here rather
-// than serving the same English text under /ja/, /ko/ and so on.
-const translated = computed(() => locale.value === defaultLocale)
 
 useCustomSeoMeta({
   title: TITLE,
   description: DESC,
   keywords: 'how to make pixel art, pixel art tutorial, how to do pixel art, pixel art for beginners, pixel art shading, how to draw pixel art, pixel art steps, beginner pixel art',
   canonical: PAGE_URL,
-  robots: () => translated.value ? 'index, follow' : 'noindex, follow',
+  untranslated: true,
   ogType: 'article',
   ogImage: `https://simplepixelart.com${IMG}/cover-1000x420.png`,
   script: [

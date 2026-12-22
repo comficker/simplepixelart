@@ -22,9 +22,9 @@ const faq = [
   {q: 'Can I turn a sprite sheet into a GIF?', a: 'Yes. Use File › Import sprite strip, set the number of columns and rows, then File › Download GIF (animated).'},
   {q: 'My GIF is enlarged — will the frames be blurry?', a: 'No. The importer measures the pixel grid in the first frame and reads every frame back at its real size, so a 16×16 sprite saved at 8× imports as 16×16.'},
   {q: 'Are there limits?', a: 'Up to 64 frames per GIF. A GIF wider or taller than 256 pixels after its pixel grid is read back is treated as a photo and imported as a single still image.'},
-  {q: 'Which browsers work?', a: 'Reading animated GIFs uses the browser’s ImageDecoder, which Chrome, Edge and other Chromium-based browsers support. In a browser without it, the GIF opens as one still frame.'},
+  {q: 'Which browsers work?', a: 'Reading animated GIFs uses the browser’s ImageDecoder, which current Chrome, Edge and Firefox support. In a browser without it, the GIF opens as one still frame.'},
   {q: 'Can I use the sheet in Godot, Unity or Phaser?', a: 'Yes. Use the PNG sheet with an AnimatedSprite2D in Godot, slice it in Unity’s Sprite Editor, or load the sheet + JSON in Phaser and other engines that read the Aseprite JSON format.'},
-  {q: 'Can I combine several GIFs into one sprite sheet?', a: 'Yes. Pick all the files at once in File › Import files…; they become the frames of one animation in the order you picked them, up to 64 frames in total. Tag each range (idle, walk) before exporting so the JSON keeps them apart.'},
+  {q: 'Can I combine several GIFs into one sprite sheet?', a: 'Yes. Pick all the files at once in File › Import files… and choose As frames; they become the frames of one animation in the order you picked them, up to 64 frames in total. The default, As boards, opens each file on its own board. Tag each range (idle, walk) before exporting so the JSON keeps them apart.'},
   {q: 'Why is the downloaded sprite sheet bigger than my GIF?', a: 'Download spritesheet enlarges the frames for viewing: about 320 pixels on the longest side of each frame, between 1× and 16×. For a game use Export for game, which writes the sheet at 1×, one PNG pixel per art pixel.'},
 ]
 </script>
@@ -79,7 +79,7 @@ const faq = [
     <p>GIF transparency is all or nothing: a pixel is either fully see-through or fully colored. Pixels with almost no opacity are read as empty, and everything else becomes a solid pixel of its color. If the GIF was made with a background color instead of transparency, the background comes in as pixels; erase it in all-frames mode, where every stroke of the eraser applies to all frames at once.</p>
 
     <h2>Limits and browser support</h2>
-    <p>Reading frames uses the browser’s ImageDecoder, available in Chrome, Edge and other Chromium-based browsers. Without it, the GIF opens as one still image. Up to 64 frames are read; later frames are dropped. A GIF whose frames are larger than about one megapixel, or whose art is still wider or taller than 256 pixels after the grid is read back, is footage rather than sprite art and is imported as a single still. For a video clip or a photo GIF, pixelate a frame with the <NuxtLink to="/converter">image to pixel art converter</NuxtLink> instead.</p>
+    <p>Reading frames uses the browser’s ImageDecoder, available in current Chrome, Edge and Firefox. Without it, the GIF opens as one still image. Up to 64 frames are read; later frames are dropped. A GIF whose frames are larger than about one megapixel, or whose art is still wider or taller than 256 pixels after the grid is read back, is footage rather than sprite art and is imported as a single still. For a video clip or a photo GIF, pixelate a frame with the <NuxtLink to="/converter">image to pixel art converter</NuxtLink> instead.</p>
 
     <h2>Export options</h2>
     <p>Once the frames are in, the File menu shows three animation exports. They differ in scale, file count and what they keep:</p>

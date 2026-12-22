@@ -13,7 +13,7 @@ const features = [
   'Horizontal and vertical mirror drawing for symmetric characters',
   'Layers and custom palettes, or one of 3,000+ palettes from the library',
   'Frames, onion skin and frame tags (idle, walk, attack) for animated sprites',
-  'Export a PNG, a sprite sheet, or a sheet + JSON for Phaser, Unity and Godot',
+  'Export a PNG, a sprite sheet, or a sheet + Aseprite-format JSON for Phaser',
 ]
 const steps = [
   {name: 'Pick a size', text: 'The canvas opens at 32×32 with the 16-color PICO-8 palette. Switch to 16×16 for a classic retro sprite from the canvas settings at any time.'},
@@ -25,7 +25,7 @@ const steps = [
 const faq = [
   {q: 'Is the sprite maker free?', a: 'Yes. It runs in your browser with no sign-up and no watermark; an account only adds cloud saving.'},
   {q: 'What size should a game sprite be?', a: 'Most pixel art games use 16×16 or 32×32 sprites. Smaller sprites are faster to draw and read well at a distance; 64×64 suits bosses and portraits. Keep every character in one game on the same grid so they match on screen.'},
-  {q: 'Can I use the sprites in Unity, Godot or Phaser?', a: 'Yes. "Export for game" saves the sprite sheet plus a JSON file with frame durations and tags in the Aseprite format those engines import. Set the texture filter to point or nearest so the pixels stay sharp.'},
+  {q: 'Can I use the sprites in Unity, Godot or Phaser?', a: 'Yes. Unity and Godot take the sprite sheet PNG and slice it by cell size. Phaser can also read the JSON from "Export for game", which is in the Aseprite format with frame durations and tags. Set the texture filter to point or nearest so the pixels stay sharp.'},
   {q: 'How many frames does a sprite animation need?', a: 'An idle loop works with 2 to 4 frames, a walk cycle with 4 to 8, and an attack with 3 to 6. The editor holds up to 64 frames per sprite.'},
   {q: 'Can I make a sprite from a picture?', a: 'Yes. Pixelate the picture with the image to pixel art converter, open the result here and clean it up by hand; converted art almost always needs a pass to fix the outline and reduce colors.'},
   {q: 'Can I make a whole tileset?', a: 'Yes. The tileset editor builds terrain tiles with the same tools, and the tilemap editor lays them out as a level.'},
@@ -48,7 +48,7 @@ const faq = [
       :preset="preset"
   >
     <h1>Sprite Maker: Create 2D Pixel Art Sprites</h1>
-    <p>Create sprites for your game right here: the canvas above is a full pixel art editor. It opens as an empty 32×32 grid with the 16-color PICO-8 palette, so you can start drawing a character straight away, animate it frame by frame, and export a sprite sheet your engine can read. Free, in the browser, no sign-up.</p>
+    <p>Create sprites for your game right here: the canvas above is a full pixel art editor. On a first visit it opens as an empty 32×32 grid with the 16-color PICO-8 palette (a drawing you left in progress opens instead), so you can start drawing a character straight away, animate it frame by frame, and export a sprite sheet your engine can read. Free, in the browser, no sign-up.</p>
 
     <h2>What is a sprite?</h2>
     <p>A sprite is a small 2D image that moves around in a game: the player, an enemy, a coin, a bullet. In pixel art games each sprite sits on a fixed grid such as 16×16 or 32×32 pixels, with a transparent background so it can be drawn over any level. An animated sprite is a set of those images, one per frame, usually stored side by side in a single file called a sprite sheet.</p>

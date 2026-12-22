@@ -17,7 +17,6 @@ const props = defineProps<{
 }>()
 
 const store = useEditor()
-const {locale, defaultLocale} = useI18n()
 const url = `https://simplepixelart.com${props.path}`
 
 useCustomSeoMeta({
@@ -25,7 +24,7 @@ useCustomSeoMeta({
   description: props.description,
   keywords: props.keywords,
   canonical: url,
-  robots: () => locale.value === defaultLocale ? 'index, follow' : 'noindex, follow',
+  untranslated: true,
   script: [{
     type: 'application/ld+json',
     innerHTML: JSON.stringify({
@@ -50,14 +49,7 @@ useCustomSeoMeta({
         {
           '@type': 'FAQPage',
           mainEntity: props.faq.map(f => ({'@type': 'Question', name: f.q, acceptedAnswer: {'@type': 'Answer', text: f.a}})),
-        },
-        {
-          '@type': 'BreadcrumbList',
-          itemListElement: [
-            {'@type': 'ListItem', position: 1, name: 'Home', item: 'https://simplepixelart.com/'},
-            {'@type': 'ListItem', position: 2, name: props.appName, item: url},
-          ],
-        },
+        }
       ],
     }),
   }],

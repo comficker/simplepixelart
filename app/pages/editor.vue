@@ -122,7 +122,7 @@ useCustomSeoMeta({
         <span class="badge"><span>{{ $t('p_editor.signup') }}</span><span class="v">{{ $t('p_editor.none') }}</span></span>
         <span class="badge"><span>{{ $t('p_editor.runsIn') }}</span><span class="v">{{ $t('p_editor.browser') }}</span></span>
         <span class="badge"><span>{{ $t('p_editor.export') }}</span><span class="v">{{ $t('common.png') }}</span></span>
-        <span class="badge"><span>{{ $t('p_editor.canvas') }}</span><span class="v">8×8–64×64</span></span>
+        <span class="badge"><span>{{ $t('p_editor.canvas') }}</span><span class="v">8×8–128×128</span></span>
       </div>
       <p>
         {{ $t('p_editor.simplepixelartIsAFreeBrowserBased') }} <strong>{{ $t('p_editor.pixelArtMaker2') }}</strong> {{ $t('p_editor.noInstallationAndNoAccountRequired') }} <NuxtLinkLocale to="/easy-pixel-art">{{ $t('p_editor.easyPixelArt') }}</NuxtLinkLocale> {{ $t('p_editor.onASmallGrid') }} </p>
