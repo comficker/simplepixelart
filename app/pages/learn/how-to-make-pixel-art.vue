@@ -3,8 +3,10 @@ const {locale, defaultLocale} = useI18n()
 
 const PAGE_URL = 'https://simplepixelart.com/learn/how-to-make-pixel-art'
 const IMG = '/images/learn/how-to-make-pixel-art'
-const TITLE = "How to Make Pixel Art: A Beginner's Workflow That Works"
-const DESC = 'Pick a tiny canvas, limit your colors, then go silhouette → outline → flat colors → details. A step-by-step pixel art tutorial with a real 18×18 sprite.'
+// "how to make pixel art" and "pixel art tutorial" (GSC 90d to 19/12/2026:
+// position 40 and 46) lead the title.
+const TITLE = "How to Make Pixel Art: Step-by-Step Tutorial"
+const DESC = 'How to make pixel art in 7 steps: pick a tiny canvas, limit your colors, then silhouette, outline, flat colors and details. A beginner pixel art tutorial with a real 18×18 sprite.'
 
 const steps = [
   {name: 'Pick a tiny canvas', text: 'Start on 16×16 or smaller: every pixel is a clear decision and you finish before you lose motivation.'},
@@ -61,14 +63,14 @@ useCustomSeoMeta({
 <template>
   <article class="page prose learn">
     <p class="page-meta">Pixel art tutorial</p>
-    <h1>How to make pixel art</h1>
+    <h1>How to make pixel art: a step-by-step tutorial</h1>
     <p>
       Most people who try pixel art for the first time open a 256×256 canvas, pick 40 colors and give up an hour
       later. The trick is the opposite: start smaller than feels reasonable and use fewer colors than feels possible.
     </p>
     <p>
-      Below is a workflow for small game sprites, shown on an 18×18 cat. It works the same for characters, items
-      and icons.
+      This pixel art tutorial walks through how to make pixel art in seven steps, shown on an 18×18 cat. It works
+      the same for characters, items and icons, and every step can be done in a free online editor.
     </p>
     <figure>
       <img :src="`${IMG}/steps.png`" alt="Four steps of a pixel art cat: silhouette, outline, flat colors, details" width="1014" height="316">

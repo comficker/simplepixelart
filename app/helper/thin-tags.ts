@@ -444,6 +444,20 @@ export const MERGED_TAGS: Record<string, string> = {
   // "cat pixel art" ranked #12 on the one-piece cat-pixel page while /arts/cat
   // holds 38 pieces (GSC 90d to 19/12/2026).
   'cat-pixel': 'cat',
+  // Numbered copies of a tag (made when a title clashed): 1-6 pieces each,
+  // splitting the search for the same word. They 301 to the main tag.
+  'christmas-1861': 'christmas',
+  'halloween-804': 'halloween',
+  'luffy-836': 'luffy',
+  'meme-1298': 'meme',
+  'minecraft-1303': 'minecraft',
+  'penguin-795': 'penguin',
+  'werewolf-1689': 'werewolf',
+  'yokaidungeon-1866': 'yokaidungeon',
+  // The other way round: the plain slug is gone (404) and only the numbered
+  // tag holds the art. /pt/arts/panda still ranked for "panda pixel art".
+  panda: 'panda-1616',
+  'dragon-ball': 'dragon-ball-229',
 }
 
 /** A tag named for a canvas size (32x32, 32x32-236, 64px): /arts/size-NxN

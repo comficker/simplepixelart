@@ -25,6 +25,7 @@ const askAi = computed(() => {
        "Ask AI" shortcuts, then the copyright closing the bar. -->
   <div class="footer-left">
     <nav class="footer-links" :aria-label="$t('c_FooterBar.footer')">
+      <NuxtLinkLocale to="/learn/how-to-make-pixel-art">{{ $t('c_FooterBar.tutorial') }}</NuxtLinkLocale>
       <NuxtLinkLocale to="/compare">{{ $t('c_FooterBar.compare') }}</NuxtLinkLocale>
       <NuxtLinkLocale to="/contact">{{ $t('c_FooterBar.contact') }}</NuxtLinkLocale>
       <span class="footer-sep" aria-hidden="true"/>

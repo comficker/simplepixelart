@@ -3,7 +3,7 @@
 // <style src> file made the build scope it to one of them, so its rules
 // matched nothing on the other two.
 import '~/assets/css/k3-editor.css'
-const {t} = useI18n()
+const {t, locale} = useI18n()
 const localHtml = useLocalHtml()
 const store = useEditor()
 const route = useRoute()
@@ -112,7 +112,7 @@ useCustomSeoMeta({
     </template>
 
     <template #doc>
-      <h1>{{ $t('p_editor.pixelArtMaker') }}</h1>
+      <h1>{{ $te('p_editor.h1', locale) ? $t('p_editor.h1') : $t('p_editor.pixelArtMaker') }}</h1>
       <div class="readme-badges">
         <span class="badge"><span>{{ $t('p_editor.price') }}</span><span class="v ok">{{ $t('p_editor.free') }}</span></span>
         <span class="badge"><span>{{ $t('p_editor.signup') }}</span><span class="v">{{ $t('p_editor.none') }}</span></span>

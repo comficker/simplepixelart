@@ -243,7 +243,8 @@
     "compare": "Compare",
     "askAi": "Ask AI",
     "askAiWith": "Open in {name}",
-    "askAiPrompt": "I'd like to make pixel art. Read {llms}, ask me what I want to make, then walk me through the quickest way to do it in SimplePixelArt. I'll start here: {url}"
+    "askAiPrompt": "I'd like to make pixel art. Read {llms}, ask me what I want to make, then walk me through the quickest way to do it in SimplePixelArt. I'll start here: {url}",
+    "tutorial": "Pixel art tutorial"
   },
   "c_Header": {
     "openCommandPaletteThemesNavigation": "Open command palette (themes, navigation, more)"
@@ -1351,7 +1352,7 @@
     "lSprite": "Sprite maker",
     "lCbn": "Color by number",
     "lEasy": "Easy pixel art ideas",
-    "h1": "Image to Pixel Art Converter — Turn Any Photo into Pixel Art",
+    "h1": "Picture to Pixel Art Converter — Turn Any Image or Photo into Pixel Art",
     "faq7q": "How do I convert a photo to pixel art?",
     "faq7a": "<p>Drop the photo onto the converter, keep <strong>Auto</strong> or pick a grid size, and choose how many colors to keep. The preview updates as you go. When it looks right, click <strong>Open in Editor</strong> to touch it up and save a PNG.</p>",
     "faq8q": "Can I make 16×16, 32×32 or 64×64 pixel art from an image?",
@@ -1441,7 +1442,7 @@
     "colorPalettes": "Color palettes",
     "convertAnImageThenCleanIt": "— convert an image, then clean it up by hand to see how a piece is built.",
     "eachOfTheseHasRealPieces": "Each of these has real pieces you can open, remix, and recolor — the fastest way to learn the grid.",
-    "easyPixelArt": "Easy Pixel Art",
+    "easyPixelArt": "Easy Pixel Art Grids",
     "everyPieceOpensInTheEditor": "— every piece opens in the editor as a starting point.",
     "faq0a": "<p>An 8×8 or 12×12 grid with three colors. Hearts, mushrooms, swords, apples and simple faces all read well at that size, which is why they are the classic first subjects. Start from an existing piece in the <a href=\"/arts/size-8x8\">8×8 gallery</a> and change the colors — remixing teaches the grid faster than an empty canvas.</p>",
     "faq0q": "What is the easiest pixel art to start with?",
@@ -1473,8 +1474,8 @@
     "step3p": "One darker tone on the side away from your light source is enough. Mirror mode helps for faces and symmetric objects: draw half, get the other half free.",
     "theEasiestCanvasSizes": "The easiest canvas sizes",
     "whereToGoNext": "Where to go next",
-    "seoTitle": "Easy Pixel Art for Beginners",
-    "seoDescription": "Easy pixel art for beginners: start on an 8×8 grid with three colors. A step-by-step method, the easiest canvas sizes and a free online editor.",
+    "seoTitle": "Easy Pixel Art Grids & Mini Ideas for Beginners",
+    "seoDescription": "Easy pixel art grids for beginners: mini 8×8 to 16×16 ideas with three colors to copy square by square, a step-by-step method and a free online editor.",
     "ideasH": "Easy pixel art ideas to copy",
     "ideasP": "Hand-pixelled pieces on grids from 8×8 to 16×16, most liked first. Open one to see it pixel by pixel, or press Draw this to start from it in the editor and change whatever you like.",
     "drawThis": "Draw this",
@@ -1530,7 +1531,8 @@
     "faq5q": "Does the pixel art maker work on a phone or tablet?",
     "faq5a": "<p>Yes. It runs in mobile browsers on Android and iPhone: tap to place pixels, pinch to zoom, two fingers to pan. Your work saves in the browser as you go. On Android there is also a free app (Google Play).</p>",
     "faq6q": "Can I export an animated GIF or a sprite sheet?",
-    "faq6a": "<p>Yes. Add animation frames, then export the animation as a GIF or as a sprite sheet PNG with every frame in a row, ready for a game engine. Single images export as PNG at 1× or scaled up so they stay sharp.</p>"
+    "faq6a": "<p>Yes. Add animation frames, then export the animation as a GIF or as a sprite sheet PNG with every frame in a row, ready for a game engine. Single images export as PNG at 1× or scaled up so they stay sharp.</p>",
+    "h1": "Pixel Art Maker Online"
   },
   "p_generator": {
     "aPhotoHoldsUpBetterAt": "A photo holds up better at 64+",
@@ -1690,13 +1692,13 @@
     "free": "free",
     "heroTagline": "Browse, remix and draw pixel art — free, in your browser. Sprites, tilesets and tilemaps export to Godot, Unity and Phaser.",
     "whatYouCanDo": "What you can do",
-    "can1": "<strong>Draw from scratch</strong> in the <a href=\"/editor\">pixel art maker</a>, from 8×8 to 64×64.",
-    "can2": "<strong>Convert a picture</strong> to pixel art with the <a href=\"/converter\">image to pixel art converter</a>.",
+    "can1": "<strong>Draw from scratch</strong> in the <a href=\"/editor\">online pixel art maker</a>, from 8×8 to 64×64, or describe a sprite to the <a href=\"/generator\">AI pixel art generator</a>.",
+    "can2": "<strong>Convert a picture</strong> to pixel art with the <a href=\"/converter\">picture to pixel art converter</a>.",
     "can3": "<strong>Remix any piece</strong> from the <a href=\"/arts\">gallery</a>, or start from a <a href=\"/palettes\">color palette</a>.",
     "can4": "<strong>Animate</strong> frame by frame and export GIFs or sprite sheets.",
     "can5": "<strong>Build game assets</strong> — <a href=\"/tilesets/editor\">tilesets</a> and <a href=\"/tilemaps/editor\">tilemaps</a> for Godot, Unity and Phaser.",
     "can6": "<strong>Join the <a href=\"/challenges\">weekly challenge</a></strong> and share what you make.",
-    "newToPixelArtLine": "Start with these <a href=\"/easy-pixel-art\">easy pixel art ideas</a> — small grids, three colors — or browse more <a href=\"/ideas\">pixel art ideas</a>, open the <a href=\"/editor\">pixel art maker</a> and make pixel art online for free, or unwind with <a href=\"/color-by-number\">pixel art color by number</a>.",
+    "newToPixelArtLine": "Start with these <a href=\"/easy-pixel-art\">easy pixel art grids</a> — small grids, three colors — follow the <a href=\"/learn/how-to-make-pixel-art\">pixel art tutorial</a>, or browse more <a href=\"/ideas\">pixel art ideas</a>, then open the <a href=\"/editor\">pixel art maker</a> and make pixel art online for free, or unwind with <a href=\"/color-by-number\">pixel art color by number</a>.",
     "homeFacts": "Free · Easy pixel art ideas and an online maker",
     "newBlankCanvas": "New blank canvas",
     "newCreators": "New creators",
@@ -2618,23 +2620,23 @@
       "title": "Pixel Art Collections"
     },
     "converter": {
-      "description": "Free pixel art converter: turn any image or photo into pixel art with auto grid detection, 8×8 to 64×64 sizes, 4–64 color palettes, dithering and pixel cleanup.",
+      "description": "Turn any picture, image or photo into pixel art for free: auto grid detection, 8×8 to 64×64 sizes, 4–64 color palettes, dithering and pixel cleanup.",
       "keywords": "image to pixel art converter, convert image to pixel art, photo to pixel art, picture to pixel art, pixelate image",
-      "title": "Image to Pixel Art Converter: Free Grid & Palette"
+      "title": "Image & Picture to Pixel Art Converter (Free)"
     },
     "creators": {
       "description": "The pixel art creators publishing the most on SimplePixelArt.com, ranked by day, week, month and quarter.",
       "title": "Pixel Art Creators — Ranking"
     },
     "editor": {
-      "description": "Make pixel art online free — brushes, fill, layers, mirror mode and custom palettes, then export a PNG. No download, no signup, runs in your browser.",
+      "description": "Free pixel art maker and editor online: draw pixel art with brushes, fill, layers, mirror mode and palettes on any grid, then export a PNG. No download, no signup.",
       "keywords": "pixel art maker, pixel art editor, online pixel art, sprite editor, draw pixel art, free pixel art tool",
-      "title": "Pixel Art Maker — Free Online Editor"
+      "title": "Pixel Art Maker Online — Free Pixel Art Creator"
     },
     "generator": {
-      "description": "Describe a sprite and get editable pixel art. Pick 16×16 to 128×128, cap the palette, cut the background, then open the result in the editor.",
+      "description": "Free online AI pixel art generator: describe a sprite and get editable pixel art. Pick 16×16 to 128×128, cap the palette, cut the background, then open it in the editor.",
       "keywords": "ai pixel art generator, pixel art ai, text to pixel art, sprite generator, ai sprite maker",
-      "title": "AI Pixel Art Generator"
+      "title": "Pixel Art Generator — Free AI, Online"
     },
     "home": {
       "description": "Easy, simple pixel art ideas: 4,000+ free pieces by size and theme. Pick one and draw it in the free online pixel art maker, or start your own. No signup.",
