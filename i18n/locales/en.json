@@ -231,7 +231,9 @@
     "hard_mobile": "On my phone",
     "hard_finding": "Finding a tool",
     "hard_other": "Something else",
-    "sendFailed": "Couldn't send your feedback. Try again in a moment."
+    "sendFailed": "Couldn't send your feedback. Try again in a moment.",
+    "promptHint": "Want it drawn for you? The Generator turns a description into pixel art.",
+    "openGenerator": "Create it with the Generator"
   },
   "c_FooterBar": {
     "contact": "Contact",
@@ -583,7 +585,12 @@
     "mdockFlipX": "Flip ↔",
     "mdockFlipY": "Flip ↕",
     "mdockEditColor": "Tap to change this color",
-    "clickChangeColor": "Click to change this color"
+    "clickChangeColor": "Click to change this color",
+    "export": "Export",
+    "generateTip": "Describe it and let AI draw it",
+    "eraserE": "Eraser (E)",
+    "colorForked": "Added as a new colour, so your art keeps the old one. To recolour the art, use Edit.",
+    "editRecolorsArt": "Edit the palette: a colour changed here also changes on the art"
   },
   "c_Paginator": {},
   "c_Palette": {
@@ -1053,7 +1060,7 @@
   },
   "nav": {
     "challenges": "Challenges",
-    "converter": "Converter",
+    "converter": "Image to pixel art",
     "discovery": "Discovery",
     "draw": "Draw",
     "extract": "Extract",
@@ -1156,7 +1163,17 @@
     "otherSizes": "Other sizes",
     "view_mc-skin": "3D skin",
     "view_mc-block": "3D block",
-    "creatorLinks": "Links"
+    "creatorLinks": "Links",
+    "aboutUntitled": "This piece",
+    "aboutLead": "{name} is a {size} pixel art piece made of {pixels}.",
+    "colorCount": "1 color | {count} colors",
+    "aboutColors": "It uses {colors}.",
+    "aboutColorsPalette": "It uses {colors} from the {palette} palette.",
+    "aboutBy": "Drawn by {creator}.",
+    "aboutByRemixed": "Drawn by {creator} and remixed once. | Drawn by {creator} and remixed {count} times.",
+    "aboutTags": "Tagged {tags}.",
+    "aboutMore": "For more like it, browse {link}.",
+    "aboutRemix": "{link} in the free editor: recolor it, resize it or draw over it, and the original artist stays credited."
   },
   "p_arts": {
     "searchTags": "Search tags",
@@ -1691,8 +1708,9 @@
     "signup": "signup",
     "startAProject": "Start a project",
     "startDrawing": "Start drawing",
+    "pixelArtMaker": "Pixel art maker",
     "startFromAPreset": "Start from a preset —",
-    "strongSimplePixelArtStrongIs": "<strong>Simple Pixel Art</strong> is a free online pixel art maker for everyone — hobbyists, game developers, and complete beginners alike. Draw sprites from scratch, turn any photo into pixel art, or remix templates from the community library, then share or download your work. No installation, no account, no learning curve.",
+    "strongSimplePixelArtStrongIs": "<strong>Simple Pixel Art</strong> is a free place to find and make simple pixel art, for everyone — hobbyists, game developers, and complete beginners alike. Draw sprites from scratch, turn any photo into pixel art, or remix templates from the community library, then share or download your work. No installation, no account, no learning curve.",
     "thenMakeYourOwn": "then make your own.",
     "topCreators": "Top creators",
     "viewAll": "View all",

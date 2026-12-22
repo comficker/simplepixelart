@@ -220,7 +220,9 @@
     "hard_mobile": "スマホでの操作",
     "hard_finding": "ツールが見つからない",
     "hard_other": "その他",
-    "sendFailed": "送信できませんでした。少し待ってからもう一度お試しください。"
+    "sendFailed": "送信できませんでした。少し待ってからもう一度お試しください。",
+    "promptHint": "代わりに描いてほしいですか？ジェネレーターなら説明文からドット絵を作れます。",
+    "openGenerator": "ジェネレーターで作る"
   },
   "c_FooterBar": {
     "contact": "お問い合わせ",
@@ -569,7 +571,12 @@
     "mdockFlipX": "反転 ↔",
     "mdockFlipY": "反転 ↕",
     "mdockEditColor": "タップしてこの色を変更",
-    "clickChangeColor": "クリックしてこの色を変更"
+    "clickChangeColor": "クリックしてこの色を変更",
+    "export": "書き出し",
+    "generateTip": "説明するとAIが描きます",
+    "eraserE": "消しゴム (E)",
+    "colorForked": "新しい色として追加しました。絵は元の色のままです。絵の色を変えるには「編集」を使ってください。",
+    "editRecolorsArt": "パレットを編集：ここで変えた色は絵の上でも変わります"
   },
   "c_Palette": {
     "colorNHex": "色 {n}: {hex}",
@@ -1020,7 +1027,7 @@
   },
   "nav": {
     "challenges": "チャレンジ",
-    "converter": "変換",
+    "converter": "画像をドット絵に",
     "discovery": "さがす",
     "draw": "描く",
     "extract": "抽出",
@@ -1123,7 +1130,17 @@
     "otherSizes": "他のサイズ",
     "view_mc-skin": "3Dスキン",
     "view_mc-block": "3Dブロック",
-    "creatorLinks": "リンク"
+    "creatorLinks": "リンク",
+    "aboutUntitled": "この作品",
+    "aboutLead": "{name}は{size}のドット絵で、{pixels}でできています。",
+    "colorCount": "{count}色",
+    "aboutColors": "使っている色は{colors}です。",
+    "aboutColorsPalette": "{palette}パレットの{colors}を使っています。",
+    "aboutBy": "作者は{creator}です。",
+    "aboutByRemixed": "作者は{creator}で、{count}回リミックスされています。",
+    "aboutTags": "タグ：{tags}。",
+    "aboutMore": "似た作品は{link}で見られます。",
+    "aboutRemix": "無料エディターで{link}：色やサイズを変えたり上から描いたりでき、元の作者のクレジットは残ります。"
   },
   "p_arts": {
     "searchTags": "タグを検索",
@@ -1658,8 +1675,9 @@
     "signup": "登録",
     "startAProject": "制作を始める",
     "startDrawing": "描きはじめる",
+    "pixelArtMaker": "ドット絵メーカー",
     "startFromAPreset": "プリセットから始める —",
-    "strongSimplePixelArtStrongIs": "<strong>Simple Pixel Art</strong>は、誰でも使える無料のオンライン・ドット絵メーカーです。趣味の人も、ゲーム開発者も、まったくの初心者も。ゼロからスプライトを描き、写真をドット絵に変え、コミュニティのテンプレートをリミックスして、共有したりダウンロードしたりできます。インストール不要、アカウント不要、学習コストもありません。",
+    "strongSimplePixelArtStrongIs": "<strong>Simple Pixel Art</strong>は、シンプルなドット絵を見つけて作れる、誰でも使える無料のサイトです。趣味の人も、ゲーム開発者も、まったくの初心者も。ゼロからスプライトを描き、写真をドット絵に変え、コミュニティのテンプレートをリミックスして、共有したりダウンロードしたりできます。インストール不要、アカウント不要、学習コストもありません。",
     "thenMakeYourOwn": "自分のものを作ろう。",
     "topCreators": "人気クリエイター",
     "viewAll": "すべて見る",

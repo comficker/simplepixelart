@@ -1,3 +1,22 @@
+/* Micro 5 (OFL, Google Fonts), self-hosted: the pixel face for page titles and
+   the editor's window and board title bars (K3). Fetched only where used. Characters it lacks (Vietnamese tones, Cyrillic, CJK) fall back. */
+@font-face {
+    font-family: "Micro 5";
+    font-style: normal;
+    font-weight: 400;
+    font-display: swap;
+    src: url("/fonts/micro5-latin-ext.woff2") format("woff2");
+    unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+    font-family: "Micro 5";
+    font-style: normal;
+    font-weight: 400;
+    font-display: swap;
+    src: url("/fonts/micro5-latin.woff2") format("woff2");
+    unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
 /* Geist variable font (SIL OFL 1.1), self-hosted; same subsets as Google Fonts. */
 @font-face {
     font-family: "Geist";
@@ -142,11 +161,11 @@ a {
     /* Three icon sizes: beside a small label, inside a control, in a toolbar.
        Fixed, not derived from the spacing scale, so re-spacing the app does
        not resize every glyph. */
-    /* 16 / 16 / 24: the icons are pixel art on an 8x8 grid, and only a whole
-       number of screen pixels per cell (2 or 3) keeps them sharp. The editor
-       uses the large size for every glyph. */
-    --icon-xs: 0.5rem; /* 8px: one pixel per icon cell */
-    --icon-sm: 1rem;
+    /* Sized for the default set (MDI, 24-unit vector glyphs); the pixel set
+       overrides them (html[data-icons="pixel"] below). The editor uses the
+       large size for every glyph. */
+    --icon-xs: 0.75rem;
+    --icon-sm: 0.875rem;
     --icon-md: 1rem;
     --icon-lg: 1.5rem;
     --bar-h: 48px;
@@ -187,6 +206,13 @@ a {
     --text-2xl: 1.625rem;
     --text-3xl: 2rem;
     --text-4xl: 2.5rem;
+}
+
+/* The pixel icon set (?icons=pixel) is drawn on an 8x8 grid: only a whole
+   number of screen pixels per cell keeps it sharp, so 8 / 16 / 16 / 24. */
+html[data-icons="pixel"] {
+    --icon-xs: 0.5rem;
+    --icon-sm: 1rem;
 }
 
 [data-theme="light"] {
@@ -2029,9 +2055,18 @@ html.editor-fullscreen .editor .canvas-col > .widget:not(:first-child) {
 
 .screen-title {
     margin: 0;
-    font-family: var(--font-display);
-    font-size: var(--text-3xl);
-    font-weight: 800;
+    /* The pixel face, as the editor's title bars. Micro 5's capitals are
+       under half the em, so it runs larger than the old 2rem; its one
+       weight, no faux bold. Characters it lacks fall back to the site face. */
+    font-family: "Micro 5", var(--font-display);
+    font-size: var(--text-4xl);
+    font-weight: 400;
+    line-height: 1;
+    letter-spacing: 0;
+    /* Capitals, like the editor's title bars, with a hard drop shadow (no
+       blur) so the pixel face reads as a sprite. */
+    text-transform: uppercase;
+    text-shadow: 2px 2px 0 color-mix(in oklab, currentColor 22%, transparent);
 }
 
 .screen-desc {
@@ -3077,6 +3112,8 @@ canvas.iso-line { cursor: crosshair; }
 }
 
 .fit-label {
+    /* CJK labels may break between any two characters. */
+    white-space: nowrap;
     font-size: var(--text-2xs);
     font-weight: 800;
     letter-spacing: 0.04em;
@@ -4052,6 +4089,21 @@ html.editor-fullscreen .consent {
 @media (hover: hover) and (pointer: fine) {
     .publish-toolbar-btn:hover {
         background: var(--secondary);
+    }
+}
+
+/* Export / Generator beside Publish: the same button, quieter, so Publish
+   stays the one filled action. */
+.publish-toolbar-btn.tm-ghost {
+    background: var(--surface-2);
+    color: var(--foreground);
+    box-shadow: none;
+    position: static;
+}
+
+@media (hover: hover) and (pointer: fine) {
+    .publish-toolbar-btn.tm-ghost:hover {
+        background: var(--border);
     }
 }
 

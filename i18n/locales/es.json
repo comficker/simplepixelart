@@ -220,7 +220,9 @@
     "hard_mobile": "En el móvil",
     "hard_finding": "Encontrar una herramienta",
     "hard_other": "Otra cosa",
-    "sendFailed": "No se pudo enviar tu comentario. Inténtalo de nuevo en un momento."
+    "sendFailed": "No se pudo enviar tu comentario. Inténtalo de nuevo en un momento.",
+    "promptHint": "¿Quieres que lo dibujemos? El Generador convierte una descripción en pixel art.",
+    "openGenerator": "Crearlo con el Generador"
   },
   "c_FooterBar": {
     "contact": "Contacto",
@@ -569,7 +571,12 @@
     "mdockFlipX": "Voltear ↔",
     "mdockFlipY": "Voltear ↕",
     "mdockEditColor": "Toca para cambiar este color",
-    "clickChangeColor": "Haz clic para cambiar este color"
+    "clickChangeColor": "Haz clic para cambiar este color",
+    "export": "Exportar",
+    "generateTip": "Descríbelo y deja que la IA lo dibuje",
+    "eraserE": "Borrador (E)",
+    "colorForked": "Se añadió como color nuevo; tu dibujo conserva el anterior. Para cambiarlo en el dibujo, usa Editar.",
+    "editRecolorsArt": "Editar la paleta: un color cambiado aquí también cambia en el dibujo"
   },
   "c_Palette": {
     "colorNHex": "Color {n}: {hex}",
@@ -1020,7 +1027,7 @@
   },
   "nav": {
     "challenges": "Retos",
-    "converter": "Conversor",
+    "converter": "Imagen a pixel art",
     "discovery": "Explorar",
     "draw": "Dibujar",
     "extract": "Extraer",
@@ -1123,7 +1130,17 @@
     "otherSizes": "Otros tamaños",
     "view_mc-skin": "Skin 3D",
     "view_mc-block": "Bloque 3D",
-    "creatorLinks": "Enlaces"
+    "creatorLinks": "Enlaces",
+    "aboutUntitled": "Esta obra",
+    "aboutLead": "{name} es un pixel art de {size} hecho con {pixels}.",
+    "colorCount": "1 color | {count} colores",
+    "aboutColors": "Usa {colors}.",
+    "aboutColorsPalette": "Usa {colors} de la paleta {palette}.",
+    "aboutBy": "Dibujado por {creator}.",
+    "aboutByRemixed": "Dibujado por {creator} y remezclado una vez. | Dibujado por {creator} y remezclado {count} veces.",
+    "aboutTags": "Etiquetas: {tags}.",
+    "aboutMore": "Para ver más parecidos, explora {link}.",
+    "aboutRemix": "{link} en el editor gratuito: cambia los colores, el tamaño o dibuja encima; el artista original sigue con el crédito."
   },
   "p_arts": {
     "searchTags": "Buscar etiquetas",
@@ -1658,8 +1675,9 @@
     "signup": "registro",
     "startAProject": "Empieza un proyecto",
     "startDrawing": "Empezar a dibujar",
+    "pixelArtMaker": "Creador de pixel art",
     "startFromAPreset": "Empieza desde un ajuste —",
-    "strongSimplePixelArtStrongIs": "<strong>Simple Pixel Art</strong> es un creador de pixel art online y gratuito para todo el mundo: aficionados, desarrolladores de videojuegos y quienes empiezan de cero. Dibuja sprites desde el principio, convierte cualquier foto en pixel art o remezcla plantillas de la biblioteca de la comunidad, y luego comparte o descarga tu trabajo. Sin instalación, sin cuenta y sin curva de aprendizaje.",
+    "strongSimplePixelArtStrongIs": "<strong>Simple Pixel Art</strong> es un sitio gratuito para encontrar y crear pixel art sencillo, para todo el mundo: aficionados, desarrolladores de videojuegos y quienes empiezan de cero. Dibuja sprites desde el principio, convierte cualquier foto en pixel art o remezcla plantillas de la biblioteca de la comunidad, y luego comparte o descarga tu trabajo. Sin instalación, sin cuenta y sin curva de aprendizaje.",
     "thenMakeYourOwn": "y haz el tuyo.",
     "topCreators": "Creadores destacados",
     "viewAll": "Ver todo",

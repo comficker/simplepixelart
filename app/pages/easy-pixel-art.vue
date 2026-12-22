@@ -63,6 +63,25 @@ useCustomSeoMeta({
     innerHTML: JSON.stringify({
       '@context': 'https://schema.org',
       '@graph': [
+        // The pieces on the page, for image search: each an ImageObject
+        // with its own page and creator.
+        ...(ideas.value?.results?.length ? [{
+          '@type': 'ImageGallery',
+          name: t('p_easy-pixel-art.easyPixelArt'),
+          url: 'https://simplepixelart.com/easy-pixel-art',
+          image: ideas.value.results.map(a => ({
+            '@type': 'ImageObject',
+            contentUrl: artImage(a),
+            name: artAlt(a.name, t('c_Card.pixelArtArtwork'), a),
+            url: `https://simplepixelart.com/art/${a.id_string}`,
+            width: a.width,
+            height: a.height,
+            ...(a.creator?.username ? {creator: {'@type': 'Person', name: a.creator.username}} : {}),
+            creditText: a.creator?.username || 'SimplePixelArt',
+            copyrightNotice: a.creator?.username || 'SimplePixelArt',
+            acquireLicensePage: `https://simplepixelart.com/art/${a.id_string}`,
+          })),
+        }] : []),
         {
           '@type': 'HowTo',
           name: 'How to make easy pixel art',
@@ -95,21 +114,18 @@ useCustomSeoMeta({
   <div class="page prose">
         <p class="page-meta">{{ $t('p_easy-pixel-art.beginnerGuide') }}</p>
     <h1>{{ $t('p_easy-pixel-art.easyPixelArt') }}</h1>
-    <p v-html="$t('p_easy-pixel-art.pixelArtGetsEasyTheMoment')"/>
-    <p>
-      <NuxtLinkLocale to="/editor?new=true" class="btn">{{ $t('p_easy-pixel-art.openTheEditor') }}</NuxtLinkLocale>
-    </p>
+    <p>{{ $t('p_easy-pixel-art.ideasP') }}</p>
 
+    <!-- The gallery first: people searching "easy pixel art" came to look at
+         pieces, so they open the page, before any how-to. -->
     <template v-if="ideas?.results?.length">
-      <h2>{{ $t('p_easy-pixel-art.ideasH') }}</h2>
-      <p>{{ $t('p_easy-pixel-art.ideasP') }}</p>
       <ul class="results easy-ideas">
-        <li v-for="a in ideas.results" :key="a.id">
+        <li v-for="(a, i) in ideas.results" :key="a.id">
           <NuxtLinkLocale :to="`/art/${a.id_string}`" class="card easy-idea">
             <img
                 :src="artImage(a)"
                 :alt="artAlt(a.name, $t('c_Card.pixelArtArtwork'), a)"
-                width="120" height="120" loading="lazy" decoding="async"
+                width="120" height="120" :loading="i < 6 ? 'eager' : 'lazy'" decoding="async"
             >
           </NuxtLinkLocale>
           <NuxtLinkLocale :to="`/editor?id=${a.id_string}`" rel="nofollow" class="easy-draw text-xs">
@@ -118,6 +134,13 @@ useCustomSeoMeta({
         </li>
       </ul>
     </template>
+
+    <p>
+      <NuxtLinkLocale to="/editor?new=true" class="btn">{{ $t('p_easy-pixel-art.openTheEditor') }}</NuxtLinkLocale>
+    </p>
+
+    <p v-html="$t('p_easy-pixel-art.pixelArtGetsEasyTheMoment')"/>
+
 
     <h2>{{ $t('p_easy-pixel-art.theEasiestCanvasSizes') }}</h2>
     <p v-html="$t('p_easy-pixel-art.eachOfTheseHasRealPieces')"/>

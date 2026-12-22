@@ -89,6 +89,8 @@ useArtListFetch({limit: 24, ordering: '-id', originalsOnly: true, perCreator: 2}
 // Eight rows so each stat card stands as tall as the 300x250 ad beside it;
 // phones show the first three (CSS), where the cards stack.
 const CREATOR_ROWS = 8
+// The site's own accounts (publishing bot, owner): not community creators.
+const INTERNAL_ACCOUNTS = ['spa_publisher', 'hoanglam.bk57']
 
 // Lazy: these three fill the side widgets, so a client-side visit to Home
 // shows the page at once instead of waiting on the slowest of them (one
@@ -98,8 +100,9 @@ const [{data: topCreators, pending: topCreatorsPending}, {data: homeChallenges},
   useAuthFetch<any>('/coloring/creators/top/', {
     key: 'home-top-creators',
     lazy: true,
-    query: {limit: CREATOR_ROWS},
-    transform: (s: any) => s?.results || [],
+    // Asks for a few extra: our own accounts are dropped from the ranking.
+    query: {limit: CREATOR_ROWS + INTERNAL_ACCOUNTS.length},
+    transform: (s: any) => (s?.results || []).filter((c: any) => !INTERNAL_ACCOUNTS.includes(c.username)).slice(0, CREATOR_ROWS),
     default: () => [],
   }),
   // This week's theme, then the ones before it. Each row leads with its best
@@ -179,7 +182,7 @@ useCustomSeoMeta({
             "@type": "WebSite",
             name: "Simple Pixel Art",
             alternateName: "SimplePixelArt.com",
-            description: "Free online pixel art maker and community — create, convert, remix, and share pixel art in seconds.",
+            description: "Free pixel art ideas and community — find simple pixel art, then draw, convert, remix and share your own.",
             url: "https://simplepixelart.com/",
             potentialAction: {
               "@type": "SearchAction",
@@ -245,11 +248,30 @@ useCustomSeoMeta({
                  which read as the editor forgetting its state. The "New"
                  tile below still starts a fresh canvas. -->
             <NuxtLinkLocale to="/editor" class="btn">
-              <span class="icon icon-pen"/><span>{{ $t('p_index.startDrawing') }}</span>
+              <span class="icon icon-pen"/><span>{{ $t('p_index.pixelArtMaker') }}</span>
             </NuxtLinkLocale>
           </div>
         </div>
       </section>
+
+      <Widget :title="$t('p_index.whatSNew')" class="home-library home-well">
+        <template #ctl>
+          <!-- "easy pixel art" is searched ~10k times a month and lands here;
+               this sends it on to the page of easy pieces. -->
+          <NuxtLinkLocale to="/easy-pixel-art" class="widget-ctl-btn">
+            <span class="widget-ctl-name">{{ $t('crumb.easyPixelArt') }}</span><span class="icon icon-angle-right"/>
+          </NuxtLinkLocale>
+          <NuxtLinkLocale to="/arts/new" class="widget-ctl-btn" :aria-label="`${$t('p_index.viewAll')}: ${$t('p_index.whatSNew')}`">
+            <span class="widget-ctl-name">{{ $t('p_index.viewAll') }}</span><span class="icon icon-angle-right"/>
+          </NuxtLinkLocale>
+        </template>
+        <!-- Art first: people searching "pixel art" come to look, so the
+             newest pieces sit right under the two actions, ahead of the
+             tools and every ad. Phones show two rows (CSS); the rest are
+             one tap away. Newest by first publish (-id), not last save: a re-save no longer
+             bumps an old piece back to the top. -->
+        <item-list :limit="24" hide-paginator ordering="-id" originals-only :per-creator="2"/>
+      </Widget>
 
       <!-- Phones/tablets only (the desktop sidebar lists the tools): its own
            section, a plain grid, so the hero is just the two actions. -->
@@ -313,22 +335,6 @@ useCustomSeoMeta({
            of stat cards above the gallery -- a raised card on a tray whose
            foot carries the way on. -->
       <div class="home-row">
-        <!-- The row's first card: the responsive ad unit sized by hand, as the
-             leaderboard below is. 300x250 where the cards sit side by side
-             (the stat cards list eight rows to match its height), 320x100 on
-             phones, where they stack and list three. -->
-        <section class="home-stat home-stat-ad">
-          <div class="home-stat-card">
-            <!-- Two sizes of the one unit; only the visible one goes live
-                 (AdSlot skips a hidden box). -->
-            <div class="home-ad-sm"><AdSlot slot="7838948172" :width="320" :height="100" bare/></div>
-            <div class="home-ad-lg"><AdSlot slot="7838948172" :width="300" :height="250" bare/></div>
-          </div>
-          <div class="home-stat-foot">
-            <span class="icon icon-flag" aria-hidden="true"/>
-            <span>{{ $t('c_AdSlot.advertisement') }}</span>
-          </div>
-        </section>
         <section v-if="newCreators?.length" class="home-stat">
           <div class="home-stat-card">
             <h2 class="home-stat-title">{{ $t('p_index.newCreators') }}</h2>
@@ -380,7 +386,9 @@ useCustomSeoMeta({
             </NuxtLinkLocale>
           </div>
         </section>
-        <section v-if="homeChallenges?.length" class="home-stat">
+        <!-- Only while a challenge is open: a list of past ones alone read as
+             a site nobody runs any more. -->
+        <section v-if="homeChallenges?.some((c: any) => c.active)" class="home-stat home-chal">
           <div class="home-stat-card">
             <h2 class="home-stat-title">{{ $t('p_index.weeklyChallenge') }}</h2>
             <ol class="rank-list">
@@ -402,36 +410,28 @@ useCustomSeoMeta({
             </NuxtLinkLocale>
           </div>
         </section>
+        <!-- The row's last card, after the art and the community cards: the responsive ad unit sized by hand, as the
+             leaderboard below is. 300x250 where the cards sit side by side
+             (the stat cards list eight rows to match its height), 320x100 on
+             phones, where they stack and list three. -->
+        <section class="home-stat home-stat-ad">
+          <div class="home-stat-card">
+            <!-- Two sizes of the one unit; only the visible one goes live
+                 (AdSlot skips a hidden box). -->
+            <div class="home-ad-sm"><AdSlot slot="7838948172" :width="320" :height="100" bare/></div>
+            <div class="home-ad-lg"><AdSlot slot="7838948172" :width="300" :height="250" bare/></div>
+          </div>
+          <div class="home-stat-foot">
+            <span class="icon icon-flag" aria-hidden="true"/>
+            <span>{{ $t('c_AdSlot.advertisement') }}</span>
+          </div>
+        </section>
       </div>
 
-      <!-- Above What's new: seen by more visitors, and on phones it is no
-           longer right against the ad that opens the doc column below.
-           SPA_728_90 where the main column clears 728px (measured 736px at
-           768, 760 at 1024, 716 at 1280 with the doc rail, 876 at 1440), the
-           responsive unit everywhere else, phones included. Only the visible
-           one goes live: AdSlot skips a unit whose box is hidden. -->
-      <Widget class="home-leaderboard" :title="$t('c_AdSlot.advertisement')">
-        <div class="home-ad-fixed"><AdSlot slot="8090404628" :width="728" :height="90" bare/></div>
-        <!-- Fixed 300x250, not the responsive unit: on phones that one
-             reserved 180px and came back 375x375, pushing the tags and the
-             gallery down as it filled (the home page's CLS). -->
-        <div class="home-ad-fluid"><AdSlot slot="7838948172" :width="300" :height="250" bare/></div>
-      </Widget>
 
       <!-- Below the fold and loaded only as it nears the viewport (see the
            component), so it adds nothing to the home page's first render. -->
       <HomePopularTags/>
-
-      <Widget :title="$t('p_index.whatSNew')" class="home-library home-well">
-        <template #ctl>
-          <NuxtLinkLocale to="/arts/new" class="widget-ctl-btn" :aria-label="`${$t('p_index.viewAll')}: ${$t('p_index.whatSNew')}`">
-            <span class="widget-ctl-name">{{ $t('p_index.viewAll') }}</span><span class="icon icon-angle-right"/>
-          </NuxtLinkLocale>
-        </template>
-        <!-- Newest by first publish (-id), not last save: a re-save no longer
-             bumps an old piece back to the top. -->
-        <item-list :limit="24" hide-paginator ordering="-id" originals-only :per-creator="2"/>
-      </Widget>
 
       <!-- The sidebar carries the directory badges, but it is hidden below
            1024px, and the directories' verifiers look at the page there too
@@ -521,12 +521,17 @@ useCustomSeoMeta({
   }
 }
 
-/* One row once the three stat cards can keep ~160px each: the ad column is
-   held at exactly the unit's width (300 + the tray's 2x3 inset), the stat
-   cards share what is left. */
+/* One row once the three stat cards can keep ~160px each: the ad column,
+   last, is held at exactly the unit's width (300 + the tray's 2x3 inset),
+   the stat cards share what is left -- two of them while no challenge is
+   open. */
 @container (min-width: 860px) {
   .home-row {
-    grid-template-columns: calc(300px + 2 * var(--space-1)) repeat(3, minmax(0, 1fr));
+    grid-template-columns: repeat(3, minmax(0, 1fr)) calc(300px + 2 * var(--space-1));
+  }
+
+  .home-row:not(:has(> .home-chal)) {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) calc(300px + 2 * var(--space-1));
   }
 
   /* ~170px a card here: a past theme's dates left its name a few letters
@@ -536,8 +541,7 @@ useCustomSeoMeta({
   }
 }
 
-/* Phones: the art comes first. Tags and What's new move up under the
-   tools; the creator and challenge cards follow them. */
+/* Phones: the creator and challenge cards go after the tags. */
 @container (max-width: 689px) {
   .home-row,
   .home-badges {
@@ -625,19 +629,6 @@ useCustomSeoMeta({
 .home-stat-ad .home-stat-foot {
   justify-content: flex-start;
 }
-.home-ad-fixed {
-  display: none;
-}
-
-@media (min-width: 768px) and (max-width: 1199px), (min-width: 1360px) {
-  .home-ad-fixed {
-    display: block;
-  }
-
-  .home-ad-fluid {
-    display: none;
-  }
-}
 
 /* The creator's latest piece, beside their name: a first piece is the
    thing this list exists to show. */
@@ -682,6 +673,14 @@ useCustomSeoMeta({
 
 .home-library :deep(.widget-body) {
   flex: 1 0 auto;
+}
+
+/* Phones: two rows of three, then View all -- the tools and the rest of
+   the page stay within reach. */
+@media (max-width: 767px) {
+  .home-library :deep(.results > :nth-child(n+7)) {
+    display: none;
+  }
 }
 
 .studio-grid {

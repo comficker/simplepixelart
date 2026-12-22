@@ -220,7 +220,9 @@
     "hard_mobile": "在手机上",
     "hard_finding": "找不到工具",
     "hard_other": "其他",
-    "sendFailed": "反馈发送失败，请稍后再试。"
+    "sendFailed": "反馈发送失败，请稍后再试。",
+    "promptHint": "想让我们帮你画吗？生成器可以把文字描述变成像素画。",
+    "openGenerator": "用生成器创建"
   },
   "c_FooterBar": {
     "contact": "联系我们",
@@ -569,7 +571,12 @@
     "mdockFlipX": "翻转 ↔",
     "mdockFlipY": "翻转 ↕",
     "mdockEditColor": "点按以更改此颜色",
-    "clickChangeColor": "点击更改此颜色"
+    "clickChangeColor": "点击更改此颜色",
+    "export": "导出",
+    "generateTip": "描述一下，让 AI 来画",
+    "eraserE": "橡皮擦 (E)",
+    "colorForked": "已添加为新颜色，画作仍使用原来的颜色。要改变画作中的颜色，请使用“编辑”。",
+    "editRecolorsArt": "编辑调色板：在这里修改的颜色也会改变画作中的颜色"
   },
   "c_Palette": {
     "colorNHex": "颜色 {n}：{hex}",
@@ -1020,7 +1027,7 @@
   },
   "nav": {
     "challenges": "挑战",
-    "converter": "转换",
+    "converter": "图片转像素画",
     "discovery": "发现",
     "draw": "绘制",
     "extract": "提取",
@@ -1123,7 +1130,17 @@
     "otherSizes": "其他尺寸",
     "view_mc-skin": "3D 皮肤",
     "view_mc-block": "3D 方块",
-    "creatorLinks": "链接"
+    "creatorLinks": "链接",
+    "aboutUntitled": "这幅作品",
+    "aboutLead": "{name}是一幅 {size} 的像素画，由{pixels}组成。",
+    "colorCount": "{count} 种颜色",
+    "aboutColors": "使用了{colors}。",
+    "aboutColorsPalette": "使用了{palette}调色板中的{colors}。",
+    "aboutBy": "作者：{creator}。",
+    "aboutByRemixed": "作者：{creator}，已被二次创作 {count} 次。",
+    "aboutTags": "标签：{tags}。",
+    "aboutMore": "想看更多类似作品，请浏览{link}。",
+    "aboutRemix": "在免费编辑器中{link}：可以改颜色、改尺寸或在上面继续画，原作者的署名会保留。"
   },
   "p_arts": {
     "searchTags": "搜索标签",
@@ -1658,8 +1675,9 @@
     "signup": "注册",
     "startAProject": "开始一个项目",
     "startDrawing": "开始绘画",
+    "pixelArtMaker": "像素画制作工具",
     "startFromAPreset": "从预设开始 —",
-    "strongSimplePixelArtStrongIs": "<strong>Simple Pixel Art</strong> 是一个面向所有人的免费在线像素画工具——业余爱好者、游戏开发者和完全的新手都适用。从零开始画精灵，把任意照片变成像素画，或改编社区作品库里的模板，然后分享或下载你的作品。无需安装、无需账号、没有学习门槛。",
+    "strongSimplePixelArtStrongIs": "<strong>Simple Pixel Art</strong> 是一个面向所有人的免费网站，可以找到并创作简单的像素画——业余爱好者、游戏开发者和完全的新手都适用。从零开始画精灵，把任意照片变成像素画，或改编社区作品库里的模板，然后分享或下载你的作品。无需安装、无需账号、没有学习门槛。",
     "thenMakeYourOwn": "然后画出你自己的。",
     "topCreators": "热门创作者",
     "viewAll": "查看全部",

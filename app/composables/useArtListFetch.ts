@@ -8,7 +8,7 @@ export function useArtListFetch(opts: {
     originalsOnly?: boolean
     /** At most this many pieces per creator (Home's What's new). One artist
      *  posting a batch of variants filled the whole strip, so the list is
-     *  over-fetched and thinned: low-effort pieces (see isLowEffort) go
+     *  over-fetched and thinned: photos are dropped (looksLikePhoto), low-effort pieces (see isLowEffort) go
      *  behind the rest and each creator keeps only their newest few. */
     perCreator?: number
 } = {}) {
@@ -129,6 +129,17 @@ function isLowEffort(item: {name?: string, id_string?: string}): boolean {
     return sloppyName && DEFAULT_SLUG.test(item.id_string || '')
 }
 
+// A photo or a downloaded picture run through the converter and published
+// as is, told by its file name: "Images (82)", "Download (57)", "IMG_2041",
+// "Screenshot 2026 12 08", a long hex hash, "... Pinterest". Home's What's
+// new is for pixel art people drew; these keep their own pages. Size is no
+// sign: hand-drawn scenes and sprite sheets run past 128px too.
+const FILE_NAME = /^(images?|download|img|dsc|pxl|photo|unnamed|maxresdefault)([\s_-]*(\(\d+\)|\d+))*$|^(screenshot|whatsapp)\b|^[0-9a-f]{16,}$|pinterest/i
+
+function looksLikePhoto(item: {name?: string}): boolean {
+    return FILE_NAME.test((item.name || '').trim())
+}
+
 /** Pick `limit` pieces, newest first within each tier: named pieces, then
  *  low-effort ones, at most `cap` per creator. When that leaves the page
  *  short, the cap rises a step at a time rather than the page coming up
@@ -152,14 +163,15 @@ function thinByCreator(res: ResponseSharedPage, limit: number, cap: number, row 
             out.push(item)
         }
     }
-    const named = res.results.filter(i => !isLowEffort(i))
-    const lowEffort = res.results.filter(i => isLowEffort(i))
+    const art = res.results.filter(i => !looksLikePhoto(i as any))
+    const named = art.filter(i => !isLowEffort(i))
+    const lowEffort = art.filter(i => isLowEffort(i))
     take(named, cap)
     // A slow week: fill up with the low-effort ones, newest first.
     take(lowEffort, cap)
     // Still short: one more per creator each round, named pieces first. These
     // go last, after the low-effort ones -- variety first, then fill.
-    for (let max = cap + 1; out.length < limit && picked.size < res.results.length; max++) {
+    for (let max = cap + 1; out.length < limit && picked.size < art.length; max++) {
         take(named, max)
         take(lowEffort, max)
     }

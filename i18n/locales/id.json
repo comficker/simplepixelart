@@ -231,7 +231,9 @@
     "hard_mobile": "Di ponselku",
     "hard_finding": "Mencari tool",
     "hard_other": "Lainnya",
-    "sendFailed": "Tidak bisa mengirim masukanmu. Coba lagi sebentar lagi."
+    "sendFailed": "Tidak bisa mengirim masukanmu. Coba lagi sebentar lagi.",
+    "promptHint": "Ingin digambarkan? Generator mengubah deskripsi menjadi pixel art.",
+    "openGenerator": "Buat dengan Generator"
   },
   "c_FooterBar": {
     "contact": "Kontak",
@@ -583,7 +585,12 @@
     "mdockFlipX": "Balik ↔",
     "mdockFlipY": "Balik ↕",
     "mdockEditColor": "Ketuk untuk mengubah warna ini",
-    "clickChangeColor": "Klik untuk mengganti warna ini"
+    "clickChangeColor": "Klik untuk mengganti warna ini",
+    "export": "Ekspor",
+    "generateTip": "Jelaskan dan biarkan AI menggambarnya",
+    "eraserE": "Penghapus (E)",
+    "colorForked": "Ditambahkan sebagai warna baru, gambarmu tetap memakai warna lama. Untuk mengganti warna di gambar, pakai Edit.",
+    "editRecolorsArt": "Edit palet: warna yang diubah di sini juga berubah di gambar"
   },
   "c_Paginator": {},
   "c_Palette": {
@@ -1053,7 +1060,7 @@
   },
   "nav": {
     "challenges": "Tantangan",
-    "converter": "Konverter",
+    "converter": "Gambar ke pixel art",
     "discovery": "Jelajah",
     "draw": "Gambar",
     "extract": "Ekstrak",
@@ -1156,7 +1163,17 @@
     "otherSizes": "Ukuran lain",
     "view_mc-skin": "Skin 3D",
     "view_mc-block": "Blok 3D",
-    "creatorLinks": "Tautan"
+    "creatorLinks": "Tautan",
+    "aboutUntitled": "Karya ini",
+    "aboutLead": "{name} adalah pixel art berukuran {size} yang terdiri dari {pixels}.",
+    "colorCount": "{count} warna",
+    "aboutColors": "Karya ini memakai {colors}.",
+    "aboutColorsPalette": "Karya ini memakai {colors} dari palet {palette}.",
+    "aboutBy": "Digambar oleh {creator}.",
+    "aboutByRemixed": "Digambar oleh {creator} dan sudah di-remix {count} kali.",
+    "aboutTags": "Tag: {tags}.",
+    "aboutMore": "Untuk karya serupa, lihat {link}.",
+    "aboutRemix": "{link} di editor gratis: ganti warna, ubah ukuran, atau gambar di atasnya, dan seniman aslinya tetap dicantumkan."
   },
   "p_arts": {
     "searchTags": "Cari tag",
@@ -1691,8 +1708,9 @@
     "signup": "pendaftaran",
     "startAProject": "Mulai proyek",
     "startDrawing": "Mulai menggambar",
+    "pixelArtMaker": "Pembuat pixel art",
     "startFromAPreset": "Mulai dari preset —",
-    "strongSimplePixelArtStrongIs": "<strong>Simple Pixel Art</strong> adalah pembuat pixel art online gratis untuk semua orang — hobiis, pengembang game, hingga pemula total. Gambar sprite dari nol, ubah foto apa pun jadi pixel art, atau remix template dari pustaka komunitas, lalu bagikan atau unduh karyamu. Tanpa instalasi, tanpa akun, tanpa kurva belajar.",
+    "strongSimplePixelArtStrongIs": "<strong>Simple Pixel Art</strong> adalah tempat gratis untuk menemukan dan membuat pixel art sederhana, untuk semua orang — hobiis, pengembang game, hingga pemula total. Gambar sprite dari nol, ubah foto apa pun jadi pixel art, atau remix template dari pustaka komunitas, lalu bagikan atau unduh karyamu. Tanpa instalasi, tanpa akun, tanpa kurva belajar.",
     "thenMakeYourOwn": "lalu buat versimu sendiri.",
     "topCreators": "Kreator teratas",
     "viewAll": "Lihat semua",
