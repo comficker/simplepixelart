@@ -2518,10 +2518,14 @@ function stopPan() {
    the gesture ends the zoom settles on the nearest whole step (above
    100%), anchored where it was aimed, as the zoom buttons and Fit do. */
 let wheelSnapTimer: ReturnType<typeof setTimeout> | null = null;
+// The step the gesture was heading for, not the nearest one: rounding to
+// the nearest pulled a slow zoom (1.0 -> 1.4) back to where it started.
+let zoomStartedAt = 1;
 function snapZoom(ax: number, ay: number) {
-  if (zoom.value < 1) return;
-  const nz = Math.round(zoom.value);
-  if (nz !== zoom.value) setZoomAnchored(nz, ax, ay);
+  const z = zoom.value;
+  if (z < 1 || Number.isInteger(z)) return;
+  const nz = z > zoomStartedAt ? Math.ceil(z) : Math.max(1, Math.floor(z));
+  setZoomAnchored(nz, ax, ay);
 }
 
 function onWheel(e: WheelEvent) {
@@ -2531,9 +2535,10 @@ function onWheel(e: WheelEvent) {
   if (e.ctrlKey || e.metaKey) {
     const ax = e.clientX - rect.left;
     const ay = e.clientY - rect.top;
-    setZoomAnchored(zoom.value * Math.exp(-e.deltaY * 0.0015), ax, ay);
     if (wheelSnapTimer) clearTimeout(wheelSnapTimer);
-    wheelSnapTimer = setTimeout(() => { wheelSnapTimer = null; snapZoom(ax, ay); }, 160);
+    else zoomStartedAt = zoom.value;
+    setZoomAnchored(zoom.value * Math.exp(-e.deltaY * 0.0015), ax, ay);
+    wheelSnapTimer = setTimeout(() => { wheelSnapTimer = null; snapZoom(ax, ay); }, 300);
   } else {
     cam.value = {x: cam.value.x - e.deltaX, y: cam.value.y - e.deltaY};
     scheduleMiniMap();
@@ -2548,6 +2553,7 @@ function startPinch(e: TouchEvent) {
     const t2 = e.touches[1];
     initialDistance.value = Math.sqrt((t1!.clientX - t2!.clientX) ** 2 + (t1!.clientY - t2!.clientY) ** 2);
     initialZoom.value = zoom.value;
+    zoomStartedAt = zoom.value;
     pinchMid = {x: (t1!.clientX + t2!.clientX) / 2, y: (t1!.clientY + t2!.clientY) / 2};
     isPinching.value = true;
     e.preventDefault();
