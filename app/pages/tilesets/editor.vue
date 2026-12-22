@@ -4445,7 +4445,6 @@ const faq = computed(() => [
 
 .tsx-page .toolbar-btn:disabled { opacity: 0.4; cursor: default; }
 .tsx-page .publish-toolbar-btn:disabled { opacity: 0.55; cursor: default; }
-.tsx-page .toolbar-end { gap: var(--space-1); }
 
 /* The board fills the desk: a dark well, like the pixel editor's canvas.
    The groups window floats over it (k3-editor.css). */
@@ -4471,7 +4470,7 @@ const faq = computed(() => [
   background-color: transparent;
 }
 
-.k3-desk .tsx-groups-win.k3-win { width: 220px; }
+.k3-desk .tsx-groups-win.k3-win:not(.k3-chip-mode) { width: 220px; }
 
 .tsx-desk {
   padding: 0;

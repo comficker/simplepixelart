@@ -3494,7 +3494,7 @@ const faq = computed(() => [
 .tm-tiles-tool-img { width: 100%; height: 100%; object-fit: contain; image-rendering: pixelated; }
 
 /* Window widths until the visitor resizes them. */
-.k3-desk :is(.tm-layers-win, .tm-tiles-win).k3-win { width: 220px; }
+.k3-desk :is(.tm-layers-win, .tm-tiles-win).k3-win:not(.k3-chip-mode) { width: 220px; }
 
 /* Inside a window the sheet and grid drop their own frames and scroll
    with the window body. */
