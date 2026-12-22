@@ -152,6 +152,7 @@ export default defineNuxtConfig({
                 {rel: 'apple-touch-icon', sizes: '180x180', href: '/apple-touch-icon.png?v=crayon1'},
                 {rel: 'manifest', href: '/site.webmanifest'},
                 {rel: 'preload', as: 'font', type: 'font/woff2', href: '/fonts/manrope-latin.woff2', crossorigin: ''},
+                {rel: 'preload', as: 'font', type: 'font/woff2', href: '/fonts/micro5-latin.woff2', crossorigin: ''},
                 {rel: 'alternate', type: 'application/rss+xml',
                     title: 'Simple Pixel Art — new pieces', href: '/rss.xml'},
                 {rel: 'preconnect', href: 'https://touch.ninosaur.com'},

@@ -243,72 +243,17 @@ useCustomSeoMeta({
         </div>
       </section>
 
-      <Widget :title="$t('p_index.whatSNew')" class="home-library home-well">
-        <template #ctl>
-          <NuxtLinkLocale to="/arts/new" class="widget-ctl-btn" :aria-label="`${$t('p_index.viewAll')}: ${$t('p_index.whatSNew')}`">
-            <span class="widget-ctl-name">{{ $t('p_index.viewAll') }}</span><span class="icon icon-angle-right"/>
-          </NuxtLinkLocale>
-        </template>
-        <item-list :limit="16" hide-paginator ordering="-id" originals-only :per-creator="2"/>
-      </Widget>
-
-      <Widget class="home-tools" :title="$t('c_ToolPaths.pixelArtTools')">
-        <ToolPaths grid/>
-      </Widget>
-
-      <Widget v-if="showStudio" class="home-well home-studio" :title="auth.logged ? $t('p_index.yourStudio') : $t('p_index.startAProject')">
-        <template #ctl>
-          <NuxtLinkLocale to="/work" class="widget-ctl-btn" :aria-label="`${$t('p_index.viewAll')}: ${auth.logged ? $t('p_index.yourStudio') : $t('p_index.startAProject')}`">
-            <span class="widget-ctl-name">{{ $t('p_index.viewAll') }}</span><span class="icon icon-angle-right"/>
-          </NuxtLinkLocale>
-        </template>
-
-          <div v-if="hasWorks" class="studio-grid">
-            <NuxtLinkLocale to="/editor?new=true" class="studio-new" :title="$t('p_index.newBlankCanvas')">
-              <span class="icon icon-plus studio-new-icon"/>
-              <span class="studio-new-label">{{ $t('common.new') }}</span>
-            </NuxtLinkLocale>
-            <NuxtLinkLocale
-                v-for="item in studioWorks"
-                :key="item.id as any"
-                :to="`/editor?id=${item.id_string || item.id}`"
-                class="studio-card"
-                :title="item.name || $t('common.untitled')"
-            >
-              <div class="studio-canvas">
-                <div class="square">
-                  <div class="inside" :class="{'art-cover': isCloudWork(item) && item.width !== item.height}">
-                    <img
-                        v-if="isCloudWork(item) && item.has_image !== false && !failedThumb[item.id]"
-                        :src="workThumbUrl(item)"
-                        :alt="item.name || $t('p_index.pixelArtAlt')"
-                        class="size-full"
-                        loading="lazy"
-                        decoding="async"
-                        @error="failedThumb[item.id] = true"
-                    />
-                    <div v-else-if="isCloudWork(item)" class="studio-empty-thumb">
-                      <span class="icon icon-image"/>
-                    </div>
-                    <Thumb v-else :data="item as EditorData"/>
-                  </div>
-                </div>
-              </div>
-            </NuxtLinkLocale>
-          </div>
-
-          <div v-else class="studio-grid" aria-busy="true">
-            <div v-for="i in studioSkeletons" :key="i" class="studio-card">
-              <div class="studio-canvas">
-                <div class="square">
-                  <div class="inside"><span class="skeleton size-full"/></div>
-                </div>
-              </div>
-            </div>
-          </div>
-      </Widget>
-
       <div class="home-row">
+        <section class="home-stat home-stat-ad">
+          <div class="home-stat-card">
+            <div class="home-ad-sm"><AdSlot slot="7838948172" :width="320" :height="100" bare/></div>
+            <div class="home-ad-lg"><AdSlot slot="7838948172" :width="300" :height="250" bare/></div>
+          </div>
+          <div class="home-stat-foot">
+            <span class="icon icon-flag" aria-hidden="true"/>
+            <span class="home-stat-title">{{ $t('c_AdSlot.advertisement') }}</span>
+          </div>
+        </section>
         <section v-if="newCreators?.length" class="home-stat">
           <div class="home-stat-card">
             <h2 class="home-stat-title">{{ $t('p_index.newCreators') }}</h2>
@@ -382,17 +327,73 @@ useCustomSeoMeta({
             </NuxtLinkLocale>
           </div>
         </section>
-        <section class="home-stat home-stat-ad">
-          <div class="home-stat-card">
-            <div class="home-ad-sm"><AdSlot slot="7838948172" :width="320" :height="100" bare/></div>
-            <div class="home-ad-lg"><AdSlot slot="7838948172" :width="300" :height="250" bare/></div>
-          </div>
-          <div class="home-stat-foot">
-            <span class="icon icon-flag" aria-hidden="true"/>
-            <span>{{ $t('c_AdSlot.advertisement') }}</span>
-          </div>
-        </section>
       </div>
+
+      <Widget :title="$t('p_index.whatSNew')" class="home-library home-well">
+        <template #ctl>
+          <NuxtLinkLocale to="/arts/new" class="widget-ctl-btn" :aria-label="`${$t('p_index.viewAll')}: ${$t('p_index.whatSNew')}`">
+            <span class="widget-ctl-name">{{ $t('p_index.viewAll') }}</span><span class="icon icon-angle-right"/>
+          </NuxtLinkLocale>
+        </template>
+        <item-list :limit="16" hide-paginator ordering="-id" originals-only :per-creator="2"/>
+      </Widget>
+
+      <Widget class="home-tools" :title="$t('c_ToolPaths.pixelArtTools')">
+        <ToolPaths grid/>
+      </Widget>
+
+      <Widget v-if="showStudio" class="home-well home-studio" :title="auth.logged ? $t('p_index.yourStudio') : $t('p_index.startAProject')">
+        <template #ctl>
+          <NuxtLinkLocale to="/work" class="widget-ctl-btn" :aria-label="`${$t('p_index.viewAll')}: ${auth.logged ? $t('p_index.yourStudio') : $t('p_index.startAProject')}`">
+            <span class="widget-ctl-name">{{ $t('p_index.viewAll') }}</span><span class="icon icon-angle-right"/>
+          </NuxtLinkLocale>
+        </template>
+
+          <div v-if="hasWorks" class="studio-grid">
+            <NuxtLinkLocale to="/editor?new=true" class="studio-new" :title="$t('p_index.newBlankCanvas')">
+              <span class="icon icon-plus studio-new-icon"/>
+              <span class="studio-new-label">{{ $t('common.new') }}</span>
+            </NuxtLinkLocale>
+            <NuxtLinkLocale
+                v-for="item in studioWorks"
+                :key="item.id as any"
+                :to="`/editor?id=${item.id_string || item.id}`"
+                class="studio-card"
+                :title="item.name || $t('common.untitled')"
+            >
+              <div class="studio-canvas">
+                <div class="square">
+                  <div class="inside" :class="{'art-cover': isCloudWork(item) && item.width !== item.height}">
+                    <img
+                        v-if="isCloudWork(item) && item.has_image !== false && !failedThumb[item.id]"
+                        :src="workThumbUrl(item)"
+                        :alt="item.name || $t('p_index.pixelArtAlt')"
+                        class="size-full"
+                        loading="lazy"
+                        decoding="async"
+                        @error="failedThumb[item.id] = true"
+                    />
+                    <div v-else-if="isCloudWork(item)" class="studio-empty-thumb">
+                      <span class="icon icon-image"/>
+                    </div>
+                    <Thumb v-else :data="item as EditorData"/>
+                  </div>
+                </div>
+              </div>
+            </NuxtLinkLocale>
+          </div>
+
+          <div v-else class="studio-grid" aria-busy="true">
+            <div v-for="i in studioSkeletons" :key="i" class="studio-card">
+              <div class="studio-canvas">
+                <div class="square">
+                  <div class="inside"><span class="skeleton size-full"/></div>
+                </div>
+              </div>
+            </div>
+          </div>
+      </Widget>
+
 
 
       <HomePopularTags/>
@@ -474,11 +475,11 @@ useCustomSeoMeta({
 }
 
 /* One row once the three stat cards can keep ~160px each: the ad column,
-   last, is held at exactly the unit's width (300 + the tray's 2x3 inset),
+   first, is held at exactly the unit's width (300 + the tray's 2x3 inset),
    the stat cards share what is left. */
 @container (min-width: 860px) {
   .home-row {
-    grid-template-columns: repeat(3, minmax(0, 1fr)) calc(300px + 2 * var(--space-1));
+    grid-template-columns: calc(300px + 2 * var(--space-1)) repeat(3, minmax(0, 1fr));
   }
 
   /* ~170px a card here: a past theme's dates left its name a few letters
@@ -524,7 +525,7 @@ useCustomSeoMeta({
   font-weight: 700;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: var(--muted);
+  color: var(--foreground);
 }
 
 .home-stat-foot {

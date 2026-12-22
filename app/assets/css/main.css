@@ -1,5 +1,6 @@
 /* Micro 5 (OFL, Google Fonts), self-hosted: the pixel face for page titles and
-   the editor's window and board title bars (K3). Fetched only where used. Characters it lacks (Vietnamese tones, Cyrillic, CJK) fall back. */
+   the editor's window and board title bars (K3). Preloaded (nuxt.config): page titles
+   and the home hero use it above the fold, and a late swap reflowed them. Characters it lacks (Vietnamese tones, Cyrillic, CJK) fall back. */
 @font-face {
     font-family: "Micro 5";
     font-style: normal;
@@ -1330,6 +1331,89 @@ body::-webkit-scrollbar,
 .main-wrapper.dash .dash-side::-webkit-scrollbar,
 .main-wrapper.dash .dash-main::-webkit-scrollbar {
     display: none;
+}
+
+/* Scrollbars that do show (menus, modals, editor windows): CAL's look --
+   a transparent track, arrow buttons, a light thumb with grip lines. The
+   glyphs are a mid grey so they read on the light and dark themes alike.
+   The hidden panes above keep theirs off (a class beats the universal). */
+*::-webkit-scrollbar {
+    width: 14px;
+    height: 14px;
+}
+
+*::-webkit-scrollbar-track,
+*::-webkit-scrollbar-corner {
+    background: transparent;
+}
+
+*::-webkit-scrollbar-track {
+    margin-block: 2px;
+}
+
+*::-webkit-scrollbar-thumb {
+    min-height: 32px;
+    min-width: 32px;
+    background: var(--surface-2) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8'%3E%3Cpath d='M1.5 2.75H6.5M1.5 4H6.5M1.5 5.25H6.5' stroke='%238a857a' stroke-width='0.6'/%3E%3C/svg%3E") center / 10px 10px no-repeat;
+    background-clip: padding-box;
+    border: 3px solid transparent;
+    border-radius: 7px;
+}
+
+*::-webkit-scrollbar-thumb:horizontal {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8'%3E%3Cpath d='M2.75 1.5V6.5M4 1.5V6.5M5.25 1.5V6.5' stroke='%238a857a' stroke-width='0.6'/%3E%3C/svg%3E");
+}
+
+*::-webkit-scrollbar-thumb:hover {
+    background-color: color-mix(in oklab, var(--muted) 35%, var(--surface-2));
+}
+
+/* :start:decrement / :end:increment rather than :single-button, which
+   macOS never matches (its scrollbars have no buttons by default). The
+   other two slots (a doubled arrow) stay empty. */
+*::-webkit-scrollbar-button:start:increment,
+*::-webkit-scrollbar-button:end:decrement {
+    display: none;
+}
+
+*::-webkit-scrollbar-button:start:decrement,
+*::-webkit-scrollbar-button:end:increment {
+    display: block;
+    width: 14px;
+    height: 14px;
+    background-color: transparent;
+    background-position: center;
+    background-size: 10px 10px;
+    background-repeat: no-repeat;
+    border: 0;
+}
+
+*::-webkit-scrollbar-button:start:decrement:hover,
+*::-webkit-scrollbar-button:end:increment:hover {
+    background-color: var(--surface-2);
+}
+
+*::-webkit-scrollbar-button:vertical:start:decrement {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2.5 8 6 4 9.5 8Z' fill='%238a857a'/%3E%3C/svg%3E");
+}
+
+*::-webkit-scrollbar-button:vertical:end:increment {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2.5 4 6 8 9.5 4Z' fill='%238a857a'/%3E%3C/svg%3E");
+}
+
+*::-webkit-scrollbar-button:horizontal:start:decrement {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M8 2.5 4 6 8 9.5Z' fill='%238a857a'/%3E%3C/svg%3E");
+}
+
+*::-webkit-scrollbar-button:horizontal:end:increment {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M4 2.5 8 6 4 9.5Z' fill='%238a857a'/%3E%3C/svg%3E");
+}
+
+/* Firefox only: in Chrome these would switch the styles above off. */
+@supports (-moz-appearance: none) {
+    * {
+        scrollbar-color: color-mix(in oklab, var(--muted) 35%, var(--surface-2)) transparent;
+    }
 }
 
 .pixelated {
@@ -5287,8 +5371,8 @@ select.publish-input { height: var(--tm-ctl, 34px); cursor: pointer; }
   align-items: center;
   font-family: var(--font-display);
   padding: 0;
-  color: var(--muted);
-  font-size: var(--text-xs);
+  color: var(--foreground);
+  font-size: var(--text-2xs);
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.08em;
