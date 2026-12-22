@@ -33,9 +33,19 @@ export default defineEventHandler(async (event) => {
     // merged ones 301 elsewhere, so they are never listed.
     const full = await walk({min_pages: MIN_TAG_ARTS})
     const all = await walk({})
-    const listed = full.length ? [...full, ...all.filter(t => KEEP_THIN_TAGS.has(t.id_string))] : all
+    const listed = full.length
+        ? [...full, ...all.filter(t => KEEP_THIN_TAGS.has(t.id_string) || LOCALES.some(c => localeArtsHasImpressions(c, t.id_string)))]
+        : all
     const tags = [...new Map(listed.map(t => [t.id_string, t])).values()]
         .filter(t => !sizeTagTarget(t.id_string) && !(t.id_string in MERGED_TAGS))
+    // Translated pages of a full tag are listed in every locale. A thin tag
+    // kept for its English traffic is listed only in the locales where that
+    // translated page earns impressions of its own (gsc-keep.json): ko/ja/pl
+    // copies of a one-piece tag are mostly never shown, and listing them sent
+    // Google ~1,600 URLs it had no use for.
+    const fullSet = new Set(full.map(t => t.id_string))
+    const inLocale = (slug: string, c: string) =>
+        !full.length || fullSet.has(slug) || localeArtsHasImpressions(c, slug)
     // Tag pages are index,follow with a self canonical in every locale, so each
     // locale goes in as a page of its own with the full set of alternates --
     // only for tags that have public artworks, the same set as English.
@@ -47,7 +57,8 @@ export default defineEventHandler(async (event) => {
             `<xhtml:link rel="alternate" hreflang="x-default" href="https://${domain}${path}"/>` +
             `<xhtml:link rel="alternate" hreflang="en" href="https://${domain}${path}"/>` +
             LOCALES.map(c => `<xhtml:link rel="alternate" hreflang="${c}" href="https://${domain}/${c}${path}"/>`).join('')
-        ;['', ...LOCALES.map(c => `/${c}`)].forEach(prefix => {
+        const enListed = !full.length || fullSet.has(item.id_string) || KEEP_THIN_TAGS.has(item.id_string)
+        ;[...(enListed ? [''] : []), ...LOCALES.filter(c => inLocale(item.id_string, c)).map(c => `/${c}`)].forEach(prefix => {
             out = out + '<url>' +
                 `<loc>https://${domain}${prefix}${path}</loc>` +
                 `<lastmod>${item.updated || lastmod}</lastmod>` +

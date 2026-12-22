@@ -30,6 +30,15 @@ if (import.meta.server && !data.value) {
   setResponseStatus(useRequestEvent()!, 404)
 }
 
+// The palette's own name, for the written summary below (the art payload
+// carries only its slug). Rendered on the server, so it is in the HTML.
+const {data: paletteName} = await useAsyncData(`art-palette-name:${route.params.id_string}`, async () => {
+  const slug = data.value?.palette_slug
+  if (!slug) return ''
+  const p = await useNativeFetch<{name?: string}>(`/coloring/palettes/${slug}/`).catch(() => null)
+  return p?.name?.trim() || ''
+})
+
 const license = computed(() => licenseOf((data.value?.meta as any)?.license))
 // Where else the artist posts. Followed once they have enough hand-made public
 // work (the API decides); nofollow until then.
@@ -415,7 +424,7 @@ async function downloadPngSize(size: PngSize) {
     URL.revokeObjectURL(outUrl)
   } catch (e) {
     // Falls back to opening the original, but the sized file never came.
-    track('export_failed', {format: 'png', source: 'art', reason: failReason(e)})
+    track('export_failed', {format: 'png', source: 'art', reason: failReason(e), message: failMessage(e)})
     window.open(imgOriginal.value, '_blank')
   } finally {
     dlScale.value = null
@@ -1062,8 +1071,37 @@ const otherSizes = computed(() => OTHER_SIZES.filter(sz => sz !== `${data.value?
         <NuxtLinkLocale to="/palettes">{{ $t('p_art_id_string.browseColorPalettes') }}</NuxtLinkLocale>
       </p>
     </Widget>
-      <Widget v-if="data.desc" :title="$t('common.description')">
-        <p class="art-desc">{{ data.desc }}</p>
+      <!-- A short write-up from the piece's own data (size, colours, palette,
+           tags, remixes), so every art page says something of its own
+           beyond the creator's one-line description. -->
+      <Widget :title="$t('common.description')">
+        <p v-if="data.desc" class="art-desc">{{ data.desc }}</p>
+        <div class="art-about">
+          <p>
+            {{ $t('p_art_id_string.aboutLead', {name: data.name || $t('p_art_id_string.aboutUntitled'), size: `${data.width}×${data.height}`, pixels: $t('p_art_id_string.pixelCount', pixelCount, {count: pixelCount})}) }}
+            <i18n-t v-if="data.palette_slug && paletteName" keypath="p_art_id_string.aboutColorsPalette" tag="span">
+              <template #colors>{{ $t('p_art_id_string.colorCount', data.colors?.length || 0, {count: data.colors?.length || 0}) }}</template>
+              <template #palette><NuxtLinkLocale :to="`/palettes/${data.palette_slug}`">{{ paletteName }}</NuxtLinkLocale></template>
+            </i18n-t>
+            <template v-else-if="data.colors?.length">{{ $t('p_art_id_string.aboutColors', {colors: $t('p_art_id_string.colorCount', data.colors.length, {count: data.colors.length})}) }}</template>
+          </p>
+          <p v-if="data.user?.username || data.taxonomies?.length">
+            <template v-if="data.user?.username">
+              {{ data.remixes
+                ? $t('p_art_id_string.aboutByRemixed', {creator: data.user.username, count: data.remixes}, data.remixes)
+                : $t('p_art_id_string.aboutBy', {creator: data.user.username}) }}{{ ' ' }}
+            </template>
+            <i18n-t v-if="data.taxonomies?.length" keypath="p_art_id_string.aboutTags" tag="span">
+              <template #tags><template v-for="(tg, i) in data.taxonomies.slice(0, 5)" :key="tg.id_string"><template v-if="i">{{ locale === 'ja' || locale === 'zh' ? '、' : ', ' }}</template><NuxtLinkLocale :to="`/arts/${tg.id_string}`">{{ tg.title }}</NuxtLinkLocale></template></template>
+            </i18n-t>{{ ' ' }}
+            <i18n-t v-if="data.taxonomies?.length" keypath="p_art_id_string.aboutMore" tag="span">
+              <template #link><NuxtLinkLocale :to="`/arts/${data.taxonomies[0].id_string}`">{{ $t('p_arts_id_string.xPixelArt', {x: data.taxonomies[0].title}) }}</NuxtLinkLocale></template>
+            </i18n-t>
+          </p>
+          <i18n-t keypath="p_art_id_string.aboutRemix" tag="p">
+            <template #link><NuxtLinkLocale :to="`/editor?id=${route.params.id_string}`" rel="nofollow" @click="onRemixClick">{{ $t('p_art_id_string.makeYourOwnVersion') }}</NuxtLinkLocale></template>
+          </i18n-t>
+        </div>
       </Widget>
 
       <Widget :title="$t('p_art_id_string.relatedArtworks')">
@@ -1096,6 +1134,27 @@ const otherSizes = computed(() => OTHER_SIZES.filter(sz => sz !== `${data.value?
 </template>
 
 <style scoped>
+.art-about {
+  display: grid;
+  gap: var(--space-2);
+  font-size: var(--text-sm);
+  color: var(--muted);
+}
+
+.art-desc + .art-about {
+  margin-top: var(--space-3);
+}
+
+.art-about p {
+  margin: 0;
+}
+
+.art-about a {
+  color: var(--foreground);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
 .art-maker-link {
   margin-top: var(--space-3);
 }

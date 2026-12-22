@@ -25,7 +25,8 @@ export default defineEventHandler(async (event) => {
         .filter(s => s.width > 0 && s.height > 0
             // Thin sizes stay indexable but are only listed once they earn
             // impressions.
-            && (s.count >= MIN_SIZE_ARTS || KEEP_THIN_SIZES.has(`size-${s.width}x${s.height}`)))
+            && (s.count >= MIN_SIZE_ARTS || KEEP_THIN_SIZES.has(`size-${s.width}x${s.height}`)
+                || LOCALES.some(c => localeArtsHasImpressions(c, `size-${s.width}x${s.height}`))))
         .map(s => {
             const path = `/arts/size-${s.width}x${s.height}`
             const alts =
@@ -34,7 +35,12 @@ export default defineEventHandler(async (event) => {
                 LOCALES.map(c => `<xhtml:link rel="alternate" hreflang="${c}" href="https://${domain}/${c}${path}"/>`).join('')
             // Sizes holding more art are the ones worth crawling most often.
             const priority = s.count >= 10 ? 0.8 : 0.6
-            return ['', ...LOCALES.map(c => `/${c}`)].map(prefix =>
+            // A thin size kept for its English traffic is listed in another
+            // locale only where that page earns impressions itself.
+            const slug = `size-${s.width}x${s.height}`
+            const locales = s.count >= MIN_SIZE_ARTS ? LOCALES : LOCALES.filter(c => localeArtsHasImpressions(c, slug))
+            const enListed = s.count >= MIN_SIZE_ARTS || KEEP_THIN_SIZES.has(slug)
+            return [...(enListed ? [''] : []), ...locales.map(c => `/${c}`)].map(prefix =>
                 `<url>` +
                 `<loc>https://${domain}${prefix}${path}</loc>` +
                 `<lastmod>${lastmod}</lastmod>` +
