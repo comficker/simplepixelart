@@ -5419,7 +5419,7 @@ select.publish-input { height: var(--tm-ctl, 34px); cursor: pointer; }
   background: var(--surface);
 }
 
-.widget.rail-ad:has(ins.adsbygoogle[data-ad-status^="unfill"]),
+.widget.rail-ad:has(ins.adsbygoogle[data-ad-status="unfilled"]),
 .widget.rail-ad:not(:has(.ad-frame)) {
     display: none;
 }
