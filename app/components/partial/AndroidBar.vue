@@ -16,8 +16,16 @@ onMounted(() => {
   const ua = navigator.userAgent
   // Chrome itself: not a web view (the app's own included), not the other
   // Chromium browsers that carry "Chrome/" too.
-  eligible.value = !closed && /Android/i.test(ua) && /Chrome\/\d/.test(ua)
+  const ok = !closed && /Android/i.test(ua) && /Chrome\/\d/.test(ua)
       && !/; wv\)|SamsungBrowser|EdgA|OPR|YaBrowser|UCBrowser|MiuiBrowser/.test(ua)
+  if (!ok) return
+  // Wait for the first scroll or tap, so the bar never lands on top of the
+  // page as it loads (it was being measured as the page's main content).
+  const reveal = () => {
+    eligible.value = true
+    for (const e of ['scroll', 'pointerdown', 'keydown'] as const) removeEventListener(e, reveal)
+  }
+  for (const e of ['scroll', 'pointerdown', 'keydown'] as const) addEventListener(e, reveal, {passive: true, once: true})
 })
 
 function close() {
