@@ -2,6 +2,7 @@ import {useFetch, type UseFetchOptions} from '#app'
 import {defu} from 'defu'
 import {unref} from 'vue'
 import useStatefulCookie from "~/composables/useStatefulCookie";
+import {cachedApiFetch} from '~/helper/ssr-cache'
 
 function getParams<T>(url: string, options: any = {}) {
   const config = useRuntimeConfig()
@@ -52,5 +53,17 @@ export function useNativeFetch<T>(url: string, options: any = undefined): Promis
 }
 
 export function useAuthFetch<T>(url: string, options: UseFetchOptions<T> = {}) {
-  return useFetch<T>(url, getParams(url, options))
+  const params = getParams<T>(url, options)
+  if (import.meta.server) {
+    // The top bar and the page ask for the same tag or piece under one key.
+    // On the server Nuxt sends both; join the one in flight, or take what it
+    // brought.
+    const once: any = {
+      dedupe: 'defer',
+      getCachedData: (key: string, nuxtApp: any) => nuxtApp.payload.data[key],
+    }
+    if (!params.headers?.Authorization) once.$fetch = cachedApiFetch
+    return useFetch<T>(url, defu(params, once) as UseFetchOptions<T>)
+  }
+  return useFetch<T>(url, params as UseFetchOptions<T>)
 }

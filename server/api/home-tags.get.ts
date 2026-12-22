@@ -18,6 +18,20 @@ export type HomeTag = {
     cover: { slug: string; name: string; updated: string | null; w: number; h: number } | null
 }
 
+// The covers are the same in every language, so ten locales share one lookup.
+const topArts = defineCachedFunction(async (slug: string) => {
+    const api = useRuntimeConfig().public.api as string
+    return await $fetch<{ count?: number; results?: Art[] }>(`${api}/coloring/shared-pages/`, {
+        query: {slug: `/arts/${slug}`, status: 'public', page_size: 4, ordering: '-score,-id'},
+        timeout: 8000,
+    })
+}, {
+    name: 'home-tag-arts',
+    maxAge: 60 * 60 * 6,
+    swr: true,
+    getKey: (slug: string) => slug,
+})
+
 export default defineCachedEventHandler(async (event): Promise<HomeTag[]> => {
     const lang = langOf(event)
     const api = useRuntimeConfig().public.api as string
@@ -31,13 +45,7 @@ export default defineCachedEventHandler(async (event): Promise<HomeTag[]> => {
 
     // A few top arts per tag, so two tags whose best piece is the same art
     // (1-bit and icons) still show different covers.
-    const lists = await Promise.all(tags.map(t =>
-        $fetch<{ count?: number; results?: Art[] }>(`${api}/coloring/shared-pages/`, {
-            query: {slug: `/arts/${t.id_string}`, status: 'public', page_size: 4, ordering: '-score,-id'},
-            headers,
-            timeout: 8000,
-        }).catch(() => null),
-    ))
+    const lists = await Promise.all(tags.map(t => topArts(t.id_string).catch(() => null)))
 
     const used = new Set<string>()
     const rows: HomeTag[] = []

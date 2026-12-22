@@ -99,16 +99,6 @@ export function useArtListFetch(opts: {
             res, effectiveLimit.value, opts.perCreator!,
             resultsCols.value === 'auto' ? 0 : resultsCols.value,
         )} : {}),
-        // A page may start this list early and render item-list after (home,
-        // art page). By default Nuxt's second call aborts the first request and
-        // sends its own, and on the server it never reuses one that has
-        // landed: every such page fetched its list twice. On the server, join
-        // the one in flight or take what it brought. The browser keeps the
-        // defaults, where a filter change must win over a request in flight.
-        ...(import.meta.server ? {
-            dedupe: 'defer' as const,
-            getCachedData: (key: string, nuxtApp: any) => nuxtApp.payload.data[key],
-        } : {}),
     })
 
     return {fetch, isNewView, sizeSlugMatch, currentSize, isoActive, openLicense, animOnly, made, sort, search, effectiveLimit}
