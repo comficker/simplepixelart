@@ -663,6 +663,23 @@ async function save() {
   }
 }
 
+// Publish: the same form and title rule as the pixel editor. A guest signs
+// in first; their browser tilesets move to the cloud on sign-in.
+const loginModal = useLoginModal()
+const showPublish = ref(false)
+function openPublish() {
+  if (!auth.isLogged) { loginModal.show(); return }
+  showPublish.value = true
+}
+async function onPublish(v: { name: string, isPublic: boolean }) {
+  if (!tileset.value) return
+  tileset.value.name = v.name
+  tileset.value.status = v.isPublic ? 'public' : 'private'
+  dirty.value = true
+  await save()
+  if (!dirty.value) showPublish.value = false
+}
+
 const ZMIN = 0.25
 const ZMAX = 8
 
@@ -3740,8 +3757,15 @@ const faq = computed(() => [
             </NuxtLinkLocale>
           </ui-tooltip>
           <ui-tooltip :text="saving ? $t('common.saving') : $t('common.save')">
-            <button class="publish-toolbar-btn tm-save" :class="{dirty}" :disabled="saving || !dirty" :aria-label="saving ? $t('common.saving') : $t('common.save')" @click="save">
+            <button class="publish-toolbar-btn tm-publish tm-ghost tm-save" :class="{dirty}" :disabled="saving || !dirty" :aria-label="saving ? $t('common.saving') : $t('common.save')" @click="save">
               <span class="icon icon-save"/>
+              <span class="tm-publish-label">{{ $t('common.save') }}</span>
+            </button>
+          </ui-tooltip>
+          <ui-tooltip :text="$t('p_tilesets_editor.publishTip')">
+            <button class="publish-toolbar-btn tm-publish" :aria-label="$t('common.publish')" :disabled="saving" @click="openPublish">
+              <span class="icon icon-earth"/>
+              <span class="tm-publish-label">{{ $t('common.publish') }}</span>
             </button>
           </ui-tooltip>
         </div>
@@ -4383,6 +4407,16 @@ const faq = computed(() => [
         @close="showLoad = false"
     />
     </template>
+    <EditorPublishSheet
+        v-if="showPublish && tileset"
+        :heading="$t('p_tilesets_editor.publishHeading')"
+        :name="tileset.name"
+        :is-public="tileset.status === 'public'"
+        :busy="saving"
+        :defaults="[$t('common.untitled'), $t('p_tilesets_editor.myTileset'), $t('p_tilesets_id_string.untitledTileset')]"
+        @close="showPublish = false"
+        @submit="onPublish"
+    />
   </ToolLayout>
 </template>
 

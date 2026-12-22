@@ -590,7 +590,11 @@
     "generateTip": "Opisz, a AI to narysuje",
     "eraserE": "Gumka (E)",
     "colorForked": "Dodano jako nowy kolor, rysunek zachowuje stary. Aby zmienić kolor na rysunku, użyj Edycji.",
-    "editRecolorsArt": "Edycja palety: kolor zmieniony tutaj zmienia się też na rysunku"
+    "editRecolorsArt": "Edycja palety: kolor zmieniony tutaj zmienia się też na rysunku",
+    "saveTip": "Zapisz prywatny szkic — widzisz go tylko ty",
+    "savedPrivate": "Zapisano jako prywatny szkic",
+    "savedInBrowser": "Zapisano w tej przeglądarce",
+    "titleNeeded": "Nadaj tytuł, który mówi, co przedstawia"
   },
   "c_Paginator": {},
   "c_Palette": {
@@ -2127,7 +2131,9 @@
     "random": "losowo",
     "none": "Brak",
     "fitMapInView": "Dopasuj mapę do widoku",
-    "fitSheetToWindow": "Dopasuj arkusz do okna"
+    "fitSheetToWindow": "Dopasuj arkusz do okna",
+    "publishHeading": "Opublikuj mapę",
+    "publishTip": "Opublikuj w galerii"
   },
   "p_tileset": {},
   "p_tilesets_editor": {
@@ -2366,7 +2372,9 @@
     "allNTiles": "Wszystkie kafelki: {count}",
     "willBeRemoved": "Zostanie usunięty — kliknij, aby zachować",
     "clickToRemoveFromTileset": "Kliknij, aby usunąć z zestawu kafelków",
-    "refreshTiles": "Odśwież kafelki"
+    "refreshTiles": "Odśwież kafelki",
+    "publishHeading": "Opublikuj tileset",
+    "publishTip": "Opublikuj w galerii"
   },
   "p_tilesets_id_string": {
     "paintMap": "Namaluj mapę",

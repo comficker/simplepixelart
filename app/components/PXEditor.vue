@@ -1,5 +1,6 @@
 <script setup lang="ts">
-const {t} = useI18n()
+import {isAutoSlug, isPlaceholderTitle, slugify} from '~/helper/publish'
+const {t, locale} = useI18n()
 
 // `k3`: the K3 "pixel windows" layout (pages/editor.vue). The toolbar moves up
 // into the page's head row, the canvas fills the desk and every panel floats
@@ -331,7 +332,24 @@ async function boostArt() {
 // The server refuses a blank piece (ART_EMPTY): say so on the form, before the click.
 const publishBlank = computed(() => publishStatus.value === 'public' && store.isBlank())
 
+// The toolbar's Save: autosave already runs, but with Publish the only
+// button there, people pressed it to save and published by mistake.
+async function saveDraftNow() {
+  try {
+    await store.flush()
+  } catch {
+    return
+  }
+  if (store.saveError) return
+  const key = !auth.isLogged ? 'savedInBrowser' : editorData.value.is_public ? 'saved' : 'savedPrivate'
+  toast.success(t(`c_PXEditor.${key}`))
+}
+
+const titleNeeded = computed(() =>
+    publishStatus.value === 'public' && isPlaceholderTitle(editorData.value.name))
+
 async function saveArt() {
+  if (titleNeeded.value) return
   if (publishStatus.value === 'public' && store.isBlank()) {
     toast.error(t('c_PXEditor.drawBeforePublishing'))
     track('publish_failed', {reason: 'ART_EMPTY'})
@@ -339,6 +357,10 @@ async function saveArt() {
   }
   const wasPublic = !!editorData.value.is_public
   editorData.value.is_public = publishStatus.value === 'public'
+  if (editorData.value.is_public && !editorData.value.meta?.published_at && isAutoSlug(editorData.value.id_string)) {
+    const slug = slugify(editorData.value.name || '')
+    if (slug) editorData.value.id_string = slug
+  }
   editorData.value.is_base = editorData.value.is_public && publishBase.value
   if (editorData.value.is_public) {
     const meta: any = {...(editorData.value.meta || {})}
@@ -2708,7 +2730,7 @@ function handleKeyDown(e: any) {
     // Saving is automatic; Ctrl / Cmd + S, pressed out of habit, saves now
     // and says so instead of opening the browser's "save page" dialog.
     e.preventDefault();
-    store.flush().then(() => toast.success(t('c_PXEditor.saved'))).catch(() => {});
+    void saveDraftNow();
   } else if (mod && key === 'c' && !e.shiftKey && !e.altKey) {
     onCopy();
     e.preventDefault();
@@ -3052,6 +3074,9 @@ function drawBoardIsoOverlay(data: any, sx: number, sy: number): void {
 const K3_INK = '#2A2B30', K3_CREAM = '#E8E2D0', K3_BAR = '#CDB88E', K3_ACCENT = '#D2B477', K3_MUTED = '#857C6C';
 const K3_BAR_H = 24; // the K3 title band (k3-design-system.md)
 const K3_BAND_FONT = '16px "Micro 5", system-ui, sans-serif'; // as the windows' title bars
+const K3_BAND_FONT_PLAIN = '700 12px Manrope, system-ui, sans-serif';
+const NON_LATIN_UI = ['ja', 'ko', 'zh', 'ru'];
+const k3BandFont = computed(() => NON_LATIN_UI.includes(locale.value) ? K3_BAND_FONT_PLAIN : K3_BAND_FONT);
 
 // Board names cut to the bar, cached: the chrome redraws every frame and the
 // cut used to re-measure the name letter by letter each time.
@@ -3221,7 +3246,7 @@ function drawK3BoardChrome(b: any, sx: number, sy: number, bw: number, bh: numbe
   if (bwid > 70 && showBoardChrome.value) {
     const bw0 = b.data.width, bh0 = b.data.height;
     // The band's pixel face, like the windows' title bars (k3-editor.css).
-    c.font = K3_BAND_FONT;
+    c.font = k3BandFont.value;
     c.textBaseline = 'middle';
     const size = `${bw0}×${bh0}`;
     const dotsW = k3BoardBtns(b) ? 2 * K3_BTN + 10 : 6;
@@ -4496,7 +4521,8 @@ async function exportGame() {
 // new canvas is being set up, which loads the last piece only to save it.
 let followIdInUrl = true
 watch(
-    () => editorData.value.id,
+    // The slug too: the first publish renames an untitled-… slug.
+    () => [editorData.value.id, editorData.value.id_string],
     () => {
       if (!followIdInUrl) return
       const idStr = editorData.value.id_string
@@ -5423,6 +5449,12 @@ watch(
             </div>
           </template>
         </ui-dropdown-menu>
+        <ui-tooltip :text="`${$t('c_PXEditor.saveTip')} (${modK}S)`">
+          <button class="publish-toolbar-btn tm-publish tm-ghost" :aria-label="$t('common.save')" @click="saveDraftNow">
+            <span class="icon icon-save"/>
+            <span class="tm-publish-label">{{ $t('common.save') }}</span>
+          </button>
+        </ui-tooltip>
         <ui-tooltip :text="$t('c_PXEditor.publishShareYourWorkAutosavesAs')">
           <button class="publish-toolbar-btn tm-publish" :aria-label="$t('c_PXEditor.publishAndShare')" @click="openPublish">
             <span class="icon icon-earth"/>
@@ -5955,14 +5987,18 @@ watch(
             <h3 class="publish-heading">{{ $t('c_PXEditor.publishYourPixelArt') }}</h3>
             <div class="publish-form">
               <div>
-                <label class="publish-label">{{ $t('common.title') }}</label>
+                <label class="publish-label" for="publish-title">{{ $t('common.title') }}</label>
                 <input
+                    id="publish-title"
                     type="text"
                     v-model="editorData.name"
                     :placeholder="$t('c_PXEditor.whatDoesItShow')"
                     maxlength="60"
                     class="publish-input"
+                    :aria-invalid="titleNeeded || undefined"
+                    aria-describedby="publish-title-hint"
                 />
+                <p v-if="titleNeeded" id="publish-title-hint" class="text-2xs text-muted">{{ $t('c_PXEditor.titleNeeded') }}</p>
               </div>
               <div>
                 <label class="publish-label">{{ $t('common.description') }}</label>
@@ -5978,7 +6014,7 @@ watch(
                 <label class="publish-label">{{ $t('common.tags') }}</label>
                 <TagInput v-model="editorData.tags" :placeholder="$t('c_PXEditor.addTags')"/>
               </div>
-              <div>
+              <div v-if="isAdmin">
                 <label class="publish-label">{{ $t('common.slug') }}</label>
                 <input
                     type="text"
@@ -6040,7 +6076,7 @@ watch(
             </div>
             <p v-if="publishBlank" class="text-2xs text-muted">{{ $t('c_PXEditor.drawBeforePublishing') }}</p>
             <div class="publish-actions">
-              <button class="btn primary block" :disabled="publishBlank" @click="saveArt">
+              <button class="btn primary block" :disabled="publishBlank || titleNeeded" @click="saveArt">
                 <span class="icon" :class="publishStatus === 'public' ? 'icon-earth' : 'icon-earth-off'"/>
                 <span>{{ publishAction }}</span>
               </button>

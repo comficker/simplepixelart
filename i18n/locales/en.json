@@ -591,7 +591,11 @@
     "generateTip": "Describe it and let AI draw it",
     "eraserE": "Eraser (E)",
     "colorForked": "Added as a new colour, so your art keeps the old one. To recolour the art, use Edit.",
-    "editRecolorsArt": "Edit the palette: a colour changed here also changes on the art"
+    "editRecolorsArt": "Edit the palette: a colour changed here also changes on the art",
+    "saveTip": "Save a private draft — only you can see it",
+    "savedPrivate": "Saved as a private draft",
+    "savedInBrowser": "Saved in this browser",
+    "titleNeeded": "Give it a title that says what it shows"
   },
   "c_Paginator": {},
   "c_Palette": {
@@ -2130,7 +2134,9 @@
     "random": "random",
     "none": "None",
     "fitMapInView": "Fit the map in view",
-    "fitSheetToWindow": "Fit the sheet to the window"
+    "fitSheetToWindow": "Fit the sheet to the window",
+    "publishHeading": "Publish your map",
+    "publishTip": "Publish to the gallery"
   },
   "p_tileset": {},
   "p_tilesets_editor": {
@@ -2369,7 +2375,9 @@
     "allNTiles": "All {count} tiles",
     "willBeRemoved": "Will be removed — click to keep",
     "clickToRemoveFromTileset": "Click to remove from tileset",
-    "refreshTiles": "Refresh tiles"
+    "refreshTiles": "Refresh tiles",
+    "publishHeading": "Publish your tileset",
+    "publishTip": "Publish to the gallery"
   },
   "p_tilesets_id_string": {
     "paintMap": "Paint a map",

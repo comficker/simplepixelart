@@ -590,7 +590,11 @@
     "generateTip": "Jelaskan dan biarkan AI menggambarnya",
     "eraserE": "Penghapus (E)",
     "colorForked": "Ditambahkan sebagai warna baru, gambarmu tetap memakai warna lama. Untuk mengganti warna di gambar, pakai Edit.",
-    "editRecolorsArt": "Edit palet: warna yang diubah di sini juga berubah di gambar"
+    "editRecolorsArt": "Edit palet: warna yang diubah di sini juga berubah di gambar",
+    "saveTip": "Simpan draf pribadi — hanya kamu yang bisa melihatnya",
+    "savedPrivate": "Disimpan sebagai draf pribadi",
+    "savedInBrowser": "Disimpan di browser ini",
+    "titleNeeded": "Beri judul yang menjelaskan isinya"
   },
   "c_Paginator": {},
   "c_Palette": {
@@ -2127,7 +2131,9 @@
     "random": "acak",
     "none": "Tidak ada",
     "fitMapInView": "Pas-kan peta ke tampilan",
-    "fitSheetToWindow": "Pas-kan sheet ke jendela"
+    "fitSheetToWindow": "Pas-kan sheet ke jendela",
+    "publishHeading": "Terbitkan peta kamu",
+    "publishTip": "Terbitkan ke galeri"
   },
   "p_tileset": {},
   "p_tilesets_editor": {
@@ -2366,7 +2372,9 @@
     "allNTiles": "Semua {count} tile",
     "willBeRemoved": "Akan dihapus — klik untuk mempertahankan",
     "clickToRemoveFromTileset": "Klik untuk menghapus dari tileset",
-    "refreshTiles": "Segarkan tile"
+    "refreshTiles": "Segarkan tile",
+    "publishHeading": "Terbitkan tileset kamu",
+    "publishTip": "Terbitkan ke galeri"
   },
   "p_tilesets_id_string": {
     "paintMap": "Gambar peta",

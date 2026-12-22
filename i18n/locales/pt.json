@@ -576,7 +576,11 @@
     "generateTip": "Descreva e deixe a IA desenhar",
     "eraserE": "Borracha (E)",
     "colorForked": "Adicionada como nova cor; seu desenho mantém a anterior. Para mudar a cor no desenho, use Editar.",
-    "editRecolorsArt": "Editar a paleta: uma cor alterada aqui também muda no desenho"
+    "editRecolorsArt": "Editar a paleta: uma cor alterada aqui também muda no desenho",
+    "saveTip": "Salve um rascunho privado — só você vê",
+    "savedPrivate": "Salvo como rascunho privado",
+    "savedInBrowser": "Salvo neste navegador",
+    "titleNeeded": "Dê um título que diga o que mostra"
   },
   "c_Palette": {
     "colorNHex": "Cor {n}: {hex}",
@@ -2093,7 +2097,9 @@
     "random": "aleatório",
     "none": "Nenhum",
     "fitMapInView": "Ajustar o mapa à tela",
-    "fitSheetToWindow": "Ajustar a folha à janela"
+    "fitSheetToWindow": "Ajustar a folha à janela",
+    "publishHeading": "Publique seu mapa",
+    "publishTip": "Publicar na galeria"
   },
   "p_tilesets_editor": {
     "searchTiles": "Buscar tiles",
@@ -2331,7 +2337,9 @@
     "allNTiles": "Todos os {count} tiles",
     "willBeRemoved": "Será removido — clique para manter",
     "clickToRemoveFromTileset": "Clique para remover do tileset",
-    "refreshTiles": "Recarregar tiles"
+    "refreshTiles": "Recarregar tiles",
+    "publishHeading": "Publique seu tileset",
+    "publishTip": "Publicar na galeria"
   },
   "p_tilesets_id_string": {
     "paintMap": "Pintar um mapa",

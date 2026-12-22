@@ -576,7 +576,11 @@
     "generateTip": "説明するとAIが描きます",
     "eraserE": "消しゴム (E)",
     "colorForked": "新しい色として追加しました。絵は元の色のままです。絵の色を変えるには「編集」を使ってください。",
-    "editRecolorsArt": "パレットを編集：ここで変えた色は絵の上でも変わります"
+    "editRecolorsArt": "パレットを編集：ここで変えた色は絵の上でも変わります",
+    "saveTip": "非公開の下書きとして保存（自分だけが見られます）",
+    "savedPrivate": "非公開の下書きとして保存しました",
+    "savedInBrowser": "このブラウザに保存しました",
+    "titleNeeded": "何を描いたかわかるタイトルを付けてください"
   },
   "c_Palette": {
     "colorNHex": "色 {n}: {hex}",
@@ -2095,7 +2099,9 @@
     "random": "ランダム",
     "none": "なし",
     "fitMapInView": "マップ全体を表示",
-    "fitSheetToWindow": "シートをウィンドウに合わせる"
+    "fitSheetToWindow": "シートをウィンドウに合わせる",
+    "publishHeading": "マップを公開",
+    "publishTip": "ギャラリーに公開"
   },
   "p_tilesets_editor": {
     "searchTiles": "タイルを検索",
@@ -2333,7 +2339,9 @@
     "allNTiles": "全 {count} タイル",
     "willBeRemoved": "削除予定 — クリックで残す",
     "clickToRemoveFromTileset": "クリックでタイルセットから削除",
-    "refreshTiles": "タイルを再読み込み"
+    "refreshTiles": "タイルを再読み込み",
+    "publishHeading": "タイルセットを公開",
+    "publishTip": "ギャラリーに公開"
   },
   "p_tilesets_id_string": {
     "paintMap": "マップを描く",

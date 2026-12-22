@@ -2686,6 +2686,25 @@ async function save() {
   toast.success(t('p_tilemaps_editor.savedInBrowser'))
 }
 
+// Publish: the same form and title rule as the pixel editor. A map that
+// was never saved is saved first, so there is a world to name.
+const loginModal = useLoginModal()
+const showPublish = ref(false)
+async function openPublish() {
+  if (!auth.isLogged) { loginModal.show(); return }
+  if (!world.value) await save()
+  if (world.value) showPublish.value = true
+}
+async function onPublish(v: { name: string, desc: string, isPublic: boolean }) {
+  if (!world.value) return
+  world.value.name = v.name
+  world.value.desc = v.desc
+  world.value.status = v.isPublic ? 'public' : 'private'
+  dirty.value = true
+  await save()
+  if (!dirty.value) showPublish.value = false
+}
+
 const faq = computed(() => [
   {q: t('p_tilemaps_editor.faq0q'), a: t('p_tilemaps_editor.faq0a')},
   {q: t('p_tilemaps_editor.faq1q'), a: t('p_tilemaps_editor.faq1a')},
@@ -2819,13 +2838,20 @@ const faq = computed(() => [
             </ui-tooltip>
             <ui-tooltip :text="saving ? $t('common.saving') : $t('common.save')">
               <button
-                  class="publish-toolbar-btn tm-save"
+                  class="publish-toolbar-btn tm-publish tm-ghost tm-save"
                   :class="{dirty}"
                   :disabled="saving || (!dirty && world !== null)"
                   :aria-label="saving ? $t('common.saving') : $t('common.save')"
                   @click="save"
               >
                 <span class="icon icon-save"/>
+                <span class="tm-publish-label">{{ $t('common.save') }}</span>
+              </button>
+            </ui-tooltip>
+            <ui-tooltip :text="$t('p_tilemaps_editor.publishTip')">
+              <button class="publish-toolbar-btn tm-publish" :aria-label="$t('common.publish')" :disabled="saving || !ready" @click="openPublish">
+                <span class="icon icon-earth"/>
+                <span class="tm-publish-label">{{ $t('common.publish') }}</span>
               </button>
             </ui-tooltip>
           </div>
@@ -3415,6 +3441,18 @@ const faq = computed(() => [
         @close="showLoadTm = false"
     />
     </template>
+    <EditorPublishSheet
+        v-if="showPublish && world"
+        :heading="$t('p_tilemaps_editor.publishHeading')"
+        :name="world.name"
+        :desc="world.desc"
+        with-desc
+        :is-public="world.status === 'public'"
+        :busy="saving"
+        :defaults="[$t('common.untitled'), $t('p_tilemaps_editor.myWorld')]"
+        @close="showPublish = false"
+        @submit="onPublish"
+    />
   </ToolLayout>
 </template>
 

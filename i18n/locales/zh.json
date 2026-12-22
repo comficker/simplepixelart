@@ -576,7 +576,11 @@
     "generateTip": "描述一下，让 AI 来画",
     "eraserE": "橡皮擦 (E)",
     "colorForked": "已添加为新颜色，画作仍使用原来的颜色。要改变画作中的颜色，请使用“编辑”。",
-    "editRecolorsArt": "编辑调色板：在这里修改的颜色也会改变画作中的颜色"
+    "editRecolorsArt": "编辑调色板：在这里修改的颜色也会改变画作中的颜色",
+    "saveTip": "保存为私人草稿——只有你能看到",
+    "savedPrivate": "已保存为私人草稿",
+    "savedInBrowser": "已保存在此浏览器",
+    "titleNeeded": "请起一个能说明画的是什么的标题"
   },
   "c_Palette": {
     "colorNHex": "颜色 {n}：{hex}",
@@ -2093,7 +2097,9 @@
     "random": "随机",
     "none": "无",
     "fitMapInView": "适应视图显示整张地图",
-    "fitSheetToWindow": "使图集适应窗口"
+    "fitSheetToWindow": "使图集适应窗口",
+    "publishHeading": "发布你的地图",
+    "publishTip": "发布到图库"
   },
   "p_tilesets_editor": {
     "searchTiles": "搜索图块",
@@ -2331,7 +2337,9 @@
     "allNTiles": "全部 {count} 个图块",
     "willBeRemoved": "将被移除 — 点击保留",
     "clickToRemoveFromTileset": "点击从图块集中移除",
-    "refreshTiles": "刷新图块"
+    "refreshTiles": "刷新图块",
+    "publishHeading": "发布你的图块集",
+    "publishTip": "发布到图库"
   },
   "p_tilesets_id_string": {
     "paintMap": "绘制地图",

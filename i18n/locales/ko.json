@@ -576,7 +576,11 @@
     "generateTip": "설명하면 AI가 그려 줍니다",
     "eraserE": "지우개 (E)",
     "colorForked": "새 색으로 추가했어요. 그림은 원래 색을 그대로 써요. 그림의 색을 바꾸려면 편집을 사용하세요.",
-    "editRecolorsArt": "팔레트 편집: 여기서 바꾼 색은 그림에서도 바뀌어요"
+    "editRecolorsArt": "팔레트 편집: 여기서 바꾼 색은 그림에서도 바뀌어요",
+    "saveTip": "비공개 초안으로 저장 — 나만 볼 수 있어요",
+    "savedPrivate": "비공개 초안으로 저장했어요",
+    "savedInBrowser": "이 브라우저에 저장했어요",
+    "titleNeeded": "무엇을 그렸는지 알 수 있는 제목을 붙여 주세요"
   },
   "c_Palette": {
     "colorNHex": "색 {n}: {hex}",
@@ -2095,7 +2099,9 @@
     "random": "무작위",
     "none": "없음",
     "fitMapInView": "맵 전체 보기",
-    "fitSheetToWindow": "시트를 창에 맞추기"
+    "fitSheetToWindow": "시트를 창에 맞추기",
+    "publishHeading": "맵 게시하기",
+    "publishTip": "갤러리에 게시"
   },
   "p_tilesets_editor": {
     "searchTiles": "타일 검색",
@@ -2333,7 +2339,9 @@
     "allNTiles": "전체 타일 {count}개",
     "willBeRemoved": "삭제될 예정 — 클릭하면 유지",
     "clickToRemoveFromTileset": "클릭하면 타일셋에서 제거",
-    "refreshTiles": "타일 새로고침"
+    "refreshTiles": "타일 새로고침",
+    "publishHeading": "타일셋 게시하기",
+    "publishTip": "갤러리에 게시"
   },
   "p_tilesets_id_string": {
     "paintMap": "맵 그리기",
