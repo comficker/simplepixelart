@@ -89,7 +89,7 @@ function nudge(step: number) {
     />
     <div class="tool-doc">
       <Widget label v-if="$slots.doc && !noAd" class="rail-ad" :title="$t('c_AdSlot.advertisement')">
-        <AdSlot slot="7838948172" bare :width="300" :height="250"/>
+        <AdSlot slot="7838948172" bare/>
       </Widget>
       <slot name="aside"/>
       <ToolReadme v-if="$slots.doc" :agent="agent" :panel-label="panelLabel" :panel-icon="panelIcon">
