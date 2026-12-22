@@ -33,7 +33,7 @@ No test or lint commands are configured. The `build` script chains `nuxt build &
 - **Nitro** server routes for sitemaps (`server/routes/sitemap-*.xml.ts`)
 - **External API**: `https://touch.ninosaur.com` — all data (art, users, tags, collections) comes from here. Configurable via `NUXT_PUBLIC_API`. The backend is a separate hosted service and is not part of this repository.
 - **Auth**: Cookie-based Bearer tokens (`auth_token` cookie via `useStatefulCookie`), initialized in `app/plugins/auth.client.ts` and `auth.server.ts`
-- **Local Nuxt module**: `modules/custom-icons-standalone/` — auto-registered via Nuxt's `modules/` directory convention. It scans `.vue` files for `icon-<name>` classes and generates `app/assets/css/icons.css` (gitignored, rebuilt on every dev/build) with `mask-image` rules pointing at `public/icons/<name>.svg`. To add an icon: drop the SVG into `public/icons/` and use `class="icon icon-<name>"`.
+- **Local Nuxt module**: `modules/custom-icons-standalone/` — auto-registered via Nuxt's `modules/` directory convention. It scans `.vue` files for `icon-<name>` classes and generates `app/assets/css/icons.css` (gitignored, rebuilt on every dev/build) with `mask-image` rules pointing at `public/icons/<set>/<name>.svg`. Sets (`mdi`, `pixel`) hold the same semantic names; the build fails if one lacks a name. The default set is `NUXT_PUBLIC_ICON_SET` (else `mdi`); `?icons=pixel` switches in the browser for testing. To add an icon: add `<name>.svg` to every set (for mdi: map it in `scripts/icons/mdi.json`, then `node scripts/icons/sync-mdi.mjs --from <@mdi/svg svg dir>`) and use `class="icon icon-<name>"`.
 
 ### Key Directories
 - `app/pages/` — file-based routes. Detail pages use the `[id_string].vue` dynamic param convention (e.g. `art/[id_string].vue`, `arts/[id_string].vue`, `creator/[id_string].vue`, `work/[collection].vue`)
@@ -66,7 +66,7 @@ All API calls go through `useNativeFetch` / `useAuthFetch` (from `app/composable
 
 ## Conventions
 
-- Icons: MDI-style SVGs in `public/icons/`, used via `class="icon icon-<name>"` (masks, colored by `currentColor`)
+- Icons: SVG sets in `public/icons/<set>/` (MDI default), used via `class="icon icon-<name>"` (masks, colored by `currentColor`)
 - Modals: use the shared `UiModal` component (share-overlay chrome) — don't hand-roll overlays
 - One flat-panel frame for canvas tools (`.editor` / `.flat-editor` chrome in main.css); widgets sit flush with 1px dividers
 - Match the package manager to the lockfile: `bun.lock` → bun

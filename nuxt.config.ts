@@ -122,6 +122,9 @@ export default defineNuxtConfig({
         public: {
             api: process.env.NUXT_PUBLIC_API || 'https://touch.ninosaur.com',
             siteUrl: process.env.NUXT_PUBLIC_SITE_URL || 'https://simplepixelart.com',
+            // Icon set baked into the CSS (public/icons/<set>/); ?icons=<set>
+            // swaps it in the browser for testing.
+            iconSet: process.env.NUXT_PUBLIC_ICON_SET || 'mdi',
             adsEnabled,
             firebase: {
                 apiKey: "AIzaSyCF1i7uBqd1OEeJEYfLAVgrs9XlKhLk8tQ",

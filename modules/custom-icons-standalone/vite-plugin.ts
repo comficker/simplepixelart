@@ -7,16 +7,48 @@ import type {Plugin} from 'vite'
 const TARGET_DIRS = ['app/pages', 'app/components']
 const ICON_REGEX = /icon-([\w-]+)/g;
 
+// Icon sets live side by side in public/icons/<set>/<name>.svg (mdi,
+// pixel, ...), every set holding the same names. Components only ever say
+// `icon-<name>`; which drawing that is comes from here. The default set
+// (NUXT_PUBLIC_ICON_SET, else mdi) gets plain `.icon-<name>` rules, every
+// other set the same rules under html[data-icons="<set>"], which the
+// icon-set plugin sets from ?icons=<set> for testing without a rebuild.
+const ICONS_DIR = 'public/icons'
+
 export default function iconStylesOptimized(options: {
   whiteList?: string[]
   output?: string
+  defaultSet?: string
 } = {}): Plugin {
   const root = process.cwd()
   const output = path.resolve(root, options.output ?? 'app/assets/css/icons.css')
   const iconNames: string[] = options.whiteList ?? []
   let lastCss: string | null = null
+  let sets: string[] = []
+  let defaultSet = options.defaultSet || 'mdi'
+
+  // Every set must have every name: a name missing from one set would show
+  // as a blank square only when that set is picked. Fails the build.
+  async function checkSets() {
+    const dir = path.join(root, ICONS_DIR)
+    sets = (await fs.readdir(dir, {withFileTypes: true})).filter(e => e.isDirectory()).map(e => e.name).sort()
+    if (!sets.includes(defaultSet)) throw new Error(`[icons] default set "${defaultSet}" not found in ${ICONS_DIR}/ (have: ${sets.join(', ')})`)
+    const names = new Map<string, Set<string>>()
+    for (const set of sets) {
+      const files = (await fs.readdir(path.join(dir, set))).filter(f => f.endsWith('.svg')).map(f => f.slice(0, -4))
+      names.set(set, new Set(files))
+    }
+    const all = new Set([...names.values()].flatMap(n => [...n]))
+    const problems: string[] = []
+    for (const [set, have] of names) {
+      const lack = [...all].filter(n => !have.has(n)).sort()
+      if (lack.length) problems.push(`${set} lacks: ${lack.join(', ')}`)
+    }
+    if (problems.length) throw new Error(`[icons] sets in ${ICONS_DIR}/ differ:\n  ${problems.join('\n  ')}`)
+  }
 
   async function initialScan() {
+    await checkSets()
     for (const dir of TARGET_DIRS) {
       await walk(path.join(root, dir))
     }
@@ -62,15 +94,20 @@ export default function iconStylesOptimized(options: {
 
   async function rebuildCSS() {
     const rules: string[] = []
-    for (const cls of iconNames) {
-      try {
-        // The file's own hash in the URL: /icons/*.svg is cached for a week
-        // by Cloudflare and browsers, so a redrawn icon under the same URL
-        // kept showing the old one. A changed file is a new URL.
-        const svg = await fs.readFile(path.join(root, 'public/icons', `${cls}.svg`))
-        const v = createHash('md5').update(svg).digest('hex').slice(0, 8)
-        rules.push(`.icon-${cls} {mask-image: url("/icons/${cls}.svg?v=${v}");}`)
-      } catch {}
+    // The default set first, unscoped; the others after it, scoped, so they
+    // win only when picked.
+    for (const set of [defaultSet, ...sets.filter(x => x !== defaultSet)]) {
+      const scope = set === defaultSet ? '' : `html[data-icons="${set}"] `
+      for (const cls of iconNames) {
+        try {
+          // The file's own hash in the URL: /icons/** is cached for a week
+          // by Cloudflare and browsers, so a redrawn icon under the same URL
+          // kept showing the old one. A changed file is a new URL.
+          const svg = await fs.readFile(path.join(root, ICONS_DIR, set, `${cls}.svg`))
+          const v = createHash('md5').update(svg).digest('hex').slice(0, 8)
+          rules.push(`${scope}.icon-${cls} {mask-image: url("/icons/${set}/${cls}.svg?v=${v}");}`)
+        } catch {}
+      }
     }
     const css = rules.join('\n')
     // Unchanged → leave the file alone: every write is an HMR update of a

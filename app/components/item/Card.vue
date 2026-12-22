@@ -204,10 +204,10 @@ const compact = (n: number) => new Intl.NumberFormat(locale.value, {notation: 'c
   border-radius: var(--radius-pill);
 }
 
-/* 8px, not the 11px text size: the pixel icons are 8x8, one px a cell. */
+/* The smallest icon size: beside 11px text. */
 .card-stat .icon {
-  width: 8px;
-  height: 8px;
+  width: var(--icon-xs);
+  height: var(--icon-xs);
 }
 
 /* The author's avatar, bottom-right: small, and its own link. */
@@ -279,7 +279,7 @@ const compact = (n: number) => new Intl.NumberFormat(locale.value, {notation: 'c
 }
 
 .card-badge .icon {
-  width: 8px;
-  height: 8px;
+  width: var(--icon-xs);
+  height: var(--icon-xs);
 }
 </style>

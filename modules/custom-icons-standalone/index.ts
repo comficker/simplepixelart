@@ -14,7 +14,9 @@ export default defineNuxtModule({
       if (!isClient) return
       // @ts-ignore
       config.plugins.push(iconStylesOptimized({
-        whiteList: []
+        whiteList: [],
+        // The one place the icon set is chosen (see nuxt.config runtimeConfig).
+        defaultSet: process.env.NUXT_PUBLIC_ICON_SET || 'mdi',
       }));
     });
     nuxt.options.css.push('./app/assets/css/icons.css');

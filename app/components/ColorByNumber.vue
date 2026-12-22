@@ -837,8 +837,8 @@ defineExpose({ pct })
   width: var(--icon-md, 20px);
   height: var(--icon-md, 20px);
   background: var(--ink);
-  mask: url("/icons/check.svg") center / contain no-repeat;
-  -webkit-mask: url("/icons/check.svg") center / contain no-repeat;
+  mask: url("/icons/mdi/check.svg") center / contain no-repeat;
+  -webkit-mask: url("/icons/mdi/check.svg") center / contain no-repeat;
 }
 
 .cbn-left {
