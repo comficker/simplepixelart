@@ -42,3 +42,17 @@ export function failReason(e: any): string {
   if (e?.name === 'QuotaExceededError') return 'storage_full'
   return e?.name || 'error'
 }
+
+// The error's own message, cut down to what the browser wrote: no URLs,
+// numbers or quoted strings (a file name could sit in one), so it stays
+// short and low-cardinality. `export_failed TypeError` alone did not say
+// which call broke.
+export function failMessage(e: any): string {
+  return String(e?.message ?? '')
+    .replace(/https?:\/\/\S+/g, '')
+    .replace(/"[^"]*"/g, '""')
+    .replace(/\d+/g, '#')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .slice(0, 80) || '(none)'
+}

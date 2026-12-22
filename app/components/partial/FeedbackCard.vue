@@ -11,6 +11,7 @@ const {open, trigger} = useFeedback()
 
 const {t, locale} = useI18n()
 const route = useRoute()
+const localePath = useLocalePath()
 
 const RATINGS = ['easy', 'ok', 'hard'] as const
 const rating = ref<typeof RATINGS[number] | ''>('')
@@ -21,6 +22,22 @@ const hardArea = ref<typeof HARD_AREAS[number] | ''>('')
 const text = ref('')
 const sending = ref(false)
 const sent = ref(false)
+// About a third of the notes are prompts ("Goku super saiyan", "a black
+// character, idle"): people asking us to draw it for them. When the note
+// reads like one -- no question, none of the words people use to report a
+// problem, and short when a rating came with it -- the thanks offers the
+// Generator with the note as its prompt.
+const FEEDBACK_WORDS = /\b(can'?t|cannot|could ?n'?t|bug|error|crash|fix|how|why|love|like|great|good|bad|hard|easy|app|site|website|tool|button|save|export|eraser|undo|layers?|thanks?)\b|no puedo|não consigo|nao consigo|не могу|не работает|无法|不能|怎么|为什么|找不到|colou?rs?|palette|cores|colores|цвет|できない|どこ|色が|少な|難し|使いにく|颜色|难用|好用|喜欢|안 ?돼|어떻게|색이/i
+const sentPrompt = ref('')
+function looksLikePrompt(note: string, rated: boolean) {
+  const words = note.split(/\s+/).filter(Boolean).length
+  return note.length >= 3 && note.length <= 300 && !/[?？]/.test(note) && !FEEDBACK_WORDS.test(note) && words <= (rated ? 6 : 40)
+}
+function openGenerator() {
+  track('generator_open', {source: 'feedback'})
+  open.value = false
+  navigateTo(localePath({path: '/generator', query: {prompt: sentPrompt.value, from: 'feedback'}}))
+}
 
 watch(open, (v) => {
   if (!v) return
@@ -28,6 +45,7 @@ watch(open, (v) => {
   hardArea.value = ''
   text.value = ''
   sent.value = false
+  sentPrompt.value = ''
 })
 
 async function send() {
@@ -53,7 +71,9 @@ async function send() {
       ...(rating.value === 'hard' && hardArea.value ? {hard_area: hardArea.value} : {}),
     })
     sent.value = true
-    setTimeout(() => { open.value = false }, 1600)
+    const note = text.value.trim()
+    if (looksLikePrompt(note, !!rating.value)) sentPrompt.value = note
+    else setTimeout(() => { open.value = false }, 1600)
   } catch (e) {
     track('feedback_failed', {reason: failReason(e)})
     toast.error(t('c_Feedback.sendFailed'))
@@ -69,7 +89,18 @@ async function send() {
       :title="trigger === 'export' ? $t('c_Feedback.afterExport') : trigger === 'leave' ? $t('c_Feedback.onLeave') : $t('c_Feedback.general')"
       @close="open = false"
   >
-    <p v-if="sent" class="publish-sub">{{ $t('c_Feedback.thanks') }}</p>
+    <template v-if="sent">
+      <p class="publish-sub">{{ $t('c_Feedback.thanks') }}</p>
+      <template v-if="sentPrompt">
+        <p class="publish-sub">{{ $t('c_Feedback.promptHint') }}</p>
+        <div class="publish-actions">
+          <button class="btn block" @click="open = false">{{ $t('common.close') }}</button>
+          <button class="btn primary block" @click="openGenerator">
+            <span class="icon icon-auto-fix" aria-hidden="true"/>{{ $t('c_Feedback.openGenerator') }}
+          </button>
+        </div>
+      </template>
+    </template>
     <template v-else>
       <div class="publish-form">
         <div class="onb-chips" role="group" :aria-label="$t('c_Feedback.title')">

@@ -38,6 +38,10 @@ export default defineNuxtPlugin((nuxtApp) => {
     const html = document.documentElement
     if (/\btranslated-(?:ltr|rtl)\b/.test(html.className)) return 'google'
     if (document.querySelector('[_msttexthash],[_msthash]')) return 'edge'
+    // Immersive Translate, popular in China: every DOM error in the week of
+    // 15/12 came from Windows users there with this flag still at 'no'.
+    if (html.hasAttribute('imt-state') || document.querySelector('[data-immersive-translate-walked],.immersive-translate-target-wrapper')) return 'immersive'
+    if (document.querySelector('font[style*="vertical-align"]')) return 'other'
     return 'no'
   }
 

@@ -201,6 +201,10 @@ async function loadSummary() {
   } catch { summary.value = null }
 }
 
+// Where the visitor came from, for the `generate` event: the feedback box
+// (a prompt typed there), the empty editor, or straight here.
+const genSource = typeof route.query.from === 'string' && /^(feedback|editor)$/.test(route.query.from) ? route.query.from : 'direct'
+
 onMounted(() => {
   const seed = route.query.prompt
   if (typeof seed === 'string' && seed.trim()) prompt.value = seed.slice(0, 300)
@@ -299,6 +303,7 @@ async function generate() {
         },
     )
   } catch (e: any) {
+    track('generate_failed', {source: genSource, reason: failReason(e)})
     const s = e?.status ?? e?.response?.status
     const codes = e?.data ?? e?.response?._data
     const code = Array.isArray(codes) ? codes[0] : ''
@@ -314,6 +319,10 @@ async function generate() {
     return
   }
   // The generation is paid for from here on — a failure below is ours, not a refund.
+  track('generate', {
+    source: genSource, size: String(size.value), style: style.value, view: view.value,
+    reference: reference.value ? (refining.value ? 'art' : 'photo') : 'none',
+  })
   if (summary.value) summary.value.balance = res.balance
   historyId.value = res.history_id ?? null
   loadHistory()
