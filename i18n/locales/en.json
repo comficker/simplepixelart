@@ -1057,7 +1057,9 @@
     "tilemaps": "Tilemaps",
     "tilesets": "Tilesets",
     "creatorProgram": "Creator Program",
-    "sizes": "Sizes"
+    "sizes": "Sizes",
+    "pixelArtGrid": "Pixel art grid",
+    "eightBit": "8-bit pixel art"
   },
   "nav": {
     "challenges": "Challenges",
@@ -1442,7 +1444,7 @@
     "colorPalettes": "Color palettes",
     "convertAnImageThenCleanIt": "— convert an image, then clean it up by hand to see how a piece is built.",
     "eachOfTheseHasRealPieces": "Each of these has real pieces you can open, remix, and recolor — the fastest way to learn the grid.",
-    "easyPixelArt": "Easy Pixel Art Grids",
+    "easyPixelArt": "Easy Pixel Art",
     "everyPieceOpensInTheEditor": "— every piece opens in the editor as a starting point.",
     "faq0a": "<p>An 8×8 or 12×12 grid with three colors. Hearts, mushrooms, swords, apples and simple faces all read well at that size, which is why they are the classic first subjects. Start from an existing piece in the <a href=\"/arts/size-8x8\">8×8 gallery</a> and change the colors — remixing teaches the grid faster than an empty canvas.</p>",
     "faq0q": "What is the easiest pixel art to start with?",
@@ -1474,8 +1476,8 @@
     "step3p": "One darker tone on the side away from your light source is enough. Mirror mode helps for faces and symmetric objects: draw half, get the other half free.",
     "theEasiestCanvasSizes": "The easiest canvas sizes",
     "whereToGoNext": "Where to go next",
-    "seoTitle": "Easy Pixel Art Grids & Mini Ideas for Beginners",
-    "seoDescription": "Easy pixel art grids for beginners: mini 8×8 to 16×16 ideas with three colors to copy square by square, a step-by-step method and a free online editor.",
+    "seoTitle": "Easy Pixel Art: Simple Ideas for Beginners",
+    "seoDescription": "Easy pixel art for beginners: mini 8×8 to 16×16 ideas with three colors to copy, a step-by-step method and a free online editor.",
     "ideasH": "Easy pixel art ideas to copy",
     "ideasP": "Hand-pixelled pieces on grids from 8×8 to 16×16, most liked first. Open one to see it pixel by pixel, or press Draw this to start from it in the editor and change whatever you like.",
     "drawThis": "Draw this",
@@ -1698,7 +1700,7 @@
     "can4": "<strong>Animate</strong> frame by frame and export GIFs or sprite sheets.",
     "can5": "<strong>Build game assets</strong> — <a href=\"/tilesets/editor\">tilesets</a> and <a href=\"/tilemaps/editor\">tilemaps</a> for Godot, Unity and Phaser.",
     "can6": "<strong>Join the <a href=\"/challenges\">weekly challenge</a></strong> and share what you make.",
-    "newToPixelArtLine": "Start with these <a href=\"/easy-pixel-art\">easy pixel art grids</a> — small grids, three colors — follow the <a href=\"/learn/how-to-make-pixel-art\">pixel art tutorial</a>, or browse more <a href=\"/ideas\">pixel art ideas</a>, then open the <a href=\"/editor\">pixel art maker</a> and make pixel art online for free, or unwind with <a href=\"/color-by-number\">pixel art color by number</a>.",
+    "newToPixelArtLine": "Start with these <a href=\"/easy-pixel-art\">easy pixel art</a> or a <a href=\"/pixel-art-grid\">pixel art grid</a> to copy square by square, follow the <a href=\"/learn/how-to-make-pixel-art\">pixel art tutorial</a>, or browse more <a href=\"/ideas\">pixel art ideas</a>, then open the <a href=\"/editor\">pixel art maker</a> and make pixel art online for free, or unwind with <a href=\"/color-by-number\">pixel art color by number</a>.",
     "homeFacts": "Free · Easy pixel art ideas and an online maker",
     "newBlankCanvas": "New blank canvas",
     "newCreators": "New creators",
@@ -3375,5 +3377,37 @@
         ]
       }
     }
+  },
+  "p_pixel-art-grid": {
+    "meta": "Grid templates",
+    "h1": "Pixel Art Grid",
+    "intro": "Easy pixel art with the grid drawn in: count the squares and copy each piece cell by cell, on graph paper or in the editor.",
+    "openBlank": "Open a blank grid in the editor",
+    "bySizeH": "Grids by size",
+    "paper": "<strong>Drawing on paper?</strong> Print free <a href=\"https://freegraphpaper.net/graph-paper/1-4-inch\">graph paper</a> and fill one square per pixel.",
+    "seoTitle": "Pixel Art Grid: Easy Templates to Copy",
+    "seoDescription": "Easy pixel art grids: pieces from 8×8 to 20×20 with every square drawn in, to copy on graph paper or in the free online editor.",
+    "faq0q": "How do I use a pixel art grid?",
+    "faq0a": "<p>Pick a piece, then copy it one square at a time: each cell on the grid is one pixel. Count from a corner, fill the dark outline first, then the colors inside.</p>",
+    "faq1q": "What size grid should I start with?",
+    "faq1a": "<p>8×8 or 10×10. A small grid has few squares to count and still makes a clear heart, mushroom or face. Move to 16×16 once those feel easy.</p>",
+    "faq2q": "Can I draw pixel art on paper?",
+    "faq2a": "<p>Yes. Use graph paper and color one square per pixel with markers or pencils. Square grid paper with 1/4 inch cells works well for 16×16 pieces.</p>"
+  },
+  "p_8-bit-pixel-art": {
+    "meta": "Retro sprites",
+    "h1": "8-Bit Pixel Art",
+    "intro": "8-bit pixel art is the look of early game consoles: small grids, a handful of colors and hard edges. These are hand-made sprites in that style, ready to open and remix.",
+    "openBlank": "Make 8-bit art in the editor",
+    "bySizeH": "Classic sprite sizes",
+    "palette": "Keep it 8-bit with a limited set of colors: pick a retro one from the <a href=\"/palettes\">color palettes</a>, or browse the <a href=\"/arts/1-bit\">1-bit pixel art</a> for an even smaller palette.",
+    "seoTitle": "8-Bit Pixel Art: Retro Sprites to Remix",
+    "seoDescription": "8-bit pixel art: retro game sprites on 16×16 to 32×32 grids with few colors. Open any of them, or make your own 8-bit art in the free online editor.",
+    "faq0q": "What is 8-bit pixel art?",
+    "faq0a": "<p>Art in the style of 8-bit consoles and home computers from the late 1970s and 1980s. Their hardware allowed only small sprites and a few colors at once, so every pixel and color had to count.</p>",
+    "faq1q": "What size is 8-bit pixel art?",
+    "faq1a": "<p>Most 8-bit era sprites were 8×8 or 16×16, sometimes combined into 32×32 characters. Start on 16×16: it is big enough for a character and small enough to finish quickly.</p>",
+    "faq2q": "How do I make 8-bit art?",
+    "faq2a": "<p>Open a 16×16 canvas in the <a href=\"/editor\">editor</a>, choose four to eight colors, block in the shape, add a dark outline and one highlight. Skip soft gradients and anti-aliasing: hard edges are what make it read as 8-bit.</p>"
   }
 }

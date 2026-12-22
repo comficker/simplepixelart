@@ -119,20 +119,7 @@ useCustomSeoMeta({
     <!-- The gallery first: people searching "easy pixel art" came to look at
          pieces, so they open the page, before any how-to. -->
     <template v-if="ideas?.results?.length">
-      <ul class="results easy-ideas">
-        <li v-for="(a, i) in ideas.results" :key="a.id">
-          <NuxtLinkLocale :to="`/art/${a.id_string}`" class="card easy-idea">
-            <img
-                :src="artImage(a)"
-                :alt="artAlt(a.name, $t('c_Card.pixelArtArtwork'), a)"
-                width="120" height="120" :loading="i < 6 ? 'eager' : 'lazy'" decoding="async"
-            >
-          </NuxtLinkLocale>
-          <NuxtLinkLocale :to="`/editor?id=${a.id_string}`" rel="nofollow" class="easy-draw text-xs">
-            {{ $t('p_easy-pixel-art.drawThis') }}
-          </NuxtLinkLocale>
-        </li>
-      </ul>
+      <ArtIdeaGallery :items="ideas.results"/>
     </template>
 
     <p>
@@ -176,6 +163,8 @@ useCustomSeoMeta({
         <NuxtLinkLocale to="/converter"><strong>{{ $t('common.photoToPixelArt') }}</strong></NuxtLinkLocale> {{ $t('p_easy-pixel-art.convertAnImageThenCleanIt') }} </li>
       <li>
         <NuxtLinkLocale to="/arts"><strong>{{ $t('p_easy-pixel-art.browseTheGallery') }}</strong></NuxtLinkLocale> {{ $t('p_easy-pixel-art.everyPieceOpensInTheEditor') }} </li>
+      <li>
+        <NuxtLinkLocale to="/pixel-art-grid"><strong>{{ $t('p_pixel-art-grid.h1') }}</strong></NuxtLinkLocale> — {{ $t('p_pixel-art-grid.meta') }}</li>
       <li v-html="$t('p_easy-pixel-art.graphPaper')"/>
     </ul>
     
@@ -185,34 +174,3 @@ useCustomSeoMeta({
     </ToolReadme>
   </div>
 </template>
-
-<style scoped>
-.prose > .easy-ideas {
-  max-width: none;
-  padding: 0;
-  list-style: none;
-}
-
-.easy-ideas li {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-1);
-  margin: 0;
-}
-
-.easy-idea {
-  aspect-ratio: 1;
-  padding: var(--space-2);
-  image-rendering: pixelated;
-}
-
-.easy-idea img {
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
-}
-
-.easy-draw {
-  text-align: center;
-}
-</style>

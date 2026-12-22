@@ -1056,7 +1056,9 @@
     "tilemaps": "Tilemap",
     "tilesets": "Tileset",
     "creatorProgram": "Program Kreator",
-    "sizes": "Ukuran"
+    "sizes": "Ukuran",
+    "pixelArtGrid": "Grid",
+    "eightBit": "8-bit"
   },
   "nav": {
     "challenges": "Tantangan",
@@ -3322,5 +3324,37 @@
         ]
       }
     }
+  },
+  "p_pixel-art-grid": {
+    "meta": "Template grid",
+    "h1": "Pixel Art dengan Grid",
+    "intro": "Pixel art mudah dengan grid tergambar: hitung kotaknya lalu tiru tiap karya kotak demi kotak, di kertas grafik atau di editor.",
+    "openBlank": "Buka grid kosong di editor",
+    "bySizeH": "Grid menurut ukuran",
+    "paper": "<strong>Menggambar di kertas?</strong> Cetak <a href=\"https://freegraphpaper.net/graph-paper/1-4-inch\">kertas grafik</a> gratis dan isi satu kotak untuk tiap piksel.",
+    "seoTitle": "Pixel Art dengan Grid: Template Mudah",
+    "seoDescription": "Pixel art mudah dengan grid: karya 8×8 sampai 20×20 dengan setiap kotak tergambar, untuk ditiru di kertas grafik atau di editor online gratis.",
+    "faq0q": "Bagaimana cara memakai grid pixel art?",
+    "faq0a": "<p>Pilih satu karya, lalu tiru satu kotak demi satu kotak: setiap sel adalah satu piksel. Hitung dari sudut, isi garis tepi gelap dulu, lalu warna di dalamnya.</p>",
+    "faq1q": "Mulai dari grid ukuran berapa?",
+    "faq1a": "<p>8×8 atau 10×10. Kotaknya sedikit, tapi sudah cukup untuk hati, jamur, atau wajah. Naik ke 16×16 kalau sudah terasa mudah.</p>",
+    "faq2q": "Bisakah membuat pixel art di kertas?",
+    "faq2a": "<p>Bisa. Pakai kertas grafik dan warnai satu kotak per piksel dengan spidol atau pensil warna. Kotak 1/4 inci cocok untuk karya 16×16.</p>"
+  },
+  "p_8-bit-pixel-art": {
+    "meta": "Sprite retro",
+    "h1": "Pixel Art 8-Bit",
+    "intro": "Pixel art 8-bit adalah gaya konsol game generasi awal: grid kecil, sedikit warna, dan tepi tegas. Ini sprite buatan tangan dengan gaya itu, siap dibuka dan di-remix.",
+    "openBlank": "Buat seni 8-bit di editor",
+    "bySizeH": "Ukuran sprite klasik",
+    "palette": "Agar tetap 8-bit, pakai sedikit warna: pilih <a href=\"/palettes\">palet warna</a> retro, atau lihat <a href=\"/arts/1-bit\">pixel art 1-bit</a> untuk palet yang lebih kecil lagi.",
+    "seoTitle": "Pixel Art 8-Bit: Sprite Retro untuk Di-remix",
+    "seoDescription": "Pixel art 8-bit: sprite game retro di grid 16×16 sampai 32×32 dengan sedikit warna. Buka salah satunya atau buat seni 8-bit sendiri di editor online gratis.",
+    "faq0q": "Apa itu pixel art 8-bit?",
+    "faq0a": "<p>Seni bergaya konsol dan komputer 8-bit dari akhir 1970-an dan 1980-an. Perangkatnya hanya mendukung sprite kecil dan sedikit warna sekaligus.</p>",
+    "faq1q": "Berapa ukuran pixel art 8-bit?",
+    "faq1a": "<p>Kebanyakan sprite era 8-bit berukuran 8×8 atau 16×16, kadang digabung jadi karakter 32×32. Mulailah dari 16×16.</p>",
+    "faq2q": "Bagaimana membuat seni 8-bit?",
+    "faq2a": "<p>Buka kanvas 16×16 di <a href=\"/editor\">editor</a>, pilih empat sampai delapan warna, isi bentuknya, tambahkan garis tepi gelap dan satu sorotan. Hindari gradasi halus.</p>"
   }
 }

@@ -457,6 +457,10 @@ export const MERGED_TAGS: Record<string, string> = {
   // The other way round: the plain slug is gone (404) and only the numbered
   // tag holds the art. /pt/arts/panda still ranked for "panda pixel art".
   panda: 'panda-1616',
+  // No tag of their own: "pixel art background" and "city pixel art" land on
+  // the tags that hold those scenes (copy set in tag_seo.json).
+  background: 'landscape',
+  city: 'town',
   'dragon-ball': 'dragon-ball-229',
 }
 

@@ -1056,7 +1056,9 @@
     "tilemaps": "Tilemapy",
     "tilesets": "Tilesety",
     "creatorProgram": "Program dla twórców",
-    "sizes": "Rozmiary"
+    "sizes": "Rozmiary",
+    "pixelArtGrid": "Siatka",
+    "eightBit": "8-bit"
   },
   "nav": {
     "challenges": "Wyzwania",
@@ -3322,5 +3324,37 @@
         ]
       }
     }
+  },
+  "p_pixel-art-grid": {
+    "meta": "Szablony z siatką",
+    "h1": "Pixel art z siatką",
+    "intro": "Łatwy pixel art z narysowaną siatką: licz kratki i przerysuj każdą pracę kratka po kratce — na papierze w kratkę albo w edytorze.",
+    "openBlank": "Otwórz pustą siatkę w edytorze",
+    "bySizeH": "Siatki według rozmiaru",
+    "paper": "<strong>Rysujesz na papierze?</strong> Wydrukuj darmowy <a href=\"https://freegraphpaper.net/graph-paper/1-4-inch\">papier w kratkę</a> i zamaluj jedną kratkę na piksel.",
+    "seoTitle": "Pixel Art z Siatką: Łatwe Szablony",
+    "seoDescription": "Łatwy pixel art z siatką: prace od 8×8 do 20×20 z zaznaczoną każdą kratką do przerysowania na papierze w kratkę lub w darmowym edytorze online.",
+    "faq0q": "Jak korzystać z siatki pixel art?",
+    "faq0a": "<p>Wybierz pracę i przerysuj ją kratka po kratce: każda komórka to jeden piksel. Licz od rogu, najpierw ciemny kontur, potem kolory w środku.</p>",
+    "faq1q": "Od jakiej siatki zacząć?",
+    "faq1a": "<p>Od 8×8 albo 10×10. Kratek jest mało, a serce, grzyb czy buźka wychodzą wyraźnie. Przejdź na 16×16, gdy to będzie łatwe.</p>",
+    "faq2q": "Czy można robić pixel art na papierze?",
+    "faq2a": "<p>Tak. Weź zeszyt w kratkę i zamaluj jedną kratkę na piksel flamastrami lub kredkami.</p>"
+  },
+  "p_8-bit-pixel-art": {
+    "meta": "Retro sprite’y",
+    "h1": "Pixel art 8-bit",
+    "intro": "Pixel art 8-bit to wygląd pierwszych konsol: mała siatka, kilka kolorów i ostre krawędzie. Tu są ręcznie rysowane sprite’y w tym stylu, gotowe do otwarcia i remiksu.",
+    "openBlank": "Stwórz grafikę 8-bit w edytorze",
+    "bySizeH": "Klasyczne rozmiary sprite’ów",
+    "palette": "Żeby było 8-bit, użyj kilku kolorów: wybierz retro <a href=\"/palettes\">paletę kolorów</a> albo zobacz <a href=\"/arts/1-bit\">pixel art 1-bit</a> z jeszcze mniejszą paletą.",
+    "seoTitle": "Pixel Art 8-bit: Retro Sprite’y do Remiksu",
+    "seoDescription": "Pixel art 8-bit: retro sprite’y na siatkach od 16×16 do 32×32 w kilku kolorach. Otwórz dowolny albo stwórz własną grafikę 8-bit w darmowym edytorze online.",
+    "faq0q": "Czym jest pixel art 8-bit?",
+    "faq0a": "<p>To grafika w stylu 8-bitowych konsol i komputerów z końca lat 70. i lat 80. Ich sprzęt pozwalał tylko na małe sprite’y i kilka kolorów naraz.</p>",
+    "faq1q": "Jaki rozmiar ma pixel art 8-bit?",
+    "faq1a": "<p>Większość sprite’ów miała 8×8 lub 16×16, postacie 32×32 składano z nich. Zacznij od 16×16.</p>",
+    "faq2q": "Jak zrobić grafikę 8-bit?",
+    "faq2a": "<p>Otwórz płótno 16×16 w <a href=\"/editor\">edytorze</a>, wybierz 4–8 kolorów, wypełnij kształt, dodaj ciemny kontur i jeden odblask. Bez miękkich gradientów.</p>"
   }
 }

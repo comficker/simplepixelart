@@ -27,6 +27,11 @@ useCustomSeoMeta({
   <div class="page prose">
     <h1>{{ $t('p_arts_sizes.h1') }}</h1>
     <p v-html="localHtml($t('p_arts_sizes.intro'))"/>
+    <p>
+      <NuxtLinkLocale to="/pixel-art-grid">{{ $t('p_pixel-art-grid.h1') }}</NuxtLinkLocale>
+      <span aria-hidden="true"> · </span>
+      <NuxtLinkLocale to="/8-bit-pixel-art">{{ $t('p_8-bit-pixel-art.h1') }}</NuxtLinkLocale>
+    </p>
 
     <h2>{{ $t('p_arts_sizes.squareH') }}</h2>
     <ul class="size-list">

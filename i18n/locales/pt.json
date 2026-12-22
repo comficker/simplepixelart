@@ -1023,7 +1023,9 @@
     "tilemaps": "Tilemaps",
     "tilesets": "Tilesets",
     "creatorProgram": "Programa de criadores",
-    "sizes": "Tamanhos"
+    "sizes": "Tamanhos",
+    "pixelArtGrid": "Grade",
+    "eightBit": "8 bits"
   },
   "nav": {
     "challenges": "Desafios",
@@ -3330,5 +3332,37 @@
         ]
       }
     }
+  },
+  "p_pixel-art-grid": {
+    "meta": "Modelos com grade",
+    "h1": "Pixel art com grade",
+    "intro": "Pixel art fácil com a grade desenhada: conte os quadrados e copie cada peça célula por célula, no papel quadriculado ou no editor.",
+    "openBlank": "Abrir uma grade em branco no editor",
+    "bySizeH": "Grades por tamanho",
+    "paper": "<strong>Vai desenhar no papel?</strong> Imprima <a href=\"https://freegraphpaper.net/graph-paper/1-4-inch\">papel quadriculado</a> grátis e pinte um quadrado por pixel.",
+    "seoTitle": "Pixel Art com Grade: Modelos Fáceis",
+    "seoDescription": "Pixel art fácil com grade: peças de 8×8 a 20×20 com cada quadrado marcado, para copiar no papel quadriculado ou no editor online grátis.",
+    "faq0q": "Como usar uma grade de pixel art?",
+    "faq0a": "<p>Escolha uma peça e copie quadrado por quadrado: cada célula é um pixel. Conte a partir de um canto, pinte primeiro o contorno escuro e depois as cores.</p>",
+    "faq1q": "Com que tamanho de grade começar?",
+    "faq1a": "<p>8×8 ou 10×10. São poucos quadrados para contar e ainda dá para fazer um coração, um cogumelo ou um rosto. Passe para 16×16 quando ficar fácil.</p>",
+    "faq2q": "Dá para fazer pixel art no papel?",
+    "faq2a": "<p>Sim. Use papel quadriculado e pinte um quadrado por pixel com canetinhas ou lápis. Células de 1/4 de polegada funcionam bem para peças 16×16.</p>"
+  },
+  "p_8-bit-pixel-art": {
+    "meta": "Sprites retrô",
+    "h1": "Pixel Art 8 Bits",
+    "intro": "Pixel art 8 bits é o visual dos primeiros consoles: grades pequenas, poucas cores e bordas duras. Aqui estão sprites feitos à mão nesse estilo, prontos para abrir e remixar.",
+    "openBlank": "Criar arte 8 bits no editor",
+    "bySizeH": "Tamanhos clássicos de sprite",
+    "palette": "Para ficar 8 bits, use poucas cores: escolha uma das <a href=\"/palettes\">paletas de cores</a> retrô ou veja o <a href=\"/arts/1-bit\">pixel art 1 bit</a> para uma paleta ainda menor.",
+    "seoTitle": "Pixel Art 8 Bits: Sprites Retrô para Remixar",
+    "seoDescription": "Pixel art 8 bits: sprites retrô de 16×16 a 32×32 com poucas cores. Abra qualquer um ou crie sua arte 8 bits no editor online grátis.",
+    "faq0q": "O que é pixel art 8 bits?",
+    "faq0a": "<p>Arte no estilo dos consoles e computadores de 8 bits do fim dos anos 70 e dos anos 80. O hardware só permitia sprites pequenos e poucas cores ao mesmo tempo.</p>",
+    "faq1q": "Qual o tamanho do pixel art 8 bits?",
+    "faq1a": "<p>A maioria dos sprites era 8×8 ou 16×16, às vezes combinados em personagens 32×32. Comece com 16×16.</p>",
+    "faq2q": "Como fazer arte 8 bits?",
+    "faq2a": "<p>Abra uma tela 16×16 no <a href=\"/editor\">editor</a>, escolha de quatro a oito cores, preencha a forma, adicione um contorno escuro e um brilho. Evite degradês suaves.</p>"
   }
 }

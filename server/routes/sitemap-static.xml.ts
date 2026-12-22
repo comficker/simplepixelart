@@ -4,6 +4,8 @@ const domain = "simplepixelart.com"
 const staticPages = [
     {loc: '/', changefreq: 'daily', priority: '1.0'},
     {loc: '/easy-pixel-art', changefreq: 'monthly', priority: '0.9'},
+    {loc: '/pixel-art-grid', changefreq: 'weekly', priority: '0.8'},
+    {loc: '/8-bit-pixel-art', changefreq: 'weekly', priority: '0.8'},
     {loc: '/ideas', changefreq: 'weekly', priority: '0.9'},
     {loc: '/learn/how-to-make-pixel-art', changefreq: 'monthly', priority: '0.8'},
     {loc: '/color-by-number', changefreq: 'monthly', priority: '0.8'},
@@ -44,7 +46,7 @@ const staticPages = [
 // Submitting /ja/privacy while it still reads in English would be asking Google
 // to index a page that does not deliver what the URL promises.
 const LOCALES = PREFIXED_LOCALES
-const TRANSLATED = new Set(['/', '/arts', '/arts/sizes', '/tags', '/compare', '/compare/aseprite', '/compare/piskel', '/compare/pixelorama', '/compare/pixilart', '/compare/lospec-pixel-editor', '/compare/makepixel', '/palettes', '/easy-pixel-art', '/ideas', '/creator', '/collections', '/about', '/contact',
+const TRANSLATED = new Set(['/', '/arts', '/arts/sizes', '/tags', '/compare', '/compare/aseprite', '/compare/piskel', '/compare/pixelorama', '/compare/pixilart', '/compare/lospec-pixel-editor', '/compare/makepixel', '/palettes', '/easy-pixel-art', '/pixel-art-grid', '/8-bit-pixel-art', '/ideas', '/creator', '/collections', '/about', '/contact',
     '/color-by-number', '/color-by-number/christmas', '/color-by-number/thanksgiving', '/color-by-number/halloween',
     '/color-by-number/fall', '/color-by-number/for-kids', '/color-by-number/for-adults'])
 
