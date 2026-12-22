@@ -4696,7 +4696,9 @@ onMounted(async () => {
 
   const onboarded = localStorage.getItem('editor_onboarded');
   const hasContent = editorData.value.layers?.some(l => Object.keys(l.pixels || {}).length > 0);
-  if (!onboarded && !route.query.id && !hasContent) {
+  // A landing page's preset (sprite maker, animation maker) already set the
+  // board up; asking again would overwrite its size, palette or frames.
+  if (!onboarded && !route.query.id && !hasContent && !props.preset) {
     // Wait for the first tap, key or scroll: opened on load, the dialog was
     // measured as the page's main content on mobile, seconds after it drew.
     const events = ['pointerdown', 'keydown', 'scroll'] as const;
@@ -4940,7 +4942,7 @@ watch(
 </script>
 
 <template>
-  <div ref="editorRoot" class="editor" :style="{'--editor-width': EDITOR_SIZE + 'px','--editor-minimap-size': MINIMAP_SIZE + 'px'}">
+  <div ref="editorRoot" class="editor" data-pxeditor :style="{'--editor-width': EDITOR_SIZE + 'px','--editor-minimap-size': MINIMAP_SIZE + 'px'}">
 
     <Teleport to="#k3-head" :disabled="!k3 || isFullscreen || !k3Mounted">
     <div class="editor-toolbar">

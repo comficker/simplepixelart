@@ -64,6 +64,9 @@ if (import.meta.client) {
     const skip = () => {
       try { if (localStorage.getItem('welcome_seen')) return true } catch { return true }
       if (/bot|crawl|spider|slurp|lighthouse|headless|preview/i.test(navigator.userAgent) || navigator.webdriver) return true
+      // Any page with the pixel editor on it (sprite maker, animation maker,
+      // GIF to sprite sheet…) has its own first-visit board setup.
+      if (document.querySelector('[data-pxeditor]')) return true
       return /^\/(?:[a-z]{2}\/)?(?:editor|auth|tilesets\/(?:editor|slicer)|tilemaps\/editor)(?:\/|$)/.test(route.path)
     }
     // Not on a timer: it waits for the visitor's first scroll, tap or key.
