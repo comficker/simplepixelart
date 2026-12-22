@@ -27,7 +27,7 @@ export default defineCachedEventHandler(async (event): Promise<TagIndexRow[]> =>
     setResponseHeader(event, 'cache-control', 'public, max-age=600, s-maxage=21600, stale-while-revalidate=86400')
     return out
 }, {
-    name: 'tags-index',
+    name: 'tags-index-v2',
     maxAge: 60 * 60 * 6,
     swr: true,
     getKey: event => langOf(event),

@@ -72,7 +72,7 @@ export default defineCachedEventHandler(async (event): Promise<BrowseMenu> => {
     setResponseHeader(event, 'cache-control', 'public, max-age=600, s-maxage=21600, stale-while-revalidate=86400')
     return {tags, sizes: square, colors}
 }, {
-    name: 'browse-menu-v2',
+    name: 'browse-menu-v3',
     maxAge: 60 * 60 * 6,
     swr: true,
     getKey: event => langOf(event),

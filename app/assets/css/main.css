@@ -2914,6 +2914,35 @@ html.editor-fullscreen .editor .canvas-col > .widget:not(:first-child) {
     border-top: 1px solid var(--border);
 }
 
+.editor-sidebar .settings-row {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(var(--pill-min, 32px), 1fr));
+    gap: var(--space-1);
+}
+
+.editor-sidebar .settings-row.is-words {
+    --pill-min: 72px;
+}
+
+.editor-sidebar .settings-row :is(.pill, .ts-pill) {
+    min-width: 0;
+    padding-inline: var(--space-1);
+    white-space: nowrap;
+}
+
+.editor-sidebar .settings-row + .settings-row {
+    margin-top: var(--space-1);
+}
+
+.editor-sidebar .editor-check {
+    margin-top: var(--space-2);
+    accent-color: var(--primary);
+}
+
+.editor-sidebar .editor-check + .editor-check {
+    margin-top: var(--space-1);
+}
+
 @media (max-width: 767px) {
     .mini-map {
         height: 0 !important;
@@ -4535,6 +4564,13 @@ html.editor-fullscreen .consent {
   border: 2px solid var(--background);
 }
 
+/* With its label, beside Publish: the same size as the other buttons. */
+.tm-save.tm-publish {
+  width: auto;
+  padding: 0 var(--space-3);
+  font-size: var(--text-xs);
+}
+
 .tm-stage {
   position: relative;
   display: flex; align-items: safe center; justify-content: safe center;
@@ -5383,11 +5419,7 @@ select.publish-input { height: var(--tm-ctl, 34px); cursor: pointer; }
   background: var(--surface);
 }
 
-/* The rail's ad widget goes away when AdSense comes back empty
-   (data-ad-status "unfilled" or "unfill-optimized"), rather than leaving
-   its label over a blank 250px box. */
 .widget.rail-ad:has(ins.adsbygoogle[data-ad-status^="unfill"]),
-/* Ads off (dev, or the slot not rendered at all): no empty label either. */
 .widget.rail-ad:not(:has(.ad-frame)) {
     display: none;
 }
@@ -5395,4 +5427,21 @@ select.publish-input { height: var(--tm-ctl, 34px); cursor: pointer; }
 /* A page that scrolls as a whole keeps its end clear of the anchor ad. */
 body {
     padding-bottom: var(--ad-anchor-h, 0px);
+}
+
+html:is(:lang(ja), :lang(ko), :lang(zh), :lang(ru)) :is(.screen-title, .home-hero-title, .page-hero .page-hero-cta .btn, .rv-label) {
+    font-family: var(--font-display);
+    font-weight: 800;
+    line-height: 1.25;
+    letter-spacing: -0.01em;
+    text-transform: none;
+    text-shadow: none;
+}
+
+html:is(:lang(ja), :lang(ko), :lang(zh), :lang(ru)) :is(.screen-title, .home-hero-title) {
+    font-size: var(--text-2xl);
+}
+
+html:is(:lang(ja), :lang(ko), :lang(zh), :lang(ru)) :is(.page-hero .page-hero-cta .btn, .rv-label) {
+    font-size: var(--text-base);
 }

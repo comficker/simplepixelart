@@ -579,7 +579,7 @@ const faq = computed(() => [
 
       <div class="editor-sidebar">
         <Widget label :title="$t('p_generator.look')">
-          <div class="settings-row">
+          <div class="settings-row is-words">
             <label v-for="s in STYLES" :key="s.v" class="pill" :class="{active: style === s.v}">
               <input type="radio" :value="s.v" v-model="style" :disabled="busy">
               <span>{{ s.l }}</span>
@@ -904,7 +904,6 @@ const faq = computed(() => [
 
 .gen-cost .icon { width: var(--icon-sm); height: var(--icon-sm); }
 
-.gen-row2 { margin-top: var(--space-2); }
 
 .gen-hist {
   display: grid;

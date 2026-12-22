@@ -39,7 +39,12 @@ watch(locale, () => { data.value = null })
             </li>
           </ul>
           <div v-else class="browse-empty">{{ loading ? $t('common.loading') : '' }}</div>
-          <NuxtLinkLocale to="/tags" class="browse-more">{{ $t('c_Topbar.allTags') }}<span class="icon icon-angle-right"/></NuxtLinkLocale>
+          <div class="browse-foot">
+            <span class="icon icon-tag" aria-hidden="true"/>
+            <NuxtLinkLocale to="/tags" class="widget-ctl-btn">
+              <span class="widget-ctl-name">{{ $t('c_Topbar.allTags') }}</span><span class="icon icon-angle-right"/>
+            </NuxtLinkLocale>
+          </div>
         </section>
 
         <section class="browse-col">
@@ -50,7 +55,12 @@ watch(locale, () => { data.value = null })
             </li>
           </ul>
           <div v-else class="browse-empty">{{ loading ? $t('common.loading') : '' }}</div>
-          <NuxtLinkLocale to="/arts/sizes" class="browse-more">{{ $t('c_Topbar.allSizes') }}<span class="icon icon-angle-right"/></NuxtLinkLocale>
+          <div class="browse-foot">
+            <span class="icon icon-ruler" aria-hidden="true"/>
+            <NuxtLinkLocale to="/arts/sizes" class="widget-ctl-btn">
+              <span class="widget-ctl-name">{{ $t('c_Topbar.allSizes') }}</span><span class="icon icon-angle-right"/>
+            </NuxtLinkLocale>
+          </div>
         </section>
 
         <section class="browse-col">
@@ -63,7 +73,12 @@ watch(locale, () => { data.value = null })
             </li>
           </ul>
           <div v-else class="browse-empty">{{ loading ? $t('common.loading') : '' }}</div>
-          <NuxtLinkLocale to="/arts" class="browse-more">{{ $t('c_Topbar.allArt') }}<span class="icon icon-angle-right"/></NuxtLinkLocale>
+          <div class="browse-foot">
+            <span class="icon icon-palette" aria-hidden="true"/>
+            <NuxtLinkLocale to="/arts" class="widget-ctl-btn">
+              <span class="widget-ctl-name">{{ $t('c_Topbar.allArt') }}</span><span class="icon icon-angle-right"/>
+            </NuxtLinkLocale>
+          </div>
         </section>
       </div>
     </template>
@@ -96,7 +111,16 @@ watch(locale, () => { data.value = null })
   display: flex;
   flex-direction: column;
   min-width: 0;
-  padding: var(--space-3);
+}
+
+.browse-col > .browse-list,
+.browse-col > .browse-empty {
+  padding-inline: var(--space-3);
+}
+
+.browse-col > .browse-list,
+.browse-col > .browse-empty {
+  padding-bottom: var(--space-3);
 }
 
 .browse-col + .browse-col {
@@ -104,7 +128,7 @@ watch(locale, () => { data.value = null })
 }
 
 .browse-col .widget-head {
-  padding: 0 0 var(--space-2);
+  padding: var(--space-3) var(--space-3) var(--space-2);
 }
 
 .browse-col .widget-head .title {
@@ -172,23 +196,19 @@ watch(locale, () => { data.value = null })
   color: var(--muted);
 }
 
-.browse-more {
-  display: inline-flex;
+.browse-foot {
+  display: flex;
   align-items: center;
-  gap: var(--space-1);
-  margin-top: var(--space-3);
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-2) var(--space-3) var(--space-1);
   font-size: var(--text-xs);
-  font-weight: 700;
   color: var(--muted);
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
+  background: var(--surface-2);
+  border-top: 1px solid var(--border);
 }
 
-.browse-more:hover {
-  color: var(--primary);
-}
-
-.browse-more .icon {
+.browse-foot > .icon {
   width: var(--icon-sm);
   height: var(--icon-sm);
 }

@@ -2202,11 +2202,11 @@ const faq = computed(() => [
 
 .ts-pill {
   position: relative;
-  padding: 5px var(--space-3);
+  padding: var(--space-1) var(--space-2);
   font-size: var(--text-xs);
-  font-weight: 600;
+  background: var(--surface);
   border: 1px solid var(--border);
-  border-radius: var(--radius-pill);
+  border-radius: var(--radius-sm);
   cursor: pointer;
   color: var(--foreground);
   transition: background var(--transition), border-color var(--transition), color var(--transition);

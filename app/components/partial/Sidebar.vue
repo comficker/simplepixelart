@@ -180,7 +180,7 @@ const SECTIONS = [
     height: 100vh;
     padding: 0;
     overflow-y: auto;
-    background: var(--background);
+    background: color-mix(in oklab, var(--surface-2) 55%, var(--surface));
     border-right: 1px solid var(--border);
   }
 }
@@ -316,25 +316,18 @@ const SECTIONS = [
   min-height: 28px;
   gap: var(--space-3);
   padding: 0 var(--space-2);
-  border-radius: var(--radius-sm);
-  font-weight: 500;
-  color: var(--muted);
+  font-weight: 800;
+  color: var(--foreground);
 }
 
 /* Hover looks exactly like the active row: the same raised card. */
 @media (hover: hover) and (pointer: fine) {
   .dash-side .dash-link:hover {
-    color: var(--foreground);
-    font-weight: 600;
     background: var(--surface);
     box-shadow: 0 0 0 1px var(--border), 0 1px 2px rgba(0, 0, 0, 0.06);
   }
 }
 
-.dash-side .dash-link.router-link-active {
-  color: var(--foreground);
-  font-weight: 600;
-}
 
 .dash-tool-ic {
   display: inline-flex;

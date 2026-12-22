@@ -1405,3 +1405,21 @@ html.k3-editor .dropdown .drop-item {
     letter-spacing: 0;
     -webkit-font-smoothing: none;
 }
+
+html:is(:lang(ja), :lang(ko), :lang(zh), :lang(ru)) :is(.k3-skin .k3-desk, .k3-skin .k3-mdock),
+html.k3-editor:is(:lang(ja), :lang(ko), :lang(zh), :lang(ru)) :is(.ui-modal, .board-menu, .dropdown-menu) {
+    --font-body: "Manrope", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    --text-2xs: 0.6875rem;
+    --text-xs: 0.8125rem;
+    --text-sm: 0.875rem;
+    --text-base: 1rem;
+    -webkit-font-smoothing: auto;
+}
+
+html:is(:lang(ja), :lang(ko), :lang(zh), :lang(ru)) .k3-skin :is(.k3-head .publish-toolbar-btn, .k3-head .fit-label, .k3-head .zoom-readout, .k3-desk .widget > .widget-head) {
+    font-family: "Manrope", ui-sans-serif, system-ui, sans-serif;
+    font-size: 0.75rem;
+    font-weight: 700;
+    text-transform: none;
+    -webkit-font-smoothing: auto;
+}

@@ -167,14 +167,12 @@ if (import.meta.client) {
     <Teleport to="body">
       <Transition name="editor-boot">
         <div v-if="rebuildVeil.open.value" class="editor-boot-veil rebuild-veil" role="status" aria-live="polite">
-          <div class="eb-loader" aria-hidden="true">
-            <span
-                v-for="i in 9"
-                :key="i"
-                :style="{ animationDelay: ((Math.floor((i - 1) / 3) + (i - 1) % 3) * 0.11) + 's' }"
-            />
+          <div class="rv-card">
+            <div class="rv-bar" aria-hidden="true">
+              <span v-for="i in 10" :key="i" :style="{ animationDelay: (i - 1) * 0.12 + 's' }"/>
+            </div>
+            <p class="rv-label">{{ rebuildVeil.label.value }}</p>
           </div>
-          <p class="rebuild-veil-label">{{ rebuildVeil.label.value }}</p>
         </div>
       </Transition>
     </Teleport>
@@ -182,20 +180,66 @@ if (import.meta.client) {
 </template>
 
 <style>
-/* The rebuild veil uses the editor's boot chrome, plus room for a line of
-   text under the loader -- and the (new) theme's background, which the boot
-   veil's fixed colour below would otherwise win over. */
 .editor-boot-veil.rebuild-veil {
-  flex-direction: column;
-  gap: var(--space-4);
   background: var(--background);
 }
 
-.rebuild-veil-label {
-  font-size: var(--text-xs);
-  font-weight: 600;
-  letter-spacing: 0.04em;
-  color: var(--muted);
+.rv-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-4);
+  min-width: 240px;
+  padding: var(--space-6) var(--space-6) var(--space-5);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06), 0 8px 24px rgba(0, 0, 0, 0.06);
+  animation: rv-rise 0.28s cubic-bezier(.22, .61, .36, 1);
+}
+
+.rv-bar {
+  display: grid;
+  grid-template-columns: repeat(10, 12px);
+  gap: 3px;
+  padding: 3px;
+  border: 2px solid var(--foreground);
+}
+
+.rv-bar span {
+  height: 12px;
+  background: var(--primary);
+  opacity: 0.12;
+  animation: rv-fill 1.2s steps(1, end) infinite;
+}
+
+.rv-bar span:nth-child(3n + 2) { background: color-mix(in oklab, var(--primary) 70%, var(--foreground)); }
+.rv-bar span:nth-child(3n) { background: color-mix(in oklab, var(--primary) 60%, var(--surface)); }
+
+.rv-label {
+  margin: 0;
+  font-family: "Micro 5", var(--font-display);
+  font-size: var(--text-3xl);
+  font-weight: 400;
+  line-height: 1;
+  text-transform: uppercase;
+  color: var(--foreground);
+  text-shadow: 2px 2px 0 color-mix(in oklab, currentColor 22%, transparent);
+}
+
+@keyframes rv-fill {
+  0% { opacity: 0.12; }
+  10%, 85% { opacity: 1; }
+  100% { opacity: 0.12; }
+}
+
+@keyframes rv-rise {
+  from { opacity: 0; transform: translateY(6px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rv-card { animation: none; }
+  .rv-bar span { animation: none; opacity: 1; }
 }
 
 .editor-boot-veil {

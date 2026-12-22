@@ -120,6 +120,8 @@ useHead({
     >
       <span class="icon" :class="sideCollapsed ? 'icon-sidebar-closed' : 'icon-sidebar-open'"/>
     </button>
+    <PartialBrowseMenu v-if="desktop !== false" class="dash-top-browse"/>
+    <span v-if="desktop !== false" class="dash-top-sep" aria-hidden="true"/>
     <span v-if="!crumbs.length" class="dash-top-cmdk" aria-hidden="true"/>
     <nav v-else class="dash-crumbs" :aria-label="$t('c_Topbar.breadcrumb')">
       <NuxtLinkLocale to="/" class="dash-crumb">{{ $t('common.home') }}</NuxtLinkLocale>
@@ -129,7 +131,6 @@ useHead({
         <span v-else class="dash-crumb" :class="{'is-current': i === crumbs.length - 1}" :aria-current="i === crumbs.length - 1 ? 'page' : undefined">{{ c.label }}</span>
       </template>
     </nav>
-    <PartialBrowseMenu v-if="desktop !== false" class="dash-top-browse"/>
     <PartialSystemNotice/>
     <div class="dash-top-ctl">
       <template v-if="desktop !== false && auth.isLogged">
