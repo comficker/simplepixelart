@@ -64,7 +64,7 @@ export function framesToAsepriteJSON(
     const h = height * s;
     return JSON.stringify({
         frames: frames.map((f, i) => ({
-            filename: `${opts.name} ${i}`,
+            filename: String(i),
             frame: {x: i * w, y: 0, w, h},
             rotated: false,
             trimmed: false,
