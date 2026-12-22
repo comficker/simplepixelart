@@ -23,7 +23,7 @@ const savingProfile = ref(false)
 function fillForm() {
   const u = auth.logged as any
   if (!u) return
-  form.username = u.username || ''
+  form.username = u.login || u.username || ''
   form.first_name = u.first_name || ''
   form.last_name = u.last_name || ''
   form.bio = u.meta?.bio || ''

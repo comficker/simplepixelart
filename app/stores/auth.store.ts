@@ -94,6 +94,13 @@ export const useAuthStore = defineStore('auth', () => {
                 authToken.value = ''
                 return null
             })
+            // An email used as a username is never shown: the API names that
+            // account `user-<id>` everywhere, so the app does too. `login`
+            // keeps the real one for the settings form.
+            if (res) {
+                res.login = res.username
+                if (res.username?.includes('@')) res.username = `user-${res.id}`
+            }
             logged.value = res
             return res
         }

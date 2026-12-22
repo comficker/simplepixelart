@@ -155,6 +155,7 @@ export interface User {
     first_name: string
     last_name: string
     username: string,
+    login?: string,
     is_staff?: boolean
     meta: {
         coloring: {
