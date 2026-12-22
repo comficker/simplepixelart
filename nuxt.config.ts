@@ -96,14 +96,13 @@ export default defineNuxtConfig({
             }
         }
     },
-    // One stylesheet for the whole site instead of ~10 per page (the editor
-    // waited on all of them before its first paint), and no copy of it inlined
-    // into every HTML response: cached once, reused on every page.
+    // Component CSS was both inlined into every HTML response and linked as a
+    // file; keep only the cached files. (One merged stylesheet was tried and
+    // dropped: at 67 KB it held the first paint of the light pages back.)
     features: {inlineStyles: false},
     vite: {
         build: {
-            sourcemap: false,
-            cssCodeSplit: false,
+            sourcemap: false
         }
     },
     $development: {
