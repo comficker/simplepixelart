@@ -993,6 +993,7 @@ const COLOR_PRESETS: Record<number, string[]> = {
 const COLOR_COUNTS = Object.keys(COLOR_PRESETS).map(Number);
 
 const showOnboarding = ref(false);
+let onboardingWait: (() => void) | null = null;
 const onbSize = ref(16);
 const onbColorCount = ref(16);
 const onbRefImage = ref<HTMLImageElement | null>(null);
@@ -4696,7 +4697,19 @@ onMounted(async () => {
   const onboarded = localStorage.getItem('editor_onboarded');
   const hasContent = editorData.value.layers?.some(l => Object.keys(l.pixels || {}).length > 0);
   if (!onboarded && !route.query.id && !hasContent) {
-    showOnboarding.value = true;
+    // Wait for the first tap, key or scroll: opened on load, the dialog was
+    // measured as the page's main content on mobile, seconds after it drew.
+    const events = ['pointerdown', 'keydown', 'scroll'] as const;
+    const open = () => {
+      onboardingWait?.();
+      const drawn = editorData.value.layers?.some(l => Object.keys(l.pixels || {}).length > 0);
+      if (!drawn && !localStorage.getItem('editor_onboarded')) showOnboarding.value = true;
+    };
+    for (const e of events) addEventListener(e, open, {capture: true, passive: true});
+    onboardingWait = () => {
+      for (const e of events) removeEventListener(e, open, true);
+      onboardingWait = null;
+    };
   }
 
 })
@@ -4708,6 +4721,7 @@ const flushBeforeLeave = () => store.flush().catch(() => {})
 onBeforeRouteLeave(flushBeforeLeave)
 onBeforeRouteUpdate(flushBeforeLeave)
 
+onUnmounted(() => onboardingWait?.())
 onUnmounted(() => {
   store.hoverCell = null;
   if (drawRafId !== null) cancelAnimationFrame(drawRafId);
