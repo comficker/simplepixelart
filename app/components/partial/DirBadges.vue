@@ -16,8 +16,6 @@ const BADGES = [
 </script>
 
 <template>
-  <!-- Plain links in the SSR HTML so each crawler can verify its own; CSS
-       shows the variant that suits the theme. -->
   <div class="dir-badges">
     <a
         v-for="b in BADGES"

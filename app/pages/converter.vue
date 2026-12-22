@@ -262,7 +262,6 @@ watch([outputSize, maxColors, brightness, contrast, saturation, bgCut, dither], 
               <span>{{ $t('p_converter.changeImage') }}</span>
             </button>
           </template>
-          <!-- Drops land anywhere on the stage, before or after an image is loaded. -->
           <div
               class="preview-wrapper"
               :class="{'is-dragging': dragging}"
@@ -438,11 +437,9 @@ watch([outputSize, maxColors, brightness, contrast, saturation, bgCut, dither], 
       <ul>
         <li><NuxtLinkLocale to="/palettes/color-palette-from-image">{{ $t('p_converter.lPalette') }}</NuxtLinkLocale></li>
         <li><NuxtLinkLocale to="/editor">{{ $t('p_converter.lEditor') }}</NuxtLinkLocale></li>
-        <!-- These two are written in English only, so every locale links to the one page. -->
         <li><NuxtLink to="/sprite-maker">{{ $t('p_converter.lSprite') }}</NuxtLink></li>
         <li><NuxtLink to="/color-by-number">{{ $t('p_converter.lCbn') }}</NuxtLink></li>
         <li><NuxtLinkLocale to="/easy-pixel-art">{{ $t('p_converter.lEasy') }}</NuxtLinkLocale></li>
-        <!-- English-only pages: one URL for every locale. -->
         <li><NuxtLink to="/pixel-art-resizer">{{ $t('p_converter.lResizer') }}</NuxtLink></li>
         <li><NuxtLink to="/mcp">{{ $t('p_converter.lMcp') }}</NuxtLink></li>
       </ul>

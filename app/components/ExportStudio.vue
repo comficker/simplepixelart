@@ -330,7 +330,6 @@ async function share() {
         </div>
       </div>
 
-      <!-- Always rendered (disabled outside Original) so the form keeps its height. -->
       <div class="onb-field">
         <span class="onb-label">{{ $t('c_PXEditor.scale') }}</span>
         <div class="onb-chips">

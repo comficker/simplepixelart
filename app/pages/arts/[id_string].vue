@@ -393,13 +393,8 @@ useCustomSeoMeta({
         <h1 class="screen-title">{{ pageCopy?.h1 || $t('p_arts_id_string.xPixelArt', {x: tagTitle}) }}</h1>
         <p v-if="isTopic && bylineDate && !intro" class="topic-byline">{{ $t('seo.topic.byline', {date: bylineDate}) }}</p>
         <p v-if="pageCopy?.intro" class="screen-desc" v-html="localHtml(pageCopy.intro)"/>
-        <!-- A written description only when the tag has its own; the generic
-             "Browse … creations" line is dropped here, since the facts below
-             already say what the page holds. -->
         <p v-else-if="localDesc" class="screen-desc">{{ localDesc }}</p>
         <p v-else-if="isTopic && isSizeSlug" class="screen-desc">{{ seoDesc }}</p>
-        <!-- The tag's own numbers, each said once: one line of facts, then
-             the tags its pieces share. -->
         <div v-if="intro" class="tag-intro">
           <ul class="tag-intro-stats">
             <li><b>{{ fmtNum(intro.count) }}</b> {{ $t('p_arts_id_string.introStatPieces') }}</li>
@@ -465,8 +460,6 @@ useCustomSeoMeta({
           <h2 v-if="about.h2">{{ about.h2 }}</h2>
           <div v-html="localHtml(about.body)"/>
         </section>
-        <!-- The draw button points at ?new= (noindex, nofollow); this is the
-             crawlable way into the maker from every tag and size page. -->
         <p v-if="drawCta && !isTopic" class="tag-maker-link text-xs">
           <NuxtLinkLocale to="/editor">{{ $t('common.makerLink') }}</NuxtLinkLocale>
         </p>

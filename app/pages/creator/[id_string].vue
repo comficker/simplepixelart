@@ -253,9 +253,6 @@ useCustomSeoMeta({
 </script>
 
 <template>
-  <!-- Works in the main column, the person in the rail: the same split as an
-       art page, so the profile reads as one panel rather than a banner the
-       works had to scroll past. -->
   <ToolLayout class="creator-page">
 
     <div class="screen">
@@ -352,10 +349,6 @@ useCustomSeoMeta({
         </dl>
       </Widget>
 
-      <!-- The same label / value rows as an art page's details. Followed once
-           the creator has enough hand-made public work (links_follow, decided
-           by the API); nofollow until then, so a new account cannot farm
-           links. -->
       <Widget v-if="profileLinks.length" :title="$t('p_art_id_string.creatorLinks')">
         <dl class="art-meta-side">
           <div v-for="l in profileLinks" :key="l.key" class="art-meta-row">

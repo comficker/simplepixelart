@@ -261,7 +261,6 @@ function drawWithTiles() {
         </div>
       </Widget>
 
-      <!-- The tiles, once, the way the editor groups them. -->
       <Widget v-for="g in groups" :key="g.id" :title="g.name">
         <template #ctl>
           <span class="tsd-count">

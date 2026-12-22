@@ -388,8 +388,6 @@ function addFrom(kind: 'art' | 'tileset') {
 </script>
 
 <template>
-  <!-- Several roots (the modals), so attrs are passed on by hand: the
-       editor's K3 desk gives this widget its window id (win). -->
   <Widget label class="stp" v-bind="$attrs" :title="$t('c_StampPicker.artBrush')">
     <template #chip><span class="icon icon-stamp"/></template>
     <template v-if="!set" #ctl>

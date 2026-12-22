@@ -253,10 +253,7 @@ function onCollectionUpdated(updated: Partial<CollectionDetail>) {
       <BrowseLayout>
       <template #head>
         <h1 class="screen-title">{{ title }}</h1>
-        <!-- Like a tag page: the description under the title; the count sits
-             in the foot with the pages. -->
         <p v-if="desc" class="screen-desc">{{ desc }}</p>
-        <!-- Who made it and the facts a visitor checks first. -->
         <div class="cl-facts">
           <NuxtLinkLocale v-for="c in data.creators || []" :key="c.username" :to="`/creator/${c.username}`" class="cl-by">
             <span class="cl-av">

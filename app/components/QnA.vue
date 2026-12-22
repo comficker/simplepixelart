@@ -51,8 +51,8 @@ withDefaults(defineProps<{
   align-items: center;
   gap: var(--space-3);
   font-size: var(--text-xl);
-  font-weight: 800;
-  font-variation-settings: "wght" 800;
+  font-weight: 700;
+  font-variation-settings: "wght" 700;
   letter-spacing: -0.02em;
   color: var(--foreground);
 }

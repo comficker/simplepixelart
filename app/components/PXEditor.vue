@@ -4,7 +4,11 @@ const {t} = useI18n()
 // `k3`: the K3 "pixel windows" layout (pages/editor.vue). The toolbar moves up
 // into the page's head row, the canvas fills the desk and every panel floats
 // on it as a window that can be dragged and folded (useK3Desk).
-const props = withDefaults(defineProps<{ k3?: boolean }>(), {k3: false})
+// preset: what a blank canvas starts as on a landing page for one kind of
+// art (/sprite-maker opens 32×32 with a game palette). Applied only when the
+// board that loads is empty, so it never touches work in progress.
+type EditorPreset = { w?: number, h?: number, colors?: string[], frames?: number }
+const props = withDefaults(defineProps<{ k3?: boolean, preset?: EditorPreset }>(), {k3: false})
 
 const localePath = useLocalePath()
 const artImage = useArtImage()
@@ -642,6 +646,22 @@ function openResize() {
   };
   linkResize.value = editorData.value.width === editorData.value.height;
   settingsView.value = 'resize';
+}
+
+function applyPreset(p: EditorPreset) {
+  const d = store.editorData
+  if (p.w && p.h && (d.width !== p.w || d.height !== p.h)) {
+    store.resize({width: clampDim(p.w), height: clampDim(p.h)})
+  }
+  if (p.colors?.length) store.applyPalette(p.colors, 'replace')
+  if (p.frames && p.frames > 1 && store.frameCount < p.frames) {
+    // Not animated yet, the piece counts no frames; the first addFrame turns
+    // the drawing into frame 1 and adds frame 2. Re-read the count each time,
+    // with a cap so a full timeline cannot loop forever.
+    const want = Math.min(p.frames, 64)
+    for (let guard = 0; store.frameCount < want && guard < 64; guard++) store.addFrame(false)
+    store.setActiveFrame(0)
+  }
 }
 
 function clampDim(v: unknown): number {
@@ -4566,6 +4586,7 @@ onMounted(async () => {
     followIdInUrl = true
   } else {
     await store.load(route.query.id?.toString(), route.query.edit === '1')
+    if (props.preset && !route.query.id && store.isBlank()) applyPreset(props.preset)
   }
   if (route.query.ai) {
     navigateTo(localePath(`/generator?prompt=${encodeURIComponent(String(route.query.ai).slice(0, 300))}`))
@@ -5359,16 +5380,12 @@ watch(
       </div>
       </div>
       <div class="toolbar-end">
-        <!-- On a blank board, a way to have it drawn from a prompt: a third
-             of the feedback notes were prompts typed into the feedback box. -->
         <ui-tooltip v-if="boardBlank" :text="$t('c_PXEditor.generateTip')">
           <button class="publish-toolbar-btn tm-publish tm-ghost" :aria-label="$t('c_CommandPalette.generateWithAi')" @click="openGenerator">
             <span class="icon icon-auto-fix"/>
             <span class="tm-publish-label">{{ $t('nav.generator') }}</span>
           </button>
         </ui-tooltip>
-        <!-- Export in plain sight: people looked for it under File for
-             minutes, or took the Converter in the sidebar for it. -->
         <ui-dropdown-menu position="right" :label="$t('c_PXEditor.export')">
           <button class="publish-toolbar-btn tm-publish tm-ghost" :aria-label="$t('c_PXEditor.export')">
             <span class="icon icon-download"/>
@@ -5421,8 +5438,6 @@ watch(
               <span class="icon icon-pencil"/>
             </Square>
           </ui-tooltip>
-          <!-- The eraser was only the first swatch of the palette; three
-               people wrote in that they could not find one. -->
           <ui-tooltip :text="$t('c_PXEditor.eraserE')">
             <Square :aria-label="$t('c_Palette.eraser')" @click="dockEraser" :class="{ active: (store.currentTool === 'brush' || store.currentTool === 'iso-line') && store.currentColorIndex < 0 }">
               <span class="icon icon-eraser"/>
@@ -5562,7 +5577,6 @@ watch(
                   @touchend="handleTouchEnd"
               />
             </div>
-            <!-- Renaming a board from its band (double-click). -->
             <input
                 v-if="renaming"
                 ref="renameInput"
@@ -5576,7 +5590,6 @@ watch(
                 @keydown.esc.prevent.stop="renaming = null"
                 @blur="commitRename"
             >
-            <!-- Several boards picked (Ctrl / Cmd + click): act on them all. -->
             <div v-if="pickedBoards.length > 1" class="board-multibar" role="toolbar" :aria-label="$t('c_PXEditor.nBoardsSelected', {count: pickedBoards.length})">
               <span class="board-multibar-count">{{ $t('c_PXEditor.nBoardsSelected', {count: pickedBoards.length}) }}</span>
               <button type="button" class="board-multibar-btn" @click="hidePickedBoards">
@@ -5606,8 +5619,6 @@ watch(
         <Widget label :title="$t('common.palette')" class="palette-widget" win="colours">
           <template v-if="k3" #chip><span class="k3-chip-swatch" :style="{background: chipColor}"/></template>
           <div v-if="k3" class="k3-colour-head">
-            <!-- The colour in hand opens the colour editor, as on the phone
-                 dock: the obvious place to click to change it. -->
             <label
                 class="k3-colour-cur"
                 :class="{erasing: store.currentTool === 'eraser'}"
@@ -5738,7 +5749,6 @@ watch(
                   </button>
                 </div>
               </template>
-          <!-- Two or more layers picked (Ctrl / Cmd / Shift + click). -->
           <div v-if="selectedLayers.size >= 2" class="layer-pickbar">
             <span class="layer-pickbar-count">{{ $t('c_PXEditor.nLayersSelected', {count: selectedLayers.size}) }}</span>
             <button type="button" class="widget-ctl-btn" :title="$t('c_PXEditor.moveLayersUp')" :aria-label="$t('c_PXEditor.moveLayersUp')" @click="shiftPickedLayers(1)">
@@ -5824,13 +5834,9 @@ watch(
       </div>
 
       <EditorTimeline v-if="k3" class="editor-timeline" win="animation"/>
-      <!-- Lines a dragged window snapped to (useK3Desk). -->
       <K3Guides/>
     </div>
 
-    <!-- Phones: Tools and Colours dock under the art instead of floating
-         over it (IG feedback 07/12/2026: unlabelled icons, colours not
-         found). Shown by k3-editor.css below 768px only. -->
     <div v-if="k3" class="k3-mdock">
       <div v-if="dockMore" class="mdock-more">
         <div v-if="store.currentTool === 'brush' || store.currentTool === 'eraser' || store.currentTool === 'iso-line'" class="mdock-sizes" role="group" :aria-label="$t('common.brushSize')">
@@ -6008,8 +6014,6 @@ watch(
               <span class="publish-label">{{ $t('c_PXEditor.offerAsBase') }}</span>
               <UiSwitch v-model="publishBase" size="sm" :aria-label="$t('c_PXEditor.offerAsBase')"/>
             </div>
-            <!-- A base hands its preview (mode and options, meta.preview) to every
-                 copy, so a skin base opens its copies in the skin view. -->
             <div v-if="publishStatus === 'public' && publishBase" class="publish-status-row">
               <label class="publish-label" for="publish-base-preview">{{ $t('c_PXEditor.basePreview') }}</label>
               <div class="publish-base-preview">
@@ -6141,8 +6145,6 @@ watch(
             <button v-if="onbRefImage" class="onb-ref-clear" @click="onbRefImage = null">
               <span class="icon icon-trash"/>
             </button>
-            <!-- Or skip drawing it by hand: a third of the feedback notes
-                 were prompts asking us to draw something. -->
             <button v-else class="onb-ref-btn" :title="$t('c_PXEditor.generateTip')" @click="openGenerator">
               <span class="icon icon-auto-fix"/>
               <span>{{ $t('c_CommandPalette.generateWithAi') }}</span>

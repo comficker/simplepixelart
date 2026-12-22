@@ -33,7 +33,7 @@ html.k3-editor .dropdown-menu {
        capitals are under half the em -- so the small steps go up to 16,
        the face's smallest legible size, and body to 18. Characters it
        lacks (Vietnamese tones, Cyrillic, CJK) fall back to the site face. */
-    --font-body: "Micro 5", "Geist", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    --font-body: "Micro 5", "Manrope", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
     --font-display: var(--font-body);
     --text-2xs: 16px;
     --text-xs: 16px;

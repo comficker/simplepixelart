@@ -11,8 +11,6 @@ const open = ref(props.open)
 </script>
 
 <template>
-  <!-- The editor's widget chrome (.widget / .widget-head / .title /
-       .widget-body), flattened by .browse-filters. -->
   <section class="widget browse-filter" :class="{open}">
     <button
         type="button"

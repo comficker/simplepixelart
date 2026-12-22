@@ -88,12 +88,8 @@ function nudge(step: number) {
         @keydown.right.prevent="nudge(-24)"
     />
     <div class="tool-doc">
-      <!-- One ad per readme screen, at the top of the rail as on every tool,
-           then the page's own widgets, then the readme. A direct child of
-           .tool-doc like ToolReadme, so the rail's own rules give it the same
-           flat panel and divider. -->
-      <Widget label v-if="$slots.doc && !noAd" :title="$t('c_AdSlot.advertisement')">
-        <AdSlot slot="7838948172" bare/>
+      <Widget label v-if="$slots.doc && !noAd" class="rail-ad" :title="$t('c_AdSlot.advertisement')">
+        <AdSlot slot="7838948172" bare :width="300" :height="250"/>
       </Widget>
       <slot name="aside"/>
       <ToolReadme v-if="$slots.doc" :agent="agent" :panel-label="panelLabel" :panel-icon="panelIcon">

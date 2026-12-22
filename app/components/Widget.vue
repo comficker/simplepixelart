@@ -74,9 +74,6 @@ function onChipDown(e: PointerEvent) {
     >
       <slot name="chip"><span class="k3-chip-txt">{{ (headTitle || '').slice(0, 2) }}</span></slot>
     </button>
-    <!-- No title and no controls: no head. ":empty" was meant to hide it,
-         but the v-if comments inside count as content, so an untitled
-         widget showed an empty band and a rule above its body. -->
     <div v-if="headTitle || $slots.ctl" class="widget-head" @pointerdown="onHeadDown">
       <component :is="label ? 'div' : 'h2'" v-if="headTitle" class="title">
         <NuxtLinkLocale v-if="to" :to="to" class="title-link">{{ headTitle }}</NuxtLinkLocale>

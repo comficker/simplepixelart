@@ -1,4 +1,6 @@
 <script setup lang="ts">
+// A blank canvas here opens with four frames, ready for a walk cycle.
+const preset = {frames: 4}
 const features = [
   'Frame timeline with add, duplicate, reorder and per-frame duration',
   'Onion skin: faded previous and next frames while you draw',
@@ -25,13 +27,14 @@ const faq = [
 <template>
   <EditorLanding
       path="/pixel-art-animation-maker"
-      title="Pixel Art Animation Maker – Free Online GIF & Sprite Animator"
+      title="Pixel Art Animation Maker – Free GIF Animator"
       description="Free pixel art animation maker: draw frame by frame with onion skin in your browser, then export an animated GIF or a sprite sheet for your game."
       keywords="pixel art animation maker, pixel art animator, pixel animation maker, pixel art gif maker, sprite animation maker, animate pixel art online"
       app-name="Pixel Art Animation Maker"
       :features="features"
       :steps="steps"
       :faq="faq"
+      :preset="preset"
   >
     <h1>Pixel Art Animation Maker</h1>
     <p>Animate pixel art frame by frame right here: the canvas above is a full editor with a timeline underneath. Draw a pose, duplicate the frame, change what moves, and export an animated GIF or a sprite sheet.</p>

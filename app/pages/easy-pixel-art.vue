@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import type {ResponseSharedPage} from '~/types'
 const {t} = useI18n()
+const localHtml = useLocalHtml()
 const EASY_SIZES = computed(() => [
   {slug: '8x8', label: '8×8', note: t('p_easy-pixel-art.sizeNote0')},
   {slug: '10x10', label: '10×10', note: t('p_easy-pixel-art.sizeNote1')},
@@ -111,66 +112,63 @@ useCustomSeoMeta({
 </script>
 
 <template>
-  <div class="page prose">
-        <p class="page-meta">{{ $t('p_easy-pixel-art.beginnerGuide') }}</p>
-    <h1>{{ $t('p_easy-pixel-art.easyPixelArt') }}</h1>
-    <p>{{ $t('p_easy-pixel-art.ideasP') }}</p>
+  <ToolLayout>
+    <div class="screen">
+      <div class="screen-head">
+        <div class="screen-head-main">
+          <div class="screen-head-text">
+            <h1 class="screen-title">{{ $t('p_easy-pixel-art.easyPixelArt') }}</h1>
+            <p class="screen-desc">{{ $t('p_easy-pixel-art.ideasP') }}</p>
+          </div>
+          <div class="screen-actions">
+            <NuxtLinkLocale to="/editor?new=true" rel="nofollow" class="btn primary">
+              <span class="icon icon-pen"/><span>{{ $t('p_easy-pixel-art.openTheEditor') }}</span>
+            </NuxtLinkLocale>
+          </div>
+        </div>
+      </div>
 
-    <!-- The gallery first: people searching "easy pixel art" came to look at
-         pieces, so they open the page, before any how-to. -->
-    <template v-if="ideas?.results?.length">
-      <ArtIdeaGallery :items="ideas.results"/>
+      <Widget v-if="ideas?.results?.length" :title="$t('p_easy-pixel-art.ideasH')">
+        <ArtIdeaGallery :items="ideas.results"/>
+      </Widget>
+    </div>
+
+    <template #doc>
+      <p v-html="localHtml($t('p_easy-pixel-art.pixelArtGetsEasyTheMoment'))"/>
+
+      <h2>{{ $t('p_easy-pixel-art.theEasiestCanvasSizes') }}</h2>
+      <p v-html="localHtml($t('p_easy-pixel-art.eachOfTheseHasRealPieces'))"/>
+      <ul>
+        <li v-for="s in EASY_SIZES" :key="s.slug">
+          <NuxtLinkLocale :to="`/arts/size-${s.slug}`"><strong>{{ $t('p_easy-pixel-art.labelPixelArt', {label: s.label}) }}</strong></NuxtLinkLocale>
+          — {{ s.note }}
+        </li>
+      </ul>
+      <p>
+        {{ $t('p_easy-pixel-art.biggerGridsOnceTheseFeelSmall') }}
+        <NuxtLinkLocale to="/arts/size-20x20">20×20</NuxtLinkLocale> ·
+        <NuxtLinkLocale to="/arts/size-24x24">24×24</NuxtLinkLocale> ·
+        <NuxtLinkLocale to="/arts/size-32x32">32×32</NuxtLinkLocale>.
+      </p>
+
+      <h2>{{ $t('p_easy-pixel-art.fourStepsThatDoMostOf') }}</h2>
+      <ol>
+        <li v-for="s in steps" :key="s.h">
+          <strong>{{ s.h }}</strong> — {{ s.p }}
+        </li>
+      </ol>
+
+      <h2>{{ $t('p_easy-pixel-art.whereToGoNext') }}</h2>
+      <ul>
+        <li><NuxtLinkLocale to="/editor"><strong>{{ $t('p_easy-pixel-art.pixelArtEditor') }}</strong></NuxtLinkLocale> {{ $t('p_easy-pixel-art.brushesFillLayersMirrorModeAnd') }}</li>
+        <li><NuxtLinkLocale to="/palettes"><strong>{{ $t('p_easy-pixel-art.colorPalettes') }}</strong></NuxtLinkLocale> {{ $t('p_easy-pixel-art.readyMade38ColorSets') }}</li>
+        <li><NuxtLinkLocale to="/converter"><strong>{{ $t('common.photoToPixelArt') }}</strong></NuxtLinkLocale> {{ $t('p_easy-pixel-art.convertAnImageThenCleanIt') }}</li>
+        <li><NuxtLinkLocale to="/arts"><strong>{{ $t('p_easy-pixel-art.browseTheGallery') }}</strong></NuxtLinkLocale> {{ $t('p_easy-pixel-art.everyPieceOpensInTheEditor') }}</li>
+        <li><NuxtLinkLocale to="/pixel-art-grid"><strong>{{ $t('p_pixel-art-grid.h1') }}</strong></NuxtLinkLocale> — {{ $t('p_pixel-art-grid.meta') }}</li>
+        <li v-html="localHtml($t('p_easy-pixel-art.graphPaper'))"/>
+      </ul>
+
+      <QnA :title="$t('common.questionsAmpAnswers')" :items="faq"/>
     </template>
-
-    <p>
-      <NuxtLinkLocale to="/editor?new=true" class="btn">{{ $t('p_easy-pixel-art.openTheEditor') }}</NuxtLinkLocale>
-    </p>
-
-    <p v-html="$t('p_easy-pixel-art.pixelArtGetsEasyTheMoment')"/>
-
-
-    <h2>{{ $t('p_easy-pixel-art.theEasiestCanvasSizes') }}</h2>
-    <p v-html="$t('p_easy-pixel-art.eachOfTheseHasRealPieces')"/>
-    <ul>
-      <li v-for="s in EASY_SIZES" :key="s.slug">
-        <NuxtLinkLocale :to="`/arts/size-${s.slug}`"><strong>{{ $t('p_easy-pixel-art.labelPixelArt', {label: s.label}) }}</strong></NuxtLinkLocale>
-        — {{ s.note }}
-      </li>
-    </ul>
-    <p>
-      {{ $t('p_easy-pixel-art.biggerGridsOnceTheseFeelSmall') }}
-      <NuxtLinkLocale to="/arts/size-20x20">20×20</NuxtLinkLocale> ·
-      <NuxtLinkLocale to="/arts/size-24x24">24×24</NuxtLinkLocale> ·
-      <NuxtLinkLocale to="/arts/size-32x32">32×32</NuxtLinkLocale>.
-    </p>
-    
-
-    <h2>{{ $t('p_easy-pixel-art.fourStepsThatDoMostOf') }}</h2>
-    <ol>
-      <li v-for="s in steps" :key="s.h">
-        <strong>{{ s.h }}</strong> — {{ s.p }}
-      </li>
-    </ol>
-    
-
-    <h2>{{ $t('p_easy-pixel-art.whereToGoNext') }}</h2>
-    <ul>
-      <li>
-        <NuxtLinkLocale to="/editor"><strong>{{ $t('p_easy-pixel-art.pixelArtEditor') }}</strong></NuxtLinkLocale> {{ $t('p_easy-pixel-art.brushesFillLayersMirrorModeAnd') }} </li>
-      <li>
-        <NuxtLinkLocale to="/palettes"><strong>{{ $t('p_easy-pixel-art.colorPalettes') }}</strong></NuxtLinkLocale> {{ $t('p_easy-pixel-art.readyMade38ColorSets') }} </li>
-      <li>
-        <NuxtLinkLocale to="/converter"><strong>{{ $t('common.photoToPixelArt') }}</strong></NuxtLinkLocale> {{ $t('p_easy-pixel-art.convertAnImageThenCleanIt') }} </li>
-      <li>
-        <NuxtLinkLocale to="/arts"><strong>{{ $t('p_easy-pixel-art.browseTheGallery') }}</strong></NuxtLinkLocale> {{ $t('p_easy-pixel-art.everyPieceOpensInTheEditor') }} </li>
-      <li>
-        <NuxtLinkLocale to="/pixel-art-grid"><strong>{{ $t('p_pixel-art-grid.h1') }}</strong></NuxtLinkLocale> — {{ $t('p_pixel-art-grid.meta') }}</li>
-      <li v-html="$t('p_easy-pixel-art.graphPaper')"/>
-    </ul>
-    
-
-    <ToolReadme :toc="false">
-    <QnA :title="$t('common.questionsAmpAnswers')" :items="faq"/>
-    </ToolReadme>
-  </div>
+  </ToolLayout>
 </template>

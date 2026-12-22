@@ -17,29 +17,29 @@
     unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }
 
-/* Geist variable font (SIL OFL 1.1), self-hosted; same subsets as Google Fonts. */
+/* Manrope variable font (SIL OFL 1.1), self-hosted; same subsets as Google Fonts. */
 @font-face {
-    font-family: "Geist";
+    font-family: "Manrope";
     font-style: normal;
-    font-weight: 100 900;
+    font-weight: 200 800;
     font-display: swap;
-    src: url("/fonts/geist-cyrillic.woff2") format("woff2");
+    src: url("/fonts/manrope-cyrillic.woff2") format("woff2");
     unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
 }
 @font-face {
-    font-family: "Geist";
+    font-family: "Manrope";
     font-style: normal;
-    font-weight: 100 900;
+    font-weight: 200 800;
     font-display: swap;
-    src: url("/fonts/geist-latin-ext.woff2") format("woff2");
+    src: url("/fonts/manrope-latin-ext.woff2") format("woff2");
     unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
 }
 @font-face {
-    font-family: "Geist";
+    font-family: "Manrope";
     font-style: normal;
-    font-weight: 100 900;
+    font-weight: 200 800;
     font-display: swap;
-    src: url("/fonts/geist-latin.woff2") format("woff2");
+    src: url("/fonts/manrope-latin.woff2") format("woff2");
     unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }
 
@@ -191,11 +191,11 @@ a {
     --shadow-modal: 0 8px 24px -12px rgba(0, 0, 0, 0.22);
     --transition: 150ms cubic-bezier(0.4, 0, 0.2, 1);
 
-    /* Geist (self-hosted, @font-face at the top of this file), falling back
+    /* Manrope (self-hosted, @font-face at the top of this file), falling back
        to the OS font. Code, hex values and keycaps keep their own monospace
        stack where they are set. */
-    --font-display: "Geist", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-    --font-body: "Geist", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    --font-display: "Manrope", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    --font-body: "Manrope", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
 
     --text-2xs: 0.6875rem;
     --text-xs: 0.8125rem;
@@ -404,8 +404,9 @@ a {
 
 h1, h2, h3, h4, h5, h6 {
     font-family: var(--font-display);
-    font-weight: 800;
-    font-variation-settings: "wght" 800;
+    /* Bold: one weight for every heading. */
+    font-weight: 700;
+    font-variation-settings: "wght" 700;
     letter-spacing: -0.02em;
     color: var(--foreground);
 }
@@ -434,14 +435,10 @@ h4 {
 
 h5 {
     font-size: var(--text-base);
-    font-weight: 700;
-    font-variation-settings: "wght" 700;
 }
 
 h6 {
     font-size: var(--text-sm);
-    font-weight: 700;
-    font-variation-settings: "wght" 700;
     text-transform: uppercase;
     letter-spacing: 0.06em;
 }
@@ -552,8 +549,10 @@ input[type=number] {
 }
 
 @media (min-width: 1280px) {
+    /* Less the anchor ad, while one shows (plugins/ad-anchor.client.ts). */
     .main-wrapper.dash:has(.page > .tool-doc) .dash-main {
-        height: 100vh;
+        height: calc(100vh - var(--ad-anchor-h, 0px));
+        min-height: 0;
     }
 
     .main-wrapper.dash:has(.page > .tool-doc) .dash-main > footer {
@@ -1266,13 +1265,10 @@ footer {
     padding: var(--space-3);
 }
 
-/* A piece that is not square uses the whole tile, without the padding, and
-   is shown whole: cropping it to the centre cut off the edges of wide and
-   tall pieces (an effect's sparks, a character's feet). */
-.square .inside.art-cover {
-    padding: 0;
-}
-
+/* A piece that is not square is shown whole, inside the same padding as
+   every other tile: cropping it cut off the edges of wide and tall pieces,
+   and running it to the card's edge (no padding) put it over the border and
+   the folded corner, so padded and edge-to-edge cards alternated in a row. */
 .square .inside.art-cover > img {
     object-fit: contain;
 }
@@ -4742,10 +4738,10 @@ select.publish-input { height: var(--tm-ctl, 34px); cursor: pointer; }
 
 
 .prose h1,
-.prose > :first-child:is(h1, h2) { font-size: var(--text-lg); }
+.prose > :first-child:is(h1, h2) { font-size: var(--text-xl); }
 
-.prose h2 { font-size: var(--text-base); margin-top: var(--space-5); }
-.prose h3 { font-size: var(--text-sm); margin-top: var(--space-4); }
+.prose h2 { font-size: var(--text-lg); margin-top: var(--space-5); }
+.prose h3 { font-size: var(--text-base); margin-top: var(--space-4); }
 
 .prose > :is(h1, h2) + .readme-badges { margin-top: var(--space-2); }
 
@@ -4778,6 +4774,35 @@ select.publish-input { height: var(--tm-ctl, 34px); cursor: pointer; }
 .prose figure { margin: 0; }
 .prose figure img { width: 100%; border: 1px solid var(--border); border-radius: var(--radius-sm); }
 .prose figcaption { margin-top: var(--space-2); color: var(--muted); font-size: var(--text-xs); }
+
+.prose kbd {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.85em;
+  padding: 0 var(--space-1);
+  border: 1px solid var(--border);
+  border-bottom-width: 2px;
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+}
+
+/* A data table in a guide (sizes, export formats): the compare-table look,
+   scrolling sideways on a phone rather than squeezing the columns. */
+.prose > .prose-table { overflow-x: auto; }
+.prose-table table {
+  width: 100%;
+  min-width: 30rem;
+  border-collapse: collapse;
+  font-size: var(--text-xs);
+}
+.prose-table :is(th, td) {
+  padding: var(--space-2);
+  border-bottom: 1px solid var(--border);
+  text-align: left;
+  vertical-align: top;
+}
+.prose-table thead th { font-weight: 700; color: var(--muted); }
+.prose-table tbody th { font-weight: 600; white-space: nowrap; }
+.prose-table tbody tr:last-child > * { border-bottom: 0; }
 
 .prose .qa-a p,
 .prose .qa-a ul li {
@@ -5263,7 +5288,7 @@ select.publish-input { height: var(--tm-ctl, 34px); cursor: pointer; }
   font-family: var(--font-display);
   padding: 0;
   color: var(--muted);
-  font-size: var(--text-2xs);
+  font-size: var(--text-xs);
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.08em;
@@ -5272,4 +5297,18 @@ select.publish-input { height: var(--tm-ctl, 34px); cursor: pointer; }
 .widget-body {
   padding: var(--space-2);
   background: var(--surface);
+}
+
+/* The rail's ad widget goes away when AdSense comes back empty
+   (data-ad-status "unfilled" or "unfill-optimized"), rather than leaving
+   its label over a blank 250px box. */
+.widget.rail-ad:has(ins.adsbygoogle[data-ad-status^="unfill"]),
+/* Ads off (dev, or the slot not rendered at all): no empty label either. */
+.widget.rail-ad:not(:has(.ad-frame)) {
+    display: none;
+}
+
+/* A page that scrolls as a whole keeps its end clear of the anchor ad. */
+body {
+    padding-bottom: var(--ad-anchor-h, 0px);
 }

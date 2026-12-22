@@ -127,8 +127,6 @@ useCustomSeoMeta({
     <div class="tool-card ext-stack">
       <div class="tool-pane">
         <span class="tool-pane-cap">{{ $t('p_palettes_color-palette-from-image.sourceImage') }}</span>
-        <!-- A button, not a label around a hidden input, so the picker is
-             reachable from the keyboard; it also takes a dropped image. -->
         <input ref="fileInput" type="file" accept="image/*" class="ext-file" @change="onFile"/>
         <button
             type="button"

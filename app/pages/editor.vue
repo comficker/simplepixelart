@@ -30,10 +30,15 @@ const steps = [
   'p_editor.stepAnimate',
   'p_editor.stepExport',
 ]
-const faq = computed(() => [0, 1, 2, 3, 4, 5, 6].map(i => ({
-  q: t(`p_editor.faq${i}q`),
-  a: t(`p_editor.faq${i}a`),
+const faq = computed(() => [0, 1, 2, 3, 4, 5, 6, 7, 8].map(i => ({
+  q: t(i > 6 ? `p_editor_guide.faq${i}q` : `p_editor.faq${i}q`),
+  a: t(i > 6 ? `p_editor_guide.faq${i}a` : `p_editor.faq${i}a`),
 })))
+// The sizes and export formats shown as tables in the guide below.
+const sizeRows = ['s8', 's16', 's32', 's64', 's128']
+const formatRows = ['fPng', 'fGif', 'fSheet', 'fGame', 'fSvg', 'fJson']
+const makes = ['Game', 'Emote', 'Iso', 'Craft', 'Print']
+const shortcuts = ['kBrush', 'kEraser', 'kFill', 'kLine', 'kSelect', 'kPicker', 'kStamp', 'kUndo']
 const plain = (html: string) => html.replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim()
 
 useCustomSeoMeta({
@@ -97,7 +102,6 @@ useCustomSeoMeta({
 
 <template>
   <ToolLayout class="k3-skin" agent>
-    <!-- The editor's toolbar teleports in here (PXEditor k3), in place of a title. -->
     <template #head><div id="k3-head" class="k3-head"/></template>
     <PXEditor k3/>
     <template #status>
@@ -145,7 +149,101 @@ useCustomSeoMeta({
         <li v-html="$t('p_editor.strongExportShareStrongPublishTo')"/>
       </ul>
 
+      <h2>{{ $t('p_editor_guide.sizesH') }}</h2>
+      <p>{{ $t('p_editor_guide.sizesIntro') }}</p>
+      <div class="prose-table">
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">{{ $t('p_editor_guide.thSize') }}</th>
+              <th scope="col">{{ $t('p_editor_guide.thUse') }}</th>
+              <th scope="col">{{ $t('p_editor_guide.thColors') }}</th>
+              <th scope="col">{{ $t('p_editor_guide.thTime') }}</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr v-for="r in sizeRows" :key="r">
+              <th scope="row">{{ $t(`p_editor_guide.${r}`) }}</th>
+              <td>{{ $t(`p_editor_guide.${r}Use`) }}</td>
+              <td>{{ $t(`p_editor_guide.${r}Colors`) }}</td>
+              <td>{{ $t(`p_editor_guide.${r}Time`) }}</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p v-html="localHtml($t('p_editor_guide.sizesNote'))"/>
+      <h3>{{ $t('p_editor_guide.s16H') }}</h3>
+      <p>{{ $t('p_editor_guide.s16P') }}</p>
+      <h3>{{ $t('p_editor_guide.s32H') }}</h3>
+      <p>{{ $t('p_editor_guide.s32P') }}</p>
+      <h3>{{ $t('p_editor_guide.s64H') }}</h3>
+      <p>{{ $t('p_editor_guide.s64P') }}</p>
+
+      <h2>{{ $t('p_editor_guide.toolsH') }}</h2>
+      <p>{{ $t('p_editor_guide.toolsIntro') }}</p>
+      <h3>{{ $t('p_editor_guide.drawH') }}</h3>
+      <p>{{ $t('p_editor_guide.drawP') }}</p>
+      <ul>
+        <li v-for="k in shortcuts" :key="k" v-html="$t(`p_editor_guide.${k}`)"/>
+      </ul>
+      <h3>{{ $t('p_editor_guide.layersH') }}</h3>
+      <p>{{ $t('p_editor_guide.layersP') }}</p>
+      <h3>{{ $t('p_editor_guide.paletteH') }}</h3>
+      <p v-html="localHtml($t('p_editor_guide.paletteP'))"/>
+      <h3>{{ $t('p_editor_guide.animH') }}</h3>
+      <p>{{ $t('p_editor_guide.animP') }}</p>
+      <h3>{{ $t('p_editor_guide.exportH') }}</h3>
+      <p>{{ $t('p_editor_guide.exportP') }}</p>
+      <div class="prose-table">
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">{{ $t('p_editor_guide.thFormat') }}</th>
+              <th scope="col">{{ $t('p_editor_guide.thFor') }}</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr v-for="r in formatRows" :key="r">
+              <th scope="row">{{ $t(`p_editor_guide.${r}`) }}</th>
+              <td>{{ $t(`p_editor_guide.${r}For`) }}</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <h3>{{ $t('p_editor_guide.boardsH') }}</h3>
+      <p>{{ $t('p_editor_guide.boardsP') }}</p>
+      <h3>{{ $t('p_editor_guide.importH') }}</h3>
+      <p v-html="localHtml($t('p_editor_guide.importP'))"/>
+      <h3>{{ $t('p_editor_guide.mobileH') }}</h3>
+      <p>{{ $t('p_editor_guide.mobileP') }}</p>
+
+      <h2>{{ $t('p_editor_guide.makeH') }}</h2>
+      <p>{{ $t('p_editor_guide.makeIntro') }}</p>
+      <template v-for="m in makes" :key="m">
+        <h3>{{ $t(`p_editor_guide.m${m}H`) }}</h3>
+        <p>{{ $t(`p_editor_guide.m${m}P`) }}</p>
+      </template>
+
+      <h2>{{ $t('p_editor_guide.tipsH') }}</h2>
+      <ul>
+        <li v-for="i in 5" :key="i" v-html="$t(`p_editor_guide.tip${i - 1}`)"/>
+      </ul>
+      <p v-html="localHtml($t('p_editor_guide.tipsMore'))"/>
+
       <QnA :items="faq"/>
+
+      <h2>{{ $t('p_editor_guide.relatedH') }}</h2>
+      <ul>
+        <li><NuxtLinkLocale to="/converter">{{ $t('p_editor_guide.rConverter') }}</NuxtLinkLocale></li>
+        <li><NuxtLink to="/sprite-maker">{{ $t('p_editor_guide.rSprite') }}</NuxtLink></li>
+        <li><NuxtLink to="/pixel-art-animation-maker">{{ $t('p_editor_guide.rAnim') }}</NuxtLink></li>
+        <li><NuxtLink to="/gif-to-sprite-sheet">{{ $t('p_editor_guide.rGif') }}</NuxtLink></li>
+        <li><NuxtLinkLocale to="/tilesets/editor">{{ $t('p_editor_guide.rTileset') }}</NuxtLinkLocale></li>
+        <li><NuxtLinkLocale to="/palettes">{{ $t('p_editor_guide.rPalettes') }}</NuxtLinkLocale></li>
+        <li><NuxtLinkLocale to="/pixel-art-grid">{{ $t('p_editor_guide.rGrid') }}</NuxtLinkLocale></li>
+        <li><NuxtLinkLocale to="/8-bit-pixel-art">{{ $t('p_editor_guide.r8bit') }}</NuxtLinkLocale></li>
+        <li><NuxtLink to="/learn/how-to-make-pixel-art">{{ $t('p_editor_guide.rLearn') }}</NuxtLink></li>
+      </ul>
     </template>
   </ToolLayout>
 </template>

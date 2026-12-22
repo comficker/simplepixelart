@@ -122,11 +122,6 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <!-- The flex frame is not decoration. Without it the unit starts at 0px,
-       AdSense reads that as "no room", collapses it and climbs the ancestors
-       stamping height:auto !important -- on the readme screens it reached
-       .dash-main and the fixed-height rail became a page that scrolls. Give
-       the unit a flex-sized box from the first paint and it never starts. -->
   <div v-if="adsEnabled && hasValidSlot" ref="frameRef" class="ad-frame">
     <div class="ad-slot" :class="`ad-slot-${size}`" :style="width && height ? {minHeight: `${height}px`} : undefined">
     <div v-if="!bare" class="ad-label">{{ label || t('c_AdSlot.advertisement') }}</div>

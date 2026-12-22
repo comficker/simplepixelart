@@ -5,10 +5,6 @@
         <span class="widget-ctl-name">{{ $t('p_index.viewAll') }}</span><span class="icon icon-angle-right"/>
       </NuxtLinkLocale>
     </template>
-    <!-- Server-rendered: on phones the section sits in the first screen, and
-         swapping placeholder chips for the real ones (different widths, a
-         different row count) shifted everything under it (CLS). The endpoint
-         is cached, so this costs the render next to nothing. -->
     <TagTileGrid :tags="tags" :slots="SLOTS" chips/>
   </Widget>
 </template>

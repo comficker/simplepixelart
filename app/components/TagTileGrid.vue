@@ -1,7 +1,4 @@
 <template>
-  <!-- Tag tiles: a cover art, the tag and its count. Without rows yet it
-       draws `slots` placeholders of the same size, so the grid keeps its
-       height while the rows load. -->
   <ul class="tag-grid" :class="{'is-chips': chips}">
     <template v-if="tags">
       <li v-for="(t, i) in tags" :key="t.slug">

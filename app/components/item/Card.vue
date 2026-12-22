@@ -40,8 +40,6 @@
             <span class="icon icon-heart"/>{{ compact(likes) }}
           </span>
         </span>
-        <!-- A span, not a link: the whole card is already one, and links
-             can't nest. It still behaves as a link for mouse and keyboard. -->
         <span
             v-if="creator"
             class="card-creator"
@@ -73,7 +71,7 @@ const artAlt = useArtAlt()
 const imgError = ref(false)
 
 const src = computed(() => artImage(value))
-// Not square: use the whole card, shown whole (.art-cover in main.css).
+// Not square: shown whole within the tile's padding (.art-cover in main.css).
 const cover = computed(() => !!value.width && !!value.height && value.width !== value.height)
 watch(src, () => { imgError.value = false })
 const to = computed(() => {
@@ -115,14 +113,14 @@ const compact = (n: number) => new Intl.NumberFormat(locale.value, {notation: 'c
   box-shadow: var(--shadow);
   transition: --fold-size 220ms cubic-bezier(.22,.61,.36,1);
 
-  --fold-size: 14px;
+  --fold-size: 10px;
   -webkit-mask: linear-gradient(225deg, transparent calc(var(--fold-size) * 0.7071 - 0.25px), #000 calc(var(--fold-size) * 0.7071 + 0.25px));
   mask: linear-gradient(225deg, transparent calc(var(--fold-size) * 0.7071 - 0.25px), #000 calc(var(--fold-size) * 0.7071 + 0.25px));
 }
 
 @media (hover: hover) and (pointer: fine) {
   .card:hover {
-    --fold-size: 28px;
+    --fold-size: 18px;
   }
 }
 
@@ -178,6 +176,12 @@ const compact = (n: number) => new Intl.NumberFormat(locale.value, {notation: 'c
   object-fit: contain;
 }
 
+
+/* With counts or an author along the bottom, the art stops above them:
+   they used to sit on its last rows (a character's feet). */
+.card .inside:has(> .card-stats, > .card-creator) {
+  padding-bottom: calc(var(--space-6) + var(--space-3));
+}
 
 /* Views and likes over the bottom-left of the art: small, and only once
    there is something to count. */
@@ -250,6 +254,26 @@ const compact = (n: number) => new Intl.NumberFormat(locale.value, {notation: 'c
 @media (hover: hover) and (pointer: fine) {
   .card-creator:hover {
     transform: scale(1.12);
+  }
+}
+
+/* Desktop: the counts and the author wait for the pointer (or keyboard
+   focus), so the grid reads as art first; the art then keeps the same
+   inset on every side. Touch screens keep them always on. */
+@media (hover: hover) and (pointer: fine) {
+  .card .inside:has(> .card-stats, > .card-creator) {
+    padding-bottom: var(--space-3);
+  }
+
+  .card-stats,
+  .card-creator {
+    opacity: 0;
+    transition: opacity var(--transition), transform var(--transition);
+  }
+
+  .card:hover :is(.card-stats, .card-creator),
+  .card:focus-within :is(.card-stats, .card-creator) {
+    opacity: 1;
   }
 }
 

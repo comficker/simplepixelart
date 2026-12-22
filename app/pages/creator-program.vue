@@ -117,7 +117,6 @@ useCustomSeoMeta({
         </div>
       </section>
 
-      <!-- What you get for joining, beside the form that gets it. -->
       <div class="screen-row cpg-row">
         <Widget :title="$t('p_creator_program.perksTitle')">
           <ul class="cpg-grid">
@@ -175,8 +174,6 @@ useCustomSeoMeta({
       <PartialFooterBar/>
     </template>
 
-    <!-- The reading part lives in the readme rail; the main column keeps what
-         a visitor decides on: the proof, the perks, the people, the form. -->
     <template #doc>
       <h2>{{ $t('p_creator_program.title') }}</h2>
       <p>{{ $t('p_creator_program.docIntro') }}</p>

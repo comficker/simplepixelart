@@ -26,7 +26,6 @@ const k = (s: string) => t(`c_PreviewSettings.${s}`)
         </div>
       </section>
 
-      <!-- The emote mock brings its own chat background. -->
       <section v-if="opts.mode !== 'emote' && opts.mode !== 'icon'" class="ps-row">
         <label class="ps-label">{{ k('background') }}</label>
         <div class="ps-inline">

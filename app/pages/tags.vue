@@ -64,7 +64,6 @@ useCustomSeoMeta({
 <template>
   <ToolLayout :title="$t('p_tags.h1')" title-tag="h1">
     <div class="screen">
-      <!-- No head of its own: it sits right under the page's title band. -->
       <Widget v-if="popular?.length">
         <TagTileGrid :tags="popular" :eager="8"/>
       </Widget>

@@ -23,8 +23,6 @@ function openCommandPalette() {
         </span>
       </NuxtLinkLocale>
 
-      <!-- Phones: a search field beside the logo; tapping it opens the
-           command palette (the field itself never takes input). -->
       <button
           type="button"
           class="hdr-search"
@@ -53,8 +51,6 @@ function openCommandPalette() {
           <span class="hdr-link-label">{{ $t('c_Feedback.title') }}</span>
         </button>
         <span class="hdr-divider" aria-hidden="true"/>
-        <!-- Phones: balance, notifications, then the account menu (with
-             settings and log out); the desktop bar has the same order. -->
         <template v-if="desktop === false">
           <WalletMenu/>
           <PartialNotifyBell/>

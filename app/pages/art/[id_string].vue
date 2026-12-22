@@ -582,10 +582,6 @@ const otherSizes = computed(() => OTHER_SIZES.filter(sz => sz !== `${data.value?
         title-tag="h1"
     >
       <template #head>
-        <!-- Moderation sits with Share because it is the same kind of thing: an
-             action on this artwork. In the #extra slot it became a direct child
-             of the page grid and stretched into a full-width bar under the
-             footer, which read as a piece of broken layout. -->
         <div class="art-head-actions">
         <ClientOnly>
           <AdminArtPanel
@@ -637,9 +633,6 @@ const otherSizes = computed(() => OTHER_SIZES.filter(sz => sz !== `${data.value?
           />
         </ClientOnly>
         <ClientOnly v-else-if="animPlayable">
-          <!-- Preview loops even a one-shot: most effects end on an empty
-               frame, which left the stage looking broken. The bar's loop
-               toggle plays it once. -->
           <AnimatedArt
               ref="player"
               :overlay="false"
@@ -795,8 +788,6 @@ const otherSizes = computed(() => OTHER_SIZES.filter(sz => sz !== `${data.value?
             </template>
           </ui-dropdown-menu>
 
-          <!-- In the bead and coordinate views the useful number is how big one
-               cell is, not how wide the whole picture ends up. -->
           <ui-dropdown-menu v-if="pixelView" position="right">
             <button class="art-size-pill" :title="$t('common.cellSize')">
               <span class="icon icon-search"/>
@@ -870,9 +861,6 @@ const otherSizes = computed(() => OTHER_SIZES.filter(sz => sz !== `${data.value?
           <span>{{ isOwner ? $t('common.edit') : $t('p_art_id_string.makeYourOwnVersion') }}</span>
         </NuxtLinkLocale>
 
-        <!-- Staff can change the piece itself, not a copy of it. Beside Remix
-             rather than instead of it: a moderator fixing a stray pixel and a
-             moderator making their own version are different jobs. -->
         <NuxtLinkLocale
             v-if="isAdmin && !isOwner"
             :to="`/editor?id=${route.params.id_string}&edit=1`"
@@ -1071,9 +1059,6 @@ const otherSizes = computed(() => OTHER_SIZES.filter(sz => sz !== `${data.value?
         <NuxtLinkLocale to="/palettes">{{ $t('p_art_id_string.browseColorPalettes') }}</NuxtLinkLocale>
       </p>
     </Widget>
-      <!-- A short write-up from the piece's own data (size, colours, palette,
-           tags, remixes), so every art page says something of its own
-           beyond the creator's one-line description. -->
       <Widget :title="$t('common.description')">
         <p v-if="data.desc" class="art-desc">{{ data.desc }}</p>
         <div class="art-about">
@@ -1111,8 +1096,6 @@ const otherSizes = computed(() => OTHER_SIZES.filter(sz => sz !== `${data.value?
           </NuxtLinkLocale>
         </template>
         <item-list :limit="6" exact-limit/>
-        <!-- Remix points at ?id= (noindex); this is the crawlable way into
-             the maker from every art page. -->
         <p class="art-maker-link text-xs">
           <NuxtLinkLocale to="/editor">{{ $t('common.makerLink') }}</NuxtLinkLocale>
         </p>

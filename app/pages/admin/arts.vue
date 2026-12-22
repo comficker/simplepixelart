@@ -346,9 +346,6 @@ watch(isStaff, (v) => { if (v) load() })
         width="960px"
         @close="framing = null"
     >
-      <!-- The real hero, copy and all, so the frame is judged where it
-           will be seen. Wide-screen layout; phones use the same frame in
-           the band under the buttons. -->
       <section class="page-hero art-hero-preview">
         <div class="page-hero-main">
           <div class="page-hero-title">

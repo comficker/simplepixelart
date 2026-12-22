@@ -454,7 +454,6 @@ watch(isStaff, (v) => { if (v) load() })
           </div>
         </section>
 
-        <!-- Economy, pricing and missions are one config; one save for all. -->
         <div class="adm-savebar">
           <span class="adm-sub">Economy, pricing and missions save together and go live at once.</span>
           <button class="btn primary" :disabled="saving" @click="saveConfig">

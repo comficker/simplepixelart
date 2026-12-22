@@ -207,8 +207,6 @@ const moreTools = computed(() => [
           <span class="icon icon-pen"/>
           <span>{{ $t('common.openInEditor') }}</span>
         </NuxtLinkLocale>
-        <!-- One like per visitor per day and not reversible, so a liked palette
-             just shows the liked state; toggleLike ignores further clicks. -->
         <button
             type="button"
             class="btn secondary pd-like"

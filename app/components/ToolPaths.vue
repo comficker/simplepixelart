@@ -130,4 +130,13 @@ const shown = computed(() => {
   overflow: hidden;
   text-overflow: ellipsis;
 }
+
+/* In the 4-column grid a long name ("Image to pixel art") wraps to two
+   centred lines instead of being cut to "Image to pix…". */
+.studio-paths.is-grid .studio-path-title {
+  white-space: normal;
+  text-align: center;
+  line-height: 1.2;
+  overflow-wrap: break-word;
+}
 </style>

@@ -1567,7 +1567,6 @@ const faq = computed(() => [
           </ui-tooltip>
         </div>
         <div class="toolbar-main no-scrollbar">
-          <!-- Cut method, then (Select only) the shape of the box drawn. -->
           <div class="toolbar-group" role="group" :aria-label="$t('p_tilesets_slicer.cutMethod')">
             <button
                 v-for="cm in CUT_METHODS"
@@ -1579,7 +1578,6 @@ const faq = computed(() => [
             ><span class="fit-label">{{ cm.label }}</span></button>
           </div>
           <div class="toolbar-sep"/>
-          <!-- Grid only: drag the canvas to line the grid up with the sheet. -->
           <template v-if="mode === 'grid'">
             <div class="toolbar-group">
               <ui-tooltip :text="$t('p_tilesets_slicer.moveGrid')">
@@ -1602,7 +1600,6 @@ const faq = computed(() => [
             </div>
             <div class="toolbar-sep"/>
           </template>
-          <!-- Selection shape: only Select draws boxes by hand. -->
           <template v-if="mode === 'select'">
             <div class="toolbar-group" role="group" :aria-label="$t('p_tilesets_slicer.selectionShape')">
               <ui-tooltip v-for="sh in SHAPES" :key="sh.value" :text="sh.label">
@@ -1645,9 +1642,7 @@ const faq = computed(() => [
 
 
       <div class="editor-body">
-      <!-- Slice settings: a sidebar on the left, the tiles on the right. -->
       <div class="editor-sidebar ts-settings-side no-scrollbar" :class="{'is-open': showSettings}">
-        <!-- Input: how the sheet is cut, and how it is prepared first. -->
         <Widget label :title="$t('p_tilesets_slicer.inputSettings')">
           <div class="ts-sec">
             <p v-if="modeHint" class="ts-hint">{{ modeHint }}</p>

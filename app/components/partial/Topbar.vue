@@ -2,11 +2,6 @@
 import useStatefulCookie from '~/composables/useStatefulCookie'
 
 const desktop = useIsDesktop()
-const cmdk = useCommandPalette()
-const isMac = ref(true)
-onMounted(() => {
-  isMac.value = /Mac|iPhone|iPad/.test(navigator.platform)
-})
 const auth = useAuthStore()
 const sideState = useStatefulCookie('dash_side')
 const sideCollapsed = computed(() => sideState.value === 'collapsed')
@@ -125,20 +120,7 @@ useHead({
     >
       <span class="icon" :class="sideCollapsed ? 'icon-sidebar-closed' : 'icon-sidebar-open'"/>
     </button>
-    <!-- On Home the trail would be just "Home": the slot opens search instead. -->
-    <button
-        v-if="!crumbs.length"
-        type="button"
-        class="cmdk-trigger dash-top-cmdk"
-        :title="$t('common.openCommandPalette')"
-        :aria-label="$t('common.openCommandPalette')"
-        @click="cmdk.show()"
-    >
-      <span class="icon icon-search"/>
-      <span class="cmdk-hint">
-        <kbd class="kbd kbd-on-surface">{{ isMac ? '⌘' : 'Ctrl' }}</kbd><kbd class="kbd kbd-on-surface">K</kbd>
-      </span>
-    </button>
+    <span v-if="!crumbs.length" class="dash-top-cmdk" aria-hidden="true"/>
     <nav v-else class="dash-crumbs" :aria-label="$t('c_Topbar.breadcrumb')">
       <NuxtLinkLocale to="/" class="dash-crumb">{{ $t('common.home') }}</NuxtLinkLocale>
       <template v-for="(c, i) in crumbs" :key="c.to">
@@ -149,9 +131,6 @@ useHead({
     </nav>
     <PartialSystemNotice/>
     <div class="dash-top-ctl">
-      <!-- Balance first, then the page's own tools (feedback, theme,
-           language), then what is about you: notifications and the account
-           menu, last, with settings and log out in it. -->
       <template v-if="desktop !== false && auth.isLogged">
         <WalletMenu/>
         <span class="dash-top-sep" aria-hidden="true"/>
@@ -189,8 +168,8 @@ useHead({
 }
 
 .dash-collapse .icon {
-  width: var(--icon-sm);
-  height: var(--icon-sm);
+  width: var(--icon-md);
+  height: var(--icon-md);
 }
 
 .dash-crumbs {
@@ -225,16 +204,10 @@ useHead({
   margin-right: 0;
 }
 
-/* Same 16px as the collapse chevron beside it, so the row reads as one size. */
-.dash-top-cmdk > .icon {
-  width: var(--icon-md);
-  height: var(--icon-md);
-}
-
 .dash-crumb-sep {
   flex-shrink: 0;
-  width: var(--icon-sm);
-  height: var(--icon-sm);
+  width: var(--icon-md);
+  height: var(--icon-md);
   color: color-mix(in oklab, var(--muted) 60%, transparent);
 }
 
@@ -271,8 +244,8 @@ useHead({
 
 /* The bar's own controls use the sidebar's icon size. The menus they open keep theirs. */
 .dash-top .dash-top-ctl :is(.hdr-link, .wallet-chip) > .icon {
-  width: var(--icon-sm);
-  height: var(--icon-sm);
+  width: var(--icon-md);
+  height: var(--icon-md);
 }
 
 /* Active reads by colour and fill alone here; the outline made the current

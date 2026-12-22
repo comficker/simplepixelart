@@ -1222,7 +1222,7 @@ onMounted(() => {
 .work-card {
   position: relative;
 
-  --fold-size: 14px;
+  --fold-size: 10px;
   transition: --fold-size 220ms cubic-bezier(.22,.61,.36,1);
   background: linear-gradient(225deg, transparent calc(var(--fold-size) * 0.7071 - 0.25px), var(--card) calc(var(--fold-size) * 0.7071 + 0.25px));
   border-radius: var(--radius-sm);
@@ -1322,7 +1322,7 @@ onMounted(() => {
 
 @media (hover: hover) and (pointer: fine) {
   .work-card:not(.work-card-folder):hover {
-    --fold-size: 28px;
+    --fold-size: 18px;
   }
 }
 
@@ -1338,7 +1338,7 @@ onMounted(() => {
     225deg,
     transparent calc(var(--fold-size) * 0.7071 - 0.25px),
     var(--border) calc(var(--fold-size) * 0.7071 + 0.25px) calc(50% + 1.25px),
-    var(--surface) calc(50% + 1.75px)
+    var(--surface-2) calc(50% + 1.75px)
   );
   border-left: 1px solid var(--border);
   border-bottom: 1px solid var(--border);
@@ -1480,11 +1480,12 @@ onMounted(() => {
   object-fit: contain;
 }
 
+/* The gallery card's inset (.square .inside), so a piece fills its tile
+   the same way here as everywhere else. */
 .work-art-pad {
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 2.5rem;
 }
 
 .coll-cover-empty {
@@ -1535,8 +1536,8 @@ onMounted(() => {
 
 .work-status {
   position: absolute;
-  top: 0.4rem;
-  left: 0.4rem;
+  top: 5px;
+  left: 5px;
   z-index: 2;
   margin: 0;
   pointer-events: none;
@@ -1562,16 +1563,16 @@ onMounted(() => {
    menu leave free. */
 .work-anim-badge {
   position: absolute;
-  right: var(--space-2);
-  bottom: var(--space-2);
+  right: 5px;
+  bottom: 5px;
   z-index: 2;
   display: inline-flex;
   align-items: center;
-  gap: 3px;
-  padding: 2px 6px;
+  gap: 2px;
+  padding: 1px 5px;
   font-size: var(--text-2xs);
-  font-weight: 800;
-  letter-spacing: 0.06em;
+  font-weight: 700;
+  line-height: 1.4;
   color: #fff;
   background: rgba(0, 0, 0, 0.62);
   border-radius: var(--radius-pill);
@@ -1599,9 +1600,23 @@ onMounted(() => {
 
 .work-more-tl {
   position: absolute;
-  top: 0.4rem;
-  left: calc(0.4rem + 22px + 4px);
+  top: 5px;
+  left: calc(5px + 22px + var(--space-1));
   z-index: 2;
+}
+
+/* Desktop: like the gallery card's counts, the status, menu and GIF chips
+   wait for the pointer (or focus, or an open menu), so the grid reads as
+   art first. Touch screens keep them on. */
+@media (hover: hover) and (pointer: fine) {
+  .work-card:not(.work-card-folder) :is(.work-status, .work-more-tl, .work-anim-badge) {
+    opacity: 0;
+    transition: opacity var(--transition);
+  }
+
+  .work-card:not(.work-card-folder):is(:hover, :focus-within, :has(.dropdown.active)) :is(.work-status, .work-more-tl, .work-anim-badge) {
+    opacity: 1;
+  }
 }
 
 .work-more-tl .work-more-btn {

@@ -21,8 +21,6 @@ const askAi = computed(() => {
 </script>
 
 <template>
-  <!-- Left: where to go (Compare, Contact) then the legal pages. Right: the
-       "Ask AI" shortcuts, then the copyright closing the bar. -->
   <div class="footer-left">
     <nav class="footer-links" :aria-label="$t('c_FooterBar.footer')">
       <NuxtLinkLocale to="/learn/how-to-make-pixel-art">{{ $t('c_FooterBar.tutorial') }}</NuxtLinkLocale>

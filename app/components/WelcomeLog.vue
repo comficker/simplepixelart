@@ -1,9 +1,5 @@
 <template>
   <UiModal class="welcome-log" :title="$t('c_WelcomeLog.title')" width="520px" @close="close(false)">
-    <!-- A boot log, like the app's first run: one line per thing worth
-         knowing, each "installing" for a beat and then reporting ok, a
-         cursor at the end. Every line keeps its room from the start, so the
-         box opens at full height instead of growing. -->
     <div class="welcome-term" role="log" aria-live="polite">
       <div
           v-for="(l, i) in lines"

@@ -21,7 +21,8 @@ const userWorks = ref<WorkItem[]>([])
 const {hasWork, workCount, setWorkCount} = useHasWork()
 const {rowSize} = useResultsCols()
 
-const studioLimit = computed(() => rowSize(5, 1))
+// Seven pieces and the New tile: one row of eight on a wide Home.
+const studioLimit = computed(() => rowSize(7, 1))
 
 const hasWorks = computed(() => userWorks.value.length > 0)
 const studioWorks = computed(() => userWorks.value.slice(0, studioLimit.value))
@@ -81,7 +82,7 @@ const faq = computed(() => [
 // item-list further down calls useArtListFetch with the same key, so it joins
 // this in-flight request instead of opening a second round trip — on a
 // client-side navigation each round trip costs about a second of latency.
-useArtListFetch({limit: 24, ordering: '-id', originalsOnly: true, perCreator: 2})
+useArtListFetch({limit: 16, ordering: '-id', originalsOnly: true, perCreator: 2})
 
 /* Up to this many rows. Placeholders pad the list only while it loads; once
    loaded, a short list shows just its real rows -- a permanent skeleton reads
@@ -226,27 +227,15 @@ useCustomSeoMeta({
 </script>
 
 <template>
-  <ToolLayout :title="$t('common.getStarted')">
-    <template #head>
-      <p class="home-facts text-xs text-muted">
-        {{ $t('p_index.homeFacts') }}
-      </p>
-    </template>
-
+  <ToolLayout>
     <div class="screen home-stack">
       <section class="page-hero">
         <div class="page-hero-main">
-          <!-- The page's one h1 stays for search engines and screen readers;
-               the hero itself is just the way in. -->
-          <h1 class="sr-only">{{ $te('p_index.h1', locale) ? $t('p_index.h1') : `${$t('p_index.findPixelArtYouLove')} ${$t('p_index.thenMakeYourOwn')}` }}</h1>
+          <h1 class="home-hero-title">{{ $te('p_index.h1', locale) ? $t('p_index.h1') : `${$t('p_index.findPixelArtYouLove')} ${$t('p_index.thenMakeYourOwn')}` }}</h1>
           <div class="page-hero-cta">
             <NuxtLinkLocale to="/arts" class="btn primary">
               <span class="icon icon-explore"/><span>{{ $t('p_index.browsePixelArt') }}</span>
             </NuxtLinkLocale>
-            <!-- Back to the open workspace, as a reload of /editor would be:
-                 ?new=true added a blank board and dropped the saved view,
-                 which read as the editor forgetting its state. The "New"
-                 tile below still starts a fresh canvas. -->
             <NuxtLinkLocale to="/editor" class="btn">
               <span class="icon icon-pen"/><span>{{ $t('p_index.pixelArtMaker') }}</span>
             </NuxtLinkLocale>
@@ -256,30 +245,18 @@ useCustomSeoMeta({
 
       <Widget :title="$t('p_index.whatSNew')" class="home-library home-well">
         <template #ctl>
-          <!-- "easy pixel art" is searched ~10k times a month and lands here;
-               this sends it on to the page of easy pieces. -->
-          <NuxtLinkLocale to="/easy-pixel-art" class="widget-ctl-btn">
-            <span class="widget-ctl-name">{{ $t('crumb.easyPixelArt') }}</span><span class="icon icon-angle-right"/>
-          </NuxtLinkLocale>
           <NuxtLinkLocale to="/arts/new" class="widget-ctl-btn" :aria-label="`${$t('p_index.viewAll')}: ${$t('p_index.whatSNew')}`">
             <span class="widget-ctl-name">{{ $t('p_index.viewAll') }}</span><span class="icon icon-angle-right"/>
           </NuxtLinkLocale>
         </template>
-        <!-- Art first: people searching "pixel art" come to look, so the
-             newest pieces sit right under the two actions, ahead of the
-             tools and every ad. Phones show two rows (CSS); the rest are
-             one tap away. Newest by first publish (-id), not last save: a re-save no longer
-             bumps an old piece back to the top. -->
-        <item-list :limit="24" hide-paginator ordering="-id" originals-only :per-creator="2"/>
+        <item-list :limit="16" hide-paginator ordering="-id" originals-only :per-creator="2"/>
       </Widget>
 
-      <!-- Phones/tablets only (the desktop sidebar lists the tools): its own
-           section, a plain grid, so the hero is just the two actions. -->
       <Widget class="home-tools" :title="$t('c_ToolPaths.pixelArtTools')">
         <ToolPaths grid/>
       </Widget>
 
-      <Widget v-if="showStudio" class="home-well" :title="auth.logged ? $t('p_index.yourStudio') : $t('p_index.startAProject')">
+      <Widget v-if="showStudio" class="home-well home-studio" :title="auth.logged ? $t('p_index.yourStudio') : $t('p_index.startAProject')">
         <template #ctl>
           <NuxtLinkLocale to="/work" class="widget-ctl-btn" :aria-label="`${$t('p_index.viewAll')}: ${auth.logged ? $t('p_index.yourStudio') : $t('p_index.startAProject')}`">
             <span class="widget-ctl-name">{{ $t('p_index.viewAll') }}</span><span class="icon icon-angle-right"/>
@@ -331,9 +308,6 @@ useCustomSeoMeta({
           </div>
       </Widget>
 
-      <!-- Who is new, who leads, what to draw this week, plus an ad: one row
-           of stat cards above the gallery -- a raised card on a tray whose
-           foot carries the way on. -->
       <div class="home-row">
         <section v-if="newCreators?.length" class="home-stat">
           <div class="home-stat-card">
@@ -386,9 +360,7 @@ useCustomSeoMeta({
             </NuxtLinkLocale>
           </div>
         </section>
-        <!-- Only while a challenge is open: a list of past ones alone read as
-             a site nobody runs any more. -->
-        <section v-if="homeChallenges?.some((c: any) => c.active)" class="home-stat home-chal">
+        <section v-if="homeChallenges?.length" class="home-stat home-chal">
           <div class="home-stat-card">
             <h2 class="home-stat-title">{{ $t('p_index.weeklyChallenge') }}</h2>
             <ol class="rank-list">
@@ -410,14 +382,8 @@ useCustomSeoMeta({
             </NuxtLinkLocale>
           </div>
         </section>
-        <!-- The row's last card, after the art and the community cards: the responsive ad unit sized by hand, as the
-             leaderboard below is. 300x250 where the cards sit side by side
-             (the stat cards list eight rows to match its height), 320x100 on
-             phones, where they stack and list three. -->
         <section class="home-stat home-stat-ad">
           <div class="home-stat-card">
-            <!-- Two sizes of the one unit; only the visible one goes live
-                 (AdSlot skips a hidden box). -->
             <div class="home-ad-sm"><AdSlot slot="7838948172" :width="320" :height="100" bare/></div>
             <div class="home-ad-lg"><AdSlot slot="7838948172" :width="300" :height="250" bare/></div>
           </div>
@@ -429,13 +395,8 @@ useCustomSeoMeta({
       </div>
 
 
-      <!-- Below the fold and loaded only as it nears the viewport (see the
-           component), so it adds nothing to the home page's first render. -->
       <HomePopularTags/>
 
-      <!-- The sidebar carries the directory badges, but it is hidden below
-           1024px, and the directories' verifiers look at the page there too
-           (one checked at 800x600). -->
       <div class="home-badges"><PartialDirBadges/></div>
     </div>
 
@@ -445,12 +406,6 @@ useCustomSeoMeta({
 
     <template #doc>
       <h2>{{ $t('common.simplePixelArt') }}</h2>
-      <div class="readme-badges">
-        <span class="badge"><span>{{ $t('p_index.price') }}</span><span class="v ok">{{ $t('p_index.free') }}</span></span>
-        <span class="badge"><span>{{ $t('p_index.signup') }}</span><span class="v">{{ $t('p_index.none') }}</span></span>
-        <span class="badge"><span>{{ $t('p_index.runsIn') }}</span><span class="v">{{ $t('p_index.browser') }}</span></span>
-        <span class="badge"><span>{{ $t('p_index.export') }}</span><span class="v">{{ $t('common.png') }}</span></span>
-      </div>
 
       <p v-html="$t('p_index.strongSimplePixelArtStrongIs')"/>
 
@@ -474,14 +429,11 @@ useCustomSeoMeta({
 </template>
 
 <style scoped>
+/* Its own band under the last widget, divided like the widgets are, with
+   the same inset on every side. */
 .home-badges {
-  padding: 0 var(--space-4) var(--space-4);
-}
-
-@media (min-width: 1024px) {
-  .home-badges {
-    display: none;
-  }
+  padding: var(--space-4);
+  border-top: 1px solid var(--border);
 }
 
 /* Stat cards: a tray one step down from the page, the content on a raised
@@ -523,15 +475,10 @@ useCustomSeoMeta({
 
 /* One row once the three stat cards can keep ~160px each: the ad column,
    last, is held at exactly the unit's width (300 + the tray's 2x3 inset),
-   the stat cards share what is left -- two of them while no challenge is
-   open. */
+   the stat cards share what is left. */
 @container (min-width: 860px) {
   .home-row {
     grid-template-columns: repeat(3, minmax(0, 1fr)) calc(300px + 2 * var(--space-1));
-  }
-
-  .home-row:not(:has(> .home-chal)) {
-    grid-template-columns: repeat(2, minmax(0, 1fr)) calc(300px + 2 * var(--space-1));
   }
 
   /* ~170px a card here: a past theme's dates left its name a few letters
@@ -660,9 +607,43 @@ useCustomSeoMeta({
   color: var(--primary);
 }
 
-/* Only the actions here: they open the hero. */
+/* The page's h1, sized for a hero that shares the row with the rail. */
+/* The pixel face of the page titles (.screen-title): Micro 5, capitals, a
+   hard drop shadow. Characters it lacks fall back to the site face. */
+.home-hero-title {
+  font-family: "Micro 5", var(--font-display);
+  /* The page titles' size; Micro 5 sets its letters loose and its lines
+     tall, so both are drawn in to keep two lines in the copy column. */
+  font-size: var(--text-4xl);
+  font-weight: 400;
+  line-height: 0.85;
+  letter-spacing: -0.04em;
+  text-transform: uppercase;
+  text-shadow: 2px 2px 0 color-mix(in oklab, currentColor 22%, transparent);
+  text-wrap: balance;
+  color: var(--foreground);
+}
+
 .page-hero .page-hero-cta {
-  margin-top: 0;
+  margin-top: var(--space-4);
+}
+
+.page-hero .page-hero-cta .btn {
+  /* The title's pixel face on its two actions. Micro 5 is small for its
+     em, so it runs a size up; one weight, no faux bold. */
+  font-family: "Micro 5", var(--font-display);
+  font-size: var(--text-xl);
+  font-weight: 400;
+  line-height: 1;
+  letter-spacing: 0;
+  text-transform: uppercase;
+}
+
+/* A size up once the copy column has room: on phones both stay in one row. */
+@media (min-width: 768px) {
+  .page-hero .page-hero-cta .btn {
+    font-size: var(--text-2xl);
+  }
 }
 
 .home-library {
@@ -675,12 +656,36 @@ useCustomSeoMeta({
   flex: 1 0 auto;
 }
 
-/* Phones: two rows of three, then View all -- the tools and the rest of
-   the page stay within reach. */
-@media (max-width: 767px) {
-  .home-library :deep(.results > :nth-child(n+7)) {
-    display: none;
-  }
+/* What's new: at most two rows, whatever the width -- eight to a row where
+   there is room, fewer as the column narrows, the rest hidden (View all has
+   them). Set here, not by the visitor's column setting: Home is a preview. */
+.home-library,
+.home-studio {
+  container-type: inline-size;
+}
+
+
+.home-library :deep(:is(.results, .skeleton-grid)) {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+@container (max-width: 439px) {
+  .home-library :deep(:is(.results, .skeleton-grid) > :nth-child(n+7)) { display: none; }
+}
+
+@container (min-width: 440px) and (max-width: 659px) {
+  .home-library :deep(:is(.results, .skeleton-grid)) { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .home-library :deep(:is(.results, .skeleton-grid) > :nth-child(n+9)) { display: none; }
+}
+
+@container (min-width: 660px) and (max-width: 879px) {
+  .home-library :deep(:is(.results, .skeleton-grid)) { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  .home-library :deep(:is(.results, .skeleton-grid) > :nth-child(n+13)) { display: none; }
+}
+
+@container (min-width: 880px) {
+  .home-library :deep(:is(.results, .skeleton-grid)) { grid-template-columns: repeat(8, minmax(0, 1fr)); }
+  .home-library :deep(:is(.results, .skeleton-grid) > :nth-child(n+17)) { display: none; }
 }
 
 .studio-grid {
@@ -695,10 +700,17 @@ useCustomSeoMeta({
   }
 }
 
-@media (min-width: 768px) {
-  .studio-grid {
-    grid-template-columns: repeat(var(--results-cols, 6), minmax(0, 1fr));
-  }
+/* Start a project uses the same columns, so its tiles match the ones above. */
+@container (min-width: 440px) and (max-width: 659px) {
+  .studio-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+
+@container (min-width: 660px) and (max-width: 879px) {
+  .studio-grid { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+}
+
+@container (min-width: 880px) {
+  .studio-grid { grid-template-columns: repeat(8, minmax(0, 1fr)); }
 }
 
 .studio-new {

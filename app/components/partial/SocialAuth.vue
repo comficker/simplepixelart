@@ -7,6 +7,11 @@ withDefaults(defineProps<{ compact?: boolean }>(), {compact: false})
 
 const auth = useAuthStore()
 const loginModal = useLoginModal()
+// Home's hero already has the two calls to action; a lit "Get started" in
+// the bar beside them was a third. There the bar offers a plain sign-in.
+const routeBase = useRouteBaseName()
+const route = useRoute()
+const onHome = computed(() => routeBase(route) === 'index')
 </script>
 
 <template>
@@ -45,9 +50,6 @@ const loginModal = useLoginModal()
       <span class="icon icon-pinterest"/>
     </a>
     <span v-if="!compact" class="social-sep" aria-hidden="true"/>
-    <!-- Signed in, the bar ends on the account menu (profile, work,
-         settings, log out). Signed out, Settings still opens -- theme,
-         language and app data are all on it. -->
     <PartialAccountMenu v-if="compact && auth.isLogged"/>
     <NuxtLinkLocale v-else-if="compact" to="/settings" class="hdr-link" :title="$t('common.settings')">
       <span class="icon icon-cog"/>
@@ -55,12 +57,12 @@ const loginModal = useLoginModal()
     <NuxtLinkLocale v-else to="/settings" class="social-auth-link">{{ $t('common.settings') }}</NuxtLinkLocale>
 
     <template v-if="!auth.isLogged">
-      <!-- One way in: the modal opens on sign-up for newcomers and switches
-           to sign-in in one tap, so a separate Login button only split the
-           eye between two controls doing the same job. -->
       <template v-if="compact">
         <span class="social-sep" aria-hidden="true"/>
-        <button type="button" class="btn primary social-auth-cta" @click="loginModal.show(undefined, 'register')">
+        <button v-if="onHome" type="button" class="btn social-auth-signin" @click="loginModal.show()">
+          {{ $t('c_SocialAuth.login') }}
+        </button>
+        <button v-else type="button" class="btn primary social-auth-cta" @click="loginModal.show(undefined, 'register')">
           {{ $t('c_SocialAuth.getStarted') }}
         </button>
       </template>

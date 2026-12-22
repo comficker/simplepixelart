@@ -113,14 +113,10 @@ function goTo(id: string) {
         </button>
       </div>
     </div>
-    <!-- v-show: the panel keeps its state (a drawn canvas, a scroll
-         position) while the readme is read. -->
     <div v-if="hasPanel" v-show="panelOpen" class="readme-panel">
       <slot name="panel"/>
     </div>
     <LazyEditorAgentChat v-if="agent && agentOpen"/>
-    <!-- v-show, not v-if: the readme is the page's text for search engines,
-         and it has to be in the page when another tab is the one open. -->
     <div v-show="!(agent && agentOpen) && !panelOpen" class="readme-body prose">
       <slot/>
     </div>

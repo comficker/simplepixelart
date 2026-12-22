@@ -3588,8 +3588,6 @@ const faq = computed(() => [
                   <span class="icon icon-image"/><span>{{ importingPng ? $t('p_tilesets_editor.importing') : $t('p_tilesets_editor.loadPngFiles') }}</span>
                 </button>
                 <div class="file-menu-sep"/>
-                <!-- Here rather than on the toolbar: occasional, and on a phone
-                     they pushed Fit and Arrange off the bar. -->
                 <a
                     v-if="tileset.id_string"
                     :href="localePath(`/editor?tileset=${tileset.id_string}`)"
@@ -3689,8 +3687,6 @@ const faq = computed(() => [
                   {{ activeGroup.type === 'blob47' ? '47' : activeGroup.type === 'corner16' ? 'C' : '16' }}
                 </button>
               </ui-tooltip>
-              <!-- Build Borders composes edges around one base tile; a corner set
-                   is drawn by hand, corner by corner, so there is nothing to build. -->
               <ui-tooltip v-if="activeGroup.kind === 'terrain' && activeGroup.type !== 'corner16'" :text="$t('p_tilesets_editor.buildBordersGenerateEveryVariantFr')">
                 <button class="toolbar-btn" @click="openBuild">
                   <span class="icon icon-auto-fix"/>
@@ -3738,8 +3734,6 @@ const faq = computed(() => [
           </template>
         </div>
         <div class="toolbar-end">
-          <!-- A guest's tileset lives in this browser only (local:…): it has
-               no public page to open. -->
           <ui-tooltip v-if="tileset.id_string && !tileset.id_string.startsWith('local:')" :text="$t('p_tilesets_editor.openPublicPage')">
             <NuxtLinkLocale :to="`/tilesets/${tileset.id_string}`" class="toolbar-btn" :aria-label="$t('common.openPublicPage')">
               <span class="icon icon-link"/>
@@ -3916,15 +3910,12 @@ const faq = computed(() => [
               <span class="icon icon-plus"/>
             </button>
           </div>
-          <!-- Adding tiles was only on the empty board and inside the cog
-               menu; once there were tiles it was easy to lose. -->
           <button v-if="tiles.length" class="btn tsx-add-tiles" @click="openAdd()">
             <span class="icon icon-plus"/>
             <span>{{ $t('p_tilesets_editor.addTiles') }}</span>
           </button>
         </div>
       </Widget>
-      <!-- Lines a dragged window snapped to (useK3Desk). -->
       <K3Guides/>
     </div>
 
@@ -4344,8 +4335,6 @@ const faq = computed(() => [
                 <span v-if="picked[a.id as number]" class="tsx-result-badge icon icon-check"/>
               </button>
             </div>
-            <!-- What is already in the set comes after what can be added:
-                 adding is why the dialog was opened. -->
             <template v-if="tiles.length">
               <span class="tm-label">
                 <span>{{ $t('p_tilesets_editor.inTileset') }} <em>{{ tiles.length }}</em></span>

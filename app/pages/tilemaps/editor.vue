@@ -2875,8 +2875,6 @@ const faq = computed(() => [
       <Widget label class="tool-rail" win="tm-tools" :win-title="$t('c_PXEditor.tools')">
         <template #chip><span class="icon" :class="toolChipIcon"/></template>
           <div class="tools tools-rail no-scrollbar">
-            <!-- The tile in hand, first on the rail; it opens or folds the
-                 Tiles window. -->
             <Square
                 class="tm-tiles-tool"
                 :class="{active: tilesOpen}"
@@ -3219,7 +3217,6 @@ const faq = computed(() => [
       </div>
       </Widget>
 
-      <!-- Lines a dragged window snapped to (useK3Desk). -->
       <K3Guides/>
     </div>
 

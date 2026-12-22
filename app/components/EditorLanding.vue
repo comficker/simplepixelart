@@ -12,6 +12,8 @@ const props = defineProps<{
   features: string[]
   steps: { name: string, text: string }[]
   faq: { q: string, a: string }[]
+  // What a blank canvas opens as here; see PXEditor.
+  preset?: { w?: number, h?: number, colors?: string[], frames?: number }
 }>()
 
 const store = useEditor()
@@ -64,7 +66,7 @@ useCustomSeoMeta({
 
 <template>
   <ToolLayout :title="appName" agent>
-    <PXEditor/>
+    <PXEditor :preset="preset"/>
     <template #status>
       <p class="text-xs text-muted">
         {{ store.editorData.width }}×{{ store.editorData.height }}px ·

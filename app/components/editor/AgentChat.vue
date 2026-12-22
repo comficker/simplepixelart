@@ -487,8 +487,6 @@ async function apply(turn: AgentTurn, grid: AgentGrid | undefined, asNewBoard: b
               <button class="btn" :disabled="busy" @click="apply(t, t.grid, true)">
                 {{ $t('c_AgentChat.newBoardSize', {w: t.grid.w, h: t.grid.h}) }}
               </button>
-              <!-- The model's own size, kept as a separate board so the
-                   detail it drew is not lost to this board's dimensions. -->
               <button
                   v-if="t.origGrid && (t.origGrid.w !== t.grid.w || t.origGrid.h !== t.grid.h)"
                   class="btn"

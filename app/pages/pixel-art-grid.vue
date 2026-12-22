@@ -15,6 +15,7 @@ const {data: ideas} = await useAuthFetch<ResponseSharedPage>('/coloring/shared-p
   } : res,
 })
 const artAlt = useArtAlt()
+const localHtml = useLocalHtml()
 const artImage = useArtImage()
 
 const faq = computed(() => [0, 1, 2].map(i => ({
@@ -65,25 +66,37 @@ useCustomSeoMeta({
 </script>
 
 <template>
-  <div class="page prose">
-    <p class="page-meta">{{ $t('p_pixel-art-grid.meta') }}</p>
-    <h1>{{ $t('p_pixel-art-grid.h1') }}</h1>
-    <p>{{ $t('p_pixel-art-grid.intro') }}</p>
+  <ToolLayout>
+    <div class="screen">
+      <div class="screen-head">
+        <div class="screen-head-main">
+          <div class="screen-head-text">
+            <h1 class="screen-title">{{ $t('p_pixel-art-grid.h1') }}</h1>
+            <p class="screen-desc">{{ $t('p_pixel-art-grid.intro') }}</p>
+          </div>
+          <div class="screen-actions">
+            <NuxtLinkLocale to="/editor?new=true" rel="nofollow" class="btn primary">
+              <span class="icon icon-pen"/><span>{{ $t('p_pixel-art-grid.openBlank') }}</span>
+            </NuxtLinkLocale>
+          </div>
+        </div>
+      </div>
 
-    <ArtIdeaGallery v-if="ideas?.results?.length" :items="ideas.results" grid/>
+      <Widget v-if="ideas?.results?.length" :title="$t('p_pixel-art-grid.meta')">
+        <ArtIdeaGallery :items="ideas.results" grid/>
+      </Widget>
+    </div>
 
-    <p>
-      <NuxtLinkLocale to="/editor?new=true" class="btn primary">{{ $t('p_pixel-art-grid.openBlank') }}</NuxtLinkLocale>
-    </p>
+    <template #doc>
+      <h2>{{ $t('p_pixel-art-grid.bySizeH') }}</h2>
+      <ul>
+        <li v-for="s in SIZES" :key="s">
+          <NuxtLinkLocale :to="`/arts/size-${s}`">{{ $t('p_easy-pixel-art.labelPixelArt', {label: s.replace('x', '×')}) }}</NuxtLinkLocale>
+        </li>
+      </ul>
+      <p v-html="localHtml($t('p_pixel-art-grid.paper'))"/>
 
-    <h2>{{ $t('p_pixel-art-grid.bySizeH') }}</h2>
-    <p>
-      <template v-for="(s, i) in SIZES" :key="s"><NuxtLinkLocale :to="`/arts/size-${s}`">{{ $t('p_easy-pixel-art.labelPixelArt', {label: s.replace('x', '×')}) }}</NuxtLinkLocale><span v-if="i < SIZES.length - 1" aria-hidden="true"> · </span></template>
-    </p>
-    <p v-html="$t('p_pixel-art-grid.paper')"/>
-
-    <ToolReadme :toc="false">
       <QnA :title="$t('common.questionsAmpAnswers')" :items="faq"/>
-    </ToolReadme>
-  </div>
+    </template>
+  </ToolLayout>
 </template>

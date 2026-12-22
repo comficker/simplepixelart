@@ -136,8 +136,14 @@ function isLowEffort(item: {name?: string, id_string?: string}): boolean {
 // sign: hand-drawn scenes and sprite sheets run past 128px too.
 const FILE_NAME = /^(images?|download|img|dsc|pxl|photo|unnamed|maxresdefault)([\s_-]*(\(\d+\)|\d+))*$|^(screenshot|whatsapp)\b|^[0-9a-f]{16,}$|pinterest/i
 
-function looksLikePhoto(item: {name?: string}): boolean {
-    return FILE_NAME.test((item.name || '').trim())
+// A photo can carry an ordinary name ("Ian"), so its colors decide too:
+// the converter caps a picture at 64, and pieces at that cap are converted
+// pictures, not drawings. color_count comes from the list API; an older
+// API without it leaves this to the name alone.
+const PHOTO_COLORS = 64
+
+function looksLikePhoto(item: {name?: string, color_count?: number | null}): boolean {
+    return FILE_NAME.test((item.name || '').trim()) || (item.color_count ?? 0) >= PHOTO_COLORS
 }
 
 /** Pick `limit` pieces, newest first within each tier: named pieces, then

@@ -80,10 +80,6 @@ onBeforeUnmount(() => clearInterval(timer))
 </script>
 
 <template>
-  <!-- Layers over the whole hero, bottom to top: the piece blurred to a
-       wash of its own colours, the piece itself in its frame (full height,
-       flush right unless staff framed it otherwise), the hero's wash over
-       the copy, then the maker and the dots. -->
   <div
       v-if="current"
       class="hero-show"

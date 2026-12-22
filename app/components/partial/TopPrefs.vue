@@ -52,7 +52,6 @@ const currentLocale = computed(() =>
     <template #menu>
       <div class="file-menu">
         <div class="file-menu-item file-menu-heading">{{ $t('c_TopPrefs.language') }}</div>
-        <!-- switchLocalePath keeps the visitor on the page they are reading. -->
         <button
             v-for="l in localeList"
             :key="l.code"

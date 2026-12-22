@@ -62,8 +62,6 @@ const SECTIONS = [
 <template>
   <aside class="dash-side" :class="{'is-collapsed': collapsed}" :aria-label="$t('c_Sidebar.sidebar')">
     <div class="dash-brand-row">
-      <!-- Just the way home: the collapse toggle sits in the top bar, so a tap
-           on the logo can never land on it. -->
       <NuxtLinkLocale to="/" class="dash-brand" :title="$t('common.home')">
         <span class="dash-brand-tile"><img src="/logo.svg?v=crayon2" :alt="$t('common.simplePixelArt')" width="32" height="32" class="dash-brand-logo"></span>
         <span v-if="!collapsed" class="dash-brand-text">
@@ -107,8 +105,6 @@ const SECTIONS = [
       </section>
     </template>
 
-    <!-- The coloring game is written in English only, so every locale links
-         to the one page. -->
     <section class="dash-group">
       <div class="widget-head"><div class="title dash-label">{{ $t('c_Sidebar.play') }}</div></div>
       <nav class="widget-body dash-nav" :aria-label="$t('c_Sidebar.play')">
@@ -147,7 +143,6 @@ const SECTIONS = [
           <span class="dash-label">{{ $t(l.key) }}</span>
         </a>
       </nav>
-      <PartialDirBadges class="dash-badge"/>
     </section>
 
     <div class="dash-foot">
@@ -312,16 +307,6 @@ const SECTIONS = [
 
 .dash-group:last-of-type {
   border-bottom: 0;
-}
-
-/* Directory badges under the community links; no room for them
-   collapsed. */
-.dash-badge {
-  padding: 0 var(--space-1) var(--space-3);
-}
-
-.dash-side.is-collapsed .dash-badge {
-  display: none;
 }
 
 /* Rows: a muted glyph and label; the current page is a raised card. */

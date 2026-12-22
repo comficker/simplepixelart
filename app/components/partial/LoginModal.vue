@@ -104,8 +104,6 @@ async function submit() {
 
         <div>
           <label class="publish-label" for="login-password">{{ $t('p_settings.password') }}</label>
-          <!-- The eye sits inside the field's box rather than beside it, so
-               the input keeps the full width the other fields have. -->
           <div class="login-reveal">
             <input
                 id="login-password"

@@ -325,8 +325,6 @@ useCustomSeoMeta({
 
 <template>
   <ToolLayout :title="$t('p_upload.upload')" class="up-page">
-    <!-- The same stage as an art page: the piece fills it, centred on the
-         dotted ground, with its controls floating in the corner. -->
     <div class="flat-editor art-editor">
       <div
           class="tm-stage art-stage up-stage"

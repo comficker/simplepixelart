@@ -39,9 +39,6 @@ const pdf = (it: SharedPage) => `${config.public.api}/coloring/files/art-preview
 </script>
 
 <template>
-  <!-- Built only from the app's own chrome: the home page's .screen of
-       Widgets, its .rank-list rows, the admin table, .prose for running
-       text and the onboarding chips. -->
   <div class="topic screen">
     <Widget id="featured" :title="size ? $t('seo.topic.featuredSize', {size}) : $t('seo.topic.featured', {tag})">
       <ol class="rank-list">
@@ -124,7 +121,6 @@ const pdf = (it: SharedPage) => `${config.public.api}/coloring/files/art-preview
 
     <Widget :title="$t('seo.topic.moreH2', {tag: label})" label>
       <nav class="onb-chips" :aria-label="$t('seo.topic.moreH2', {tag: label})">
-        <!-- Related tags only where the head has none (size pages). -->
         <template v-if="size">
           <NuxtLinkLocale v-for="r in related" :key="r.id_string" :to="`/arts/${r.id_string}`" class="onb-chip">{{ r.title }}</NuxtLinkLocale>
         </template>

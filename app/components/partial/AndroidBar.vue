@@ -28,7 +28,6 @@ function close() {
 
 <template>
   <template v-if="show">
-    <!-- Keeps the end of the page clear of the bar. -->
     <div class="android-bar-space" aria-hidden="true"/>
     <aside class="android-bar" :aria-label="$t('c_AndroidApp.title')">
       <img src="/images/google-play.svg" alt="Google Play" width="32" height="32" class="android-bar-logo">
