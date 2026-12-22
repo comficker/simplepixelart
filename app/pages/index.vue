@@ -165,9 +165,9 @@ useHead({
 })
 
 useCustomSeoMeta({
-  // The maker wording belongs to /editor, which already carries it. Leaving it
-  // here too had the two pages competing for the same query while the terms the
-  // home page should own -- simple pixel art, easy pixel art -- went unclaimed.
+  // Easy / simple pixel art lead (the home page's own terms; "easy pixel art"
+  // sat at #4 with 0.4% CTR, GSC 90d to 19/12/2026), then "online". The
+  // maker wording stays in the description only: /editor owns that title.
   title: () => t('seo.home.title'),
   description: () => t('seo.home.description'),
   keywords: () => t('seo.home.keywords'),
@@ -238,7 +238,7 @@ useCustomSeoMeta({
         <div class="page-hero-main">
           <!-- The page's one h1 stays for search engines and screen readers;
                the hero itself is just the way in. -->
-          <h1 class="sr-only">{{ $t('p_index.findPixelArtYouLove') }} {{ $t('p_index.thenMakeYourOwn') }}</h1>
+          <h1 class="sr-only">{{ $te('p_index.h1', locale) ? $t('p_index.h1') : `${$t('p_index.findPixelArtYouLove')} ${$t('p_index.thenMakeYourOwn')}` }}</h1>
           <div class="page-hero-cta">
             <NuxtLinkLocale to="/arts" class="btn primary">
               <span class="icon icon-explore"/><span>{{ $t('p_index.browsePixelArt') }}</span>

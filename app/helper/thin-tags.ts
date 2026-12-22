@@ -441,6 +441,9 @@ export const KEEP_THIN_TAGS = new Set<string>([
 // every locale (nuxt.config) and left out of the tag sitemap.
 export const MERGED_TAGS: Record<string, string> = {
   traveler: 'travel',
+  // "cat pixel art" ranked #12 on the one-piece cat-pixel page while /arts/cat
+  // holds 38 pieces (GSC 90d to 19/12/2026).
+  'cat-pixel': 'cat',
 }
 
 /** A tag named for a canvas size (32x32, 32x32-236, 64px): /arts/size-NxN

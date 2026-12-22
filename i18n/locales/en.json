@@ -1697,7 +1697,7 @@
     "can5": "<strong>Build game assets</strong> — <a href=\"/tilesets/editor\">tilesets</a> and <a href=\"/tilemaps/editor\">tilemaps</a> for Godot, Unity and Phaser.",
     "can6": "<strong>Join the <a href=\"/challenges\">weekly challenge</a></strong> and share what you make.",
     "newToPixelArtLine": "Start with these <a href=\"/easy-pixel-art\">easy pixel art ideas</a> — small grids, three colors — or browse more <a href=\"/ideas\">pixel art ideas</a>, open the <a href=\"/editor\">pixel art maker</a> and make pixel art online for free, or unwind with <a href=\"/color-by-number\">pixel art color by number</a>.",
-    "homeFacts": "Free · Make, share and discover pixel art",
+    "homeFacts": "Free · Easy pixel art ideas and an online maker",
     "newBlankCanvas": "New blank canvas",
     "newCreators": "New creators",
     "newToPixelArt": "New to pixel art?",
@@ -1710,7 +1710,7 @@
     "startDrawing": "Start drawing",
     "pixelArtMaker": "Pixel art maker",
     "startFromAPreset": "Start from a preset —",
-    "strongSimplePixelArtStrongIs": "<strong>Simple Pixel Art</strong> is a free place to find and make simple pixel art, for everyone — hobbyists, game developers, and complete beginners alike. Draw sprites from scratch, turn any photo into pixel art, or remix templates from the community library, then share or download your work. No installation, no account, no learning curve.",
+    "strongSimplePixelArtStrongIs": "<strong>Simple Pixel Art</strong> is a free pixel art website: 4,000+ easy, simple pixel art ideas by size and theme, and an online pixel art maker to draw them, for hobbyists, game developers and complete beginners. Draw sprites from scratch, turn any photo into pixel art, or remix a piece from the community library, then share or download your work. No installation, no account, no learning curve.",
     "thenMakeYourOwn": "then make your own.",
     "topCreators": "Top creators",
     "viewAll": "View all",
@@ -1720,7 +1720,8 @@
     "daysLeft": "1 day left | {count} days left",
     "pixelArtAlt": "Pixel art",
     "popularTags": "Popular tags",
-    "tagArtCount": "1 artwork | {count} artworks"
+    "tagArtCount": "1 artwork | {count} artworks",
+    "h1": "Easy pixel art ideas, and a free online maker to draw your own"
   },
   "p_missions": {
     "aiContentAssistant": "AI content assistant",
@@ -2602,9 +2603,9 @@
   },
   "seo": {
     "size": {
-      "description": "{size} pixel art: {count} designs to copy or color — {by} grid templates that are easy for beginners. Open any of them in the free online editor and remix it.",
-      "title": "{size} Pixel Art: {count} Free Templates",
-      "titleFew": "{size} Pixel Art: Free Grid Templates"
+      "description": "{size} pixel art ideas: {count} easy designs on a {by} grid to copy, color or remix in the free online editor. Beginner friendly, no signup.",
+      "title": "{size} Pixel Art: {count} Easy Ideas & Templates",
+      "titleFew": "{size} Pixel Art: Easy Ideas & Grid Templates"
     },
     "arts": {
       "description": "Browse thousands of free pixel art creations — sprites, 8-bit and 16-bit designs, characters and icons. Remix or download any piece for your project.",
@@ -2636,9 +2637,9 @@
       "title": "AI Pixel Art Generator"
     },
     "home": {
-      "description": "Simple pixel art for everyone. Draw easy pixel art online in your browser, turn photos into pixel art, and browse thousands of free creations. No signup.",
+      "description": "Easy, simple pixel art ideas: 4,000+ free pieces by size and theme. Pick one and draw it in the free online pixel art maker, or start your own. No signup.",
       "keywords": "pixel art, simple pixel art, easy pixel art, pixel art online, free pixel art, make pixel art, pixel art gallery, 8-bit art, retro art",
-      "title": "Pixel Art: 4,000+ Free, Simple & Easy Ideas"
+      "title": "Easy Pixel Art: 4,000+ Simple Ideas, Draw Online"
     },
     "palettes": {
       "description": "Pixel art color palettes for every style — retro 8-bit, pastel, Game Boy and more. Filter by size, sort by popularity and apply one to your art in a click.",
@@ -2683,6 +2684,14 @@
       "size-64x64": {
         "h2": "What 64×64 pixel art is good for",
         "body": "<p>A 64×64 canvas holds 4,096 pixels, enough for a detailed portrait, a small scene, a boss sprite or a piece of fan art with a background. It is the largest grid most people draw by hand pixel by pixel, and it takes hours rather than minutes.</p><p>At this size, plan before you place pixels. Sketch the composition in rough blocks, settle the palette (ten to twenty colors), then refine area by area. Dithering, a checkerboard mix of two colors, helps with gradients in skies and large shadows.</p><p>Open any 64×64 piece above to see how it is built, or start a blank 64×64 canvas in the <a href=\"/editor\">online pixel art maker</a>. You can also turn a photo into a 64×64 starting point with the <a href=\"/converter\">image to pixel art converter</a>.</p>"
+      },
+      "size-13x13": {
+        "h2": "What 13×13 pixel art is good for",
+        "body": "<p>13×13 is an odd grid, so it has a true center pixel. That makes it a favorite for faces, emojis, hearts, coins and anything symmetric: draw the left six columns, mirror them, and the middle column holds the nose, the point of the heart or the shine on a gem. 169 pixels is enough for a readable character head or a small item with an outline, a shadow and one highlight.</p><p>Keep it to three to six colors. Start with the outline, fill the flat color, then add one darker tone on the side away from the light. Many of the pieces above are easy enough to copy square by square on graph paper or in a bead pattern.</p><p>Open any of them in the editor to see how it is built and remix it, or start a blank 13×13 canvas in the <a href=\"/editor\">online pixel art maker</a>.</p>"
+      },
+      "size-20x20": {
+        "h2": "What 20×20 pixel art is good for",
+        "body": "<p>20×20 gives you 400 pixels: room for a character with a face that shows expression, an animal with its shape and markings, or a detailed icon, while still being quick to finish in one sitting. It sits between the tight 16×16 sprite and the roomier 24×24, which makes it a good next step once small grids feel easy.</p><p>Block the silhouette first, then give it a dark outline, one shadow tone and one highlight tone. Six to ten colors is plenty. Because 20 is even, symmetric pieces are drawn as two mirrored halves of ten columns each.</p><p>Every piece above opens in the editor so you can remix it. To start from scratch, open a blank 20×20 canvas in the <a href=\"/editor\">online pixel art maker</a>, then export a PNG.</p>"
       }
     },
     "topic": {
