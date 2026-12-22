@@ -2,28 +2,24 @@
 import type {BrowseMenu} from '~~/server/api/browse-menu.get'
 
 // The top bar's way into the library: popular tags, sizes and colours, each
-// A-Z. Loaded the first time it opens, so no page pays for it up front.
+// A-Z. In the page's HTML from the server and hidden by CSS until it opens,
+// so crawlers can follow the links. The time limit keeps a cold cache from
+// holding up the page; opening the menu then loads the lists.
 const {locale} = useI18n()
-const data = ref<BrowseMenu | null>(null)
-const loading = ref(false)
+const {data, status, refresh} = useFetch<BrowseMenu>('/api/browse-menu', {
+  key: () => `browse-menu-${locale.value}`,
+  query: {lang: locale},
+  timeout: import.meta.server ? 2500 : undefined,
+})
+const loading = computed(() => status.value === 'pending')
 
-async function onOpen() {
-  if (data.value || loading.value) return
-  loading.value = true
-  try {
-    data.value = await $fetch<BrowseMenu>('/api/browse-menu', {query: {lang: locale.value}})
-  } catch {
-    data.value = {tags: [], sizes: [], colors: []}
-  } finally {
-    loading.value = false
-  }
+function onOpen() {
+  if (!data.value && !loading.value) refresh()
 }
-
-watch(locale, () => { data.value = null })
 </script>
 
 <template>
-  <ui-dropdown-menu class="browse-dd" :label="$t('c_Topbar.browse')" @open="onOpen">
+  <ui-dropdown-menu inline class="browse-dd" :label="$t('c_Topbar.browse')" @open="onOpen">
     <button type="button" class="hdr-link browse-btn">
       <span class="icon icon-apps"/>
       <span>{{ $t('c_Topbar.browse') }}</span>

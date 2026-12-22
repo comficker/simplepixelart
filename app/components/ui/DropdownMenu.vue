@@ -22,12 +22,12 @@
       <slot/>
     </div>
 
-    <Teleport v-if="mounted" to="body">
+    <Teleport v-if="mounted || inline" to="body" :disabled="inline">
       <div
           class="dropdown dd-ghost"
           :class="[{ active: open }, effPosition, attrs.class]"
           :style="ghostStyle"
-          @keydown="onKeydown"
+          @keydown.stop="onKeydown"
       >
         <div
             class="dropdown-menu"
@@ -57,6 +57,12 @@ const props = defineProps({
   label: {
     type: String,
     default: '',
+  },
+  // Keeps the menu in place, in the server's HTML, instead of moving it to
+  // <body> after mount: for menus whose links crawlers should see.
+  inline: {
+    type: Boolean,
+    default: false,
   },
 })
 

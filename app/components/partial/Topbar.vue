@@ -120,7 +120,7 @@ useHead({
     >
       <span class="icon" :class="sideCollapsed ? 'icon-sidebar-closed' : 'icon-sidebar-open'"/>
     </button>
-    <PartialBrowseMenu v-if="desktop !== false" class="dash-top-browse"/>
+    <PartialBrowseMenu class="dash-top-browse"/>
     <span v-if="desktop !== false" class="dash-top-sep" aria-hidden="true"/>
     <span v-if="!crumbs.length" class="dash-top-cmdk" aria-hidden="true"/>
     <nav v-else class="dash-crumbs" :aria-label="$t('c_Topbar.breadcrumb')">
