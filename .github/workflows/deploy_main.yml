@@ -59,8 +59,30 @@ jobs:
           rm -rf .output.old
           [ -d .output ] && mv .output .output.old
           mv .output.new .output
+          # Cached HTML and open tabs still point at the last builds' files:
+          # keep each for three days after its build is replaced, or their CSS
+          # and chunks answer 404. build-files.txt names a build's own files.
+          (cd .output/public/_nuxt && find . -type f) > .output/build-files.txt
+          if [ -f .output.old/build-files.txt ]; then
+            (cd .output.old/public/_nuxt && xargs -r touch -c < ../../build-files.txt)
+            find .output.old/public/_nuxt -type f -mtime +3 -delete
+          fi
+          if [ -d .output.old/public/_nuxt ]; then
+            cp -an .output.old/public/_nuxt/. .output/public/_nuxt/ || true
+          fi
           pm2 restart simplepixelart --update-env
           rm -rf .output.old
+          # nginx's HTML microcache would hand Cloudflare the old build once more.
+          for i in $(seq 1 30); do
+            curl -fs -o /dev/null --max-time 5 http://127.0.0.1:4006/privacy && break
+            sleep 2
+          done
+          find /var/cache/nginx/spa -type f -delete
+          # The first home render after a restart fills the shared lists (some
+          # 27 API calls); do it here rather than on a visitor.
+          for p in / /ja /ko; do
+            curl -s -o /dev/null --max-time 30 "http://127.0.0.1:4006$p" || true
+          done
           REMOTE
 
       # The old step ran the build inside an `ssh <<EOF` heredoc, so the exit
