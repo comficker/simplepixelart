@@ -34,7 +34,7 @@ function looksLikePrompt(note: string, rated: boolean) {
   return note.length >= 3 && note.length <= 300 && !/[?？]/.test(note) && !FEEDBACK_WORDS.test(note) && words <= (rated ? 6 : 40)
 }
 function openGenerator() {
-  track('generator_open', {source: 'feedback'})
+  track('generator_open', {placement: 'feedback'})
   open.value = false
   navigateTo(localePath({path: '/generator', query: {prompt: sentPrompt.value, from: 'feedback'}}))
 }

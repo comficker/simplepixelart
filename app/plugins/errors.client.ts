@@ -19,7 +19,7 @@ export default defineNuxtPlugin((nuxtApp) => {
     if (seen.has(message) || sent >= MAX_PER_VISIT) return
     seen.add(message)
     sent++
-    track('app_exception', {message, source, route, fatal, frame: topFrame(err, file), translated: translated()})
+    track('app_exception', {message, placement: source, route, fatal, frame: topFrame(err, file), translated: translated()})
   }
 
   // Where it was thrown, as "/_nuxt/<chunk>.js:<line>:<col>" -- the message

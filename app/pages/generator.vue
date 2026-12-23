@@ -303,7 +303,7 @@ async function generate() {
         },
     )
   } catch (e: any) {
-    track('generate_failed', {source: genSource, reason: failReason(e)})
+    track('generate_failed', {placement: genSource, reason: failReason(e)})
     const s = e?.status ?? e?.response?.status
     const codes = e?.data ?? e?.response?._data
     const code = Array.isArray(codes) ? codes[0] : ''
@@ -320,7 +320,7 @@ async function generate() {
   }
   // The generation is paid for from here on — a failure below is ours, not a refund.
   track('generate', {
-    source: genSource, size: String(size.value), style: style.value, view: view.value,
+    placement: genSource, size: String(size.value), style: style.value, view: view.value,
     reference: reference.value ? (refining.value ? 'art' : 'photo') : 'none',
   })
   if (summary.value) summary.value.balance = res.balance

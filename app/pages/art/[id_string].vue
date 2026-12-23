@@ -316,11 +316,11 @@ const artSlug = computed(() =>
         .toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '') || 'pixel-art')
 
 function onRemixClick() {
-  if (!isOwner.value) track('art_remix', {source: 'art'})
+  if (!isOwner.value) track('art_remix', {placement: 'art'})
 }
 
 const download = (type: string) => {
-  track('export', {format: type, source: 'art'})
+  track('export', {format: type, placement: 'art'})
   let url: string | undefined = ''
   let ext: string = 'png'
   if (type === 'pdf') {
@@ -400,7 +400,7 @@ async function artCanvas(): Promise<HTMLCanvasElement> {
 
 async function downloadPngSize(size: PngSize) {
   if (dlScale.value !== null || !imgOriginal.value) return
-  track('export', {format: 'png', size: size.w, source: 'art'})
+  track('export', {format: 'png', size: size.w, placement: 'art'})
   dlScale.value = size.scale
   try {
     const srcUrl = URL.createObjectURL(await (await fetch(imgOriginal.value)).blob())
@@ -424,7 +424,7 @@ async function downloadPngSize(size: PngSize) {
     URL.revokeObjectURL(outUrl)
   } catch (e) {
     // Falls back to opening the original, but the sized file never came.
-    track('export_failed', {format: 'png', source: 'art', reason: failReason(e), message: failMessage(e)})
+    track('export_failed', {format: 'png', placement: 'art', reason: failReason(e), message: failMessage(e)})
     window.open(imgOriginal.value, '_blank')
   } finally {
     dlScale.value = null

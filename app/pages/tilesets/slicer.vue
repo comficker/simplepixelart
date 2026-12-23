@@ -1354,7 +1354,7 @@ async function createTileset() {
         method: 'POST',
         body: {name: title, meta: {registry: {}, groups: [{id: 'g0', name: 'Tiles', kind: 'group', tiles: []}]}},
       })
-      track('tileset_create', {source: 'slicer'})
+      track('tileset_create', {placement: 'slicer'})
       tilesets.value.unshift({id: c.id, id_string: c.id_string, title: c.name || title})
       selectedTilesetId.value = c.id
     } else {

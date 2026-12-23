@@ -241,7 +241,7 @@ onMounted(async () => {
     redraw()
   } catch (e) {
     console.error(e)
-    track('export_failed', {format: 'png', source: props.source, reason: failReason(e), message: failMessage(e)})
+    track('export_failed', {format: 'png', placement: props.source, reason: failReason(e), message: failMessage(e)})
     toast.error(t('c_PXEditor.exportFailed'))
     emit('close')
   }
@@ -260,7 +260,7 @@ const fileName = computed(() => `${props.slug || 'simplepixelart'}-${s.frame ===
 
 function report(action: string) {
   track('export', {
-    format: 'png', source: props.source, frame: s.frame, bg: s.bg.startsWith('#') ? 'color' : s.bg,
+    format: 'png', placement: props.source, frame: s.frame, bg: s.bg.startsWith('#') ? 'color' : s.bg,
     padding: s.padding, caption: s.caption, credit: s.credit, action,
   })
   emit('exported')
@@ -277,7 +277,7 @@ async function download() {
     report('download')
     emit('close')
   } catch (e) {
-    track('export_failed', {format: 'png', source: props.source, reason: failReason(e), message: failMessage(e)})
+    track('export_failed', {format: 'png', placement: props.source, reason: failReason(e), message: failMessage(e)})
     toast.error(t('c_PXEditor.exportFailed'))
   }
 }
@@ -289,7 +289,7 @@ async function copy() {
     toast.success(t('c_ExportStudio.copied'))
     report('copy')
   } catch (e) {
-    track('export_failed', {format: 'png', source: props.source, reason: failReason(e), message: failMessage(e)})
+    track('export_failed', {format: 'png', placement: props.source, reason: failReason(e), message: failMessage(e)})
     toast.error(t('c_PXEditor.exportFailed'))
   }
 }
@@ -303,7 +303,7 @@ async function share() {
     report('share')
   } catch (e: any) {
     if (e?.name === 'AbortError') return
-    track('export_failed', {format: 'png', source: props.source, reason: failReason(e), message: failMessage(e)})
+    track('export_failed', {format: 'png', placement: props.source, reason: failReason(e), message: failMessage(e)})
     toast.error(t('c_PXEditor.exportFailed'))
   }
 }

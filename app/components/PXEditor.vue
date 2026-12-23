@@ -1648,7 +1648,7 @@ function fitAllBoards() {
 
 function onAddBoard(size: number) {
   store.addBoard(size, size);
-  track('new_canvas', {width: size, height: size, source: 'menu'});
+  track('new_canvas', {width: size, height: size, placement: 'menu'});
   fitAllBoards();
 }
 
@@ -2386,7 +2386,7 @@ function stopDraw() {
     const h = Math.abs(marqueeCur.value.y - marqueeStart.value.y);
     if (w >= MARQUEE_MIN && h >= MARQUEE_MIN) {
       store.addBoard(Math.round(w), Math.round(h), {x: Math.round(x0), y: Math.round(y0)});
-      track('new_canvas', {width: Math.round(w), height: Math.round(h), source: 'draw'});
+      track('new_canvas', {width: Math.round(w), height: Math.round(h), placement: 'draw'});
     } else {
       store.selectNothing();
     }
@@ -4325,7 +4325,7 @@ function exportFile(type: string) {
   a.href = url;
   a.download = `SimplePixelArt.${type}`;
   a.click();
-  track('export', {format: type, source: 'editor'});
+  track('export', {format: type, placement: 'editor'});
   setTimeout(() => URL.revokeObjectURL(url), 1000);
   toast.success(t('c_PXEditor.exportedAs', {type: type.toUpperCase()}))
   afterExport()
@@ -4390,7 +4390,7 @@ function noteStroke(tool: string) {
   const source = importedBoards.has(store.activeBoardId) ? 'import'
       : editorData.value.template ? 'remix'
           : store.isBlank() ? 'blank' : 'existing';
-  track('first_draw', {tool, width: editorData.value.width, height: editorData.value.height, source});
+  track('first_draw', {tool, width: editorData.value.width, height: editorData.value.height, placement: source});
 }
 
 // "brush:40,bucket:3", busiest first, cut at GA's 100-character limit on a
@@ -4435,7 +4435,7 @@ function animationFrames() {
 }
 
 async function exportGif() {
-  track('export', {format: 'gif', source: 'editor'});
+  track('export', {format: 'gif', placement: 'editor'});
   try {
     const {framesToGif} = await import('~/helper/anim-export');
     const cfg = store.bgConfig;
@@ -4458,7 +4458,7 @@ async function exportGif() {
 }
 
 async function exportSpritesheet() {
-  track('export', {format: 'spritesheet', source: 'editor'});
+  track('export', {format: 'spritesheet', placement: 'editor'});
   try {
     const {framesToSpritesheet} = await import('~/helper/anim-export');
     const sheet = framesToSpritesheet(
@@ -4482,7 +4482,7 @@ async function exportSpritesheet() {
 }
 
 async function exportGame() {
-  track('export', {format: 'game', source: 'editor'});
+  track('export', {format: 'game', placement: 'editor'});
   try {
     const {framesToSpritesheet, framesToAsepriteJSON} = await import('~/helper/anim-export');
     const name = editorData.value.name || 'SimplePixelArt';
@@ -4825,7 +4825,7 @@ const boardBlank = computed(() => {
   return store.isBlank()
 })
 function openGenerator() {
-  track('generator_open', {source: 'editor', blank: boardBlank.value})
+  track('generator_open', {placement: 'editor', blank: boardBlank.value})
   navigateTo(localePath({path: '/generator', query: {from: 'editor'}}))
 }
 function dockBrush() {

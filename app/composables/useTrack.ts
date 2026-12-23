@@ -3,6 +3,9 @@
 // a short queue; in dev (no analytics) they go nowhere. Names follow the
 // mobile app's where the action is the same (new_canvas, art_remix), and
 // GA's recommended ones otherwise (login, sign_up).
+// Never name a param `source`, `medium`, `campaign`, `term` or `content`: GA4
+// reads those as the traffic source and overwrites the session's. Where on
+// the site something happened goes in `placement`.
 type TrackParams = Record<string, string | number | boolean | undefined>
 
 let send: ((name: string, params?: TrackParams) => void) | null = null
