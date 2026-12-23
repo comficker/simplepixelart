@@ -26,7 +26,7 @@ onBeforeUnmount(() => clearInterval(poll))
       <div class="consent-inner">
         <div class="consent-text">
           <strong>{{ $t('c_ConsentBanner.weUseCookies') }}</strong>
-          <span> {{ $t('c_ConsentBanner.simplepixelartUsesCookiesForAnalyt') }} <NuxtLinkLocale to="/privacy">{{ $t('common.privacyPolicy') }}</NuxtLinkLocale>.
+          <span> {{ $t('c_ConsentBanner.simplepixelartUsesCookiesForAnalyt') }} <NuxtLinkLocale to="/privacy" target="_blank" rel="noopener">{{ $t('common.privacyPolicy') }}</NuxtLinkLocale>.
           </span>
         </div>
         <div class="consent-actions">

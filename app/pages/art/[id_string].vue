@@ -1105,9 +1105,9 @@ const otherSizes = computed(() => OTHER_SIZES.filter(sz => sz !== `${data.value?
         <p class="art-report">
           <a :href="reportMailto" class="art-report-link">{{ $t('p_art_id_string.report') }}</a>
           <span aria-hidden="true">·</span>
-          <NuxtLinkLocale to="/dmca">{{ $t('common.dmca') }}</NuxtLinkLocale>
+          <NuxtLinkLocale to="/dmca" target="_blank" rel="noopener">{{ $t('common.dmca') }}</NuxtLinkLocale>
           <span aria-hidden="true">·</span>
-          <NuxtLinkLocale to="/guidelines">{{ $t('common.guidelines') }}</NuxtLinkLocale>
+          <NuxtLinkLocale to="/guidelines" target="_blank" rel="noopener">{{ $t('common.guidelines') }}</NuxtLinkLocale>
         </p>
       </Widget>
 

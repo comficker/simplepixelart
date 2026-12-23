@@ -6066,7 +6066,7 @@ watch(
             </div>
             <p v-if="publishStatus === 'public'" class="text-2xs text-muted">
               {{ $t('p_upload.noAiPledge') }}
-              <NuxtLinkLocale to="/guidelines#your-art">{{ $t('common.learnMore') }}</NuxtLinkLocale>
+              <NuxtLinkLocale to="/guidelines#your-art" target="_blank" rel="noopener">{{ $t('common.learnMore') }}</NuxtLinkLocale>
             </p>
             <div v-if="publishStatus === 'public'" class="publish-status-row publish-toggle-row">
               <span class="publish-label">{{ $t('c_PXEditor.offerAsBase') }}</span>

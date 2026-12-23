@@ -86,11 +86,11 @@ const {openSettings} = useConsent()
 
     <div class="tags">
       <div class="item"><NuxtLinkLocale to="/">Home</NuxtLinkLocale></div>
-      <div class="item"><NuxtLinkLocale to="/about">About</NuxtLinkLocale></div>
-      <div class="item"><NuxtLinkLocale to="/terms">Terms of Service</NuxtLinkLocale></div>
-      <div class="item"><NuxtLinkLocale to="/contact">Contact</NuxtLinkLocale></div>
-      <div class="item"><NuxtLinkLocale to="/dmca">DMCA</NuxtLinkLocale></div>
-      <div class="item"><NuxtLinkLocale to="/guidelines">Community Guidelines</NuxtLinkLocale></div>
+      <div class="item"><NuxtLinkLocale to="/about" target="_blank" rel="noopener">About</NuxtLinkLocale></div>
+      <div class="item"><NuxtLinkLocale to="/terms" target="_blank" rel="noopener">Terms of Service</NuxtLinkLocale></div>
+      <div class="item"><NuxtLinkLocale to="/contact" target="_blank" rel="noopener">Contact</NuxtLinkLocale></div>
+      <div class="item"><NuxtLinkLocale to="/dmca" target="_blank" rel="noopener">DMCA</NuxtLinkLocale></div>
+      <div class="item"><NuxtLinkLocale to="/guidelines" target="_blank" rel="noopener">Community Guidelines</NuxtLinkLocale></div>
     </div>
   </div>
 </template>

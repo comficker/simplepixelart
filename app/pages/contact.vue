@@ -22,11 +22,11 @@ useCustomSeoMeta({
     <p class="page-meta" v-html="$t('p_contact.typicalResponseWithin3BusinessDays')"/>
 
     <h2>{{ $t('p_contact.copyrightDmca') }}</h2>
-    <p>{{ $t('p_contact.ifYourCopyrightedWorkWasPublished') }} <NuxtLinkLocale to="/dmca">{{ $t('p_contact.dmcaPolicy') }}</NuxtLinkLocale>.</p>
+    <p>{{ $t('p_contact.ifYourCopyrightedWorkWasPublished') }} <NuxtLinkLocale to="/dmca" target="_blank" rel="noopener">{{ $t('p_contact.dmcaPolicy') }}</NuxtLinkLocale>.</p>
     <p><a href="mailto:comficker@gmail.com?subject=DMCA%20Takedown%20Request">comficker@gmail.com</a></p>
 
     <h2>{{ $t('p_contact.reportAbuse') }}</h2>
-    <p>{{ $t('p_contact.contentThatViolatesOur') }} <NuxtLinkLocale to="/guidelines">{{ $t('p_contact.communityGuidelines') }}</NuxtLinkLocale> {{ $t('p_contact.illegalHatefulHarassingOrSexuallyE') }}</p>
+    <p>{{ $t('p_contact.contentThatViolatesOur') }} <NuxtLinkLocale to="/guidelines" target="_blank" rel="noopener">{{ $t('p_contact.communityGuidelines') }}</NuxtLinkLocale> {{ $t('p_contact.illegalHatefulHarassingOrSexuallyE') }}</p>
     <p><a href="mailto:comficker@gmail.com?subject=Abuse%20Report">comficker@gmail.com</a></p>
     <p class="page-meta" v-html="$t('p_contact.includeTheArtworkUrlAndA')"/>
 
@@ -40,11 +40,11 @@ useCustomSeoMeta({
 
     <div class="tags">
       <div class="item"><NuxtLinkLocale to="/">{{ $t('common.home') }}</NuxtLinkLocale></div>
-      <div class="item"><NuxtLinkLocale to="/about">{{ $t('p_contact.about') }}</NuxtLinkLocale></div>
-      <div class="item"><NuxtLinkLocale to="/privacy">{{ $t('common.privacyPolicy') }}</NuxtLinkLocale></div>
-      <div class="item"><NuxtLinkLocale to="/terms">{{ $t('p_contact.termsOfService') }}</NuxtLinkLocale></div>
-      <div class="item"><NuxtLinkLocale to="/dmca">{{ $t('common.dmca') }}</NuxtLinkLocale></div>
-      <div class="item"><NuxtLinkLocale to="/guidelines">{{ $t('p_contact.communityGuidelines') }}</NuxtLinkLocale></div>
+      <div class="item"><NuxtLinkLocale to="/about" target="_blank" rel="noopener">{{ $t('p_contact.about') }}</NuxtLinkLocale></div>
+      <div class="item"><NuxtLinkLocale to="/privacy" target="_blank" rel="noopener">{{ $t('common.privacyPolicy') }}</NuxtLinkLocale></div>
+      <div class="item"><NuxtLinkLocale to="/terms" target="_blank" rel="noopener">{{ $t('p_contact.termsOfService') }}</NuxtLinkLocale></div>
+      <div class="item"><NuxtLinkLocale to="/dmca" target="_blank" rel="noopener">{{ $t('common.dmca') }}</NuxtLinkLocale></div>
+      <div class="item"><NuxtLinkLocale to="/guidelines" target="_blank" rel="noopener">{{ $t('p_contact.communityGuidelines') }}</NuxtLinkLocale></div>
     </div>
   </div>
 </template>

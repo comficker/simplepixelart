@@ -88,6 +88,9 @@ function computeStorage() {
   }
 }
 
+// Info pages open in a new tab, so a drawing in progress stays where it is.
+const openInfo = (path: string) => window.open(localePath(path), '_blank', 'noopener')
+
 const baseCommands = computed<Cmd[]>(() => [
   // Six of these used to exist twice -- "PX Editor" and "New pixel art" both
   // went to /editor, and so on for the converter, generator, slicer, tileset
@@ -109,12 +112,12 @@ const baseCommands = computed<Cmd[]>(() => [
   { id: 'create:slice', label: t('c_CommandPalette.sliceATileset'), icon: 'icon-select', group: 'Create', keywords: 'tileset slicer spritesheet sheet spritesheet cut sprites tiles', run: () => router.push(localePath('/tilesets/slicer')) },
   { id: 'create:palette', label: t('c_CommandPalette.extractAPalette'), icon: 'icon-image', hint: t('c_CommandPalette.fromImage'), group: 'Create', keywords: 'color palette from image extract', run: () => router.push(localePath('/palettes/color-palette-from-image')) },
   { id: 'play:coloring', label: t('nav.coloring'), icon: 'icon-brush', hint: t('c_CommandPalette.colorByNumberHint'), group: 'Play', keywords: 'color by number coloring paint by number game relax', run: () => router.push('/color-by-number') },
-  { id: 'help:guide', label: t('c_CommandPalette.guidelines'), icon: 'icon-flag', group: 'Help', keywords: 'community rules', run: () => router.push(localePath('/guidelines')) },
-  { id: 'help:about', label: t('c_CommandPalette.aboutSimplepixelart'), icon: 'icon-explore', group: 'Help', keywords: 'info mission', run: () => router.push(localePath('/about')) },
-  { id: 'help:contact', label: t('c_CommandPalette.contact'), icon: 'icon-at', group: 'Help', keywords: 'email support help', run: () => router.push(localePath('/contact')) },
-  { id: 'help:privacy', label: t('c_CommandPalette.privacyPolicy'), icon: 'icon-eye-cross', group: 'Help', keywords: 'privacy data gdpr cookies', run: () => router.push(localePath('/privacy')) },
-  { id: 'help:terms', label: t('c_CommandPalette.termsOfService'), icon: 'icon-file', group: 'Help', keywords: 'terms tos legal', run: () => router.push(localePath('/terms')) },
-  { id: 'help:dmca', label: t('c_CommandPalette.dmca'), icon: 'icon-flag', group: 'Help', keywords: 'copyright takedown report', run: () => router.push(localePath('/dmca')) },
+  { id: 'help:guide', label: t('c_CommandPalette.guidelines'), icon: 'icon-flag', group: 'Help', keywords: 'community rules', run: () => openInfo('/guidelines') },
+  { id: 'help:about', label: t('c_CommandPalette.aboutSimplepixelart'), icon: 'icon-explore', group: 'Help', keywords: 'info mission', run: () => openInfo('/about') },
+  { id: 'help:contact', label: t('c_CommandPalette.contact'), icon: 'icon-at', group: 'Help', keywords: 'email support help', run: () => openInfo('/contact') },
+  { id: 'help:privacy', label: t('c_CommandPalette.privacyPolicy'), icon: 'icon-eye-cross', group: 'Help', keywords: 'privacy data gdpr cookies', run: () => openInfo('/privacy') },
+  { id: 'help:terms', label: t('c_CommandPalette.termsOfService'), icon: 'icon-file', group: 'Help', keywords: 'terms tos legal', run: () => openInfo('/terms') },
+  { id: 'help:dmca', label: t('c_CommandPalette.dmca'), icon: 'icon-flag', group: 'Help', keywords: 'copyright takedown report', run: () => openInfo('/dmca') },
   { id: 'help:github', label: t('c_CommandPalette.githubRepository'), icon: 'icon-link', hint: t('c_CommandPalette.openSource'), group: 'Help', keywords: 'github source code open source star contribute repo', run: () => window.open('https://github.com/comficker/simplepixelart', '_blank', 'noopener') },
   { id: 'help:feedback', label: t('c_Feedback.title'), icon: 'icon-chat', group: 'Help', keywords: 'feedback suggestion idea problem hard easy rate opinion', run: () => openFeedback('command') },
   { id: 'help:issues', label: t('c_CommandPalette.reportAnIssue'), icon: 'icon-flag', hint: t('c_CommandPalette.githubIssues'), group: 'Help', keywords: 'bug report feature request issue github feedback', run: () => window.open('https://github.com/comficker/simplepixelart/issues', '_blank', 'noopener') },

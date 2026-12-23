@@ -25,12 +25,12 @@ const askAi = computed(() => {
     <nav class="footer-links" :aria-label="$t('c_FooterBar.footer')">
       <NuxtLink to="/learn/how-to-make-pixel-art">{{ $t('c_FooterBar.tutorial') }}</NuxtLink>
       <NuxtLinkLocale to="/compare">{{ $t('c_FooterBar.compare') }}</NuxtLinkLocale>
-      <NuxtLinkLocale to="/contact">{{ $t('c_FooterBar.contact') }}</NuxtLinkLocale>
+      <NuxtLinkLocale to="/contact" target="_blank" rel="noopener">{{ $t('c_FooterBar.contact') }}</NuxtLinkLocale>
       <span class="footer-sep" aria-hidden="true"/>
-      <NuxtLinkLocale to="/guidelines">{{ $t('common.guidelines') }}</NuxtLinkLocale>
-      <NuxtLinkLocale to="/privacy">{{ $t('c_FooterBar.privacy') }}</NuxtLinkLocale>
-      <NuxtLinkLocale to="/terms">{{ $t('c_FooterBar.terms') }}</NuxtLinkLocale>
-      <NuxtLinkLocale to="/dmca">{{ $t('common.dmca') }}</NuxtLinkLocale>
+      <NuxtLinkLocale to="/guidelines" target="_blank" rel="noopener">{{ $t('common.guidelines') }}</NuxtLinkLocale>
+      <NuxtLinkLocale to="/privacy" target="_blank" rel="noopener">{{ $t('c_FooterBar.privacy') }}</NuxtLinkLocale>
+      <NuxtLinkLocale to="/terms" target="_blank" rel="noopener">{{ $t('c_FooterBar.terms') }}</NuxtLinkLocale>
+      <NuxtLinkLocale to="/dmca" target="_blank" rel="noopener">{{ $t('common.dmca') }}</NuxtLinkLocale>
     </nav>
     <div class="footer-end">
       <div class="footer-ai">
