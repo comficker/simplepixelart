@@ -266,16 +266,19 @@ const flatItems = computed(() => groupedBlocks.value.flatMap(b => b.items.map(i 
 
 watch(query, () => { selected.value = 0 })
 
-function openPalette() {
-  cmdk.show()
+// The component stays mounted between openings and is opened from several
+// places, so the reset follows `open` itself: every opening starts empty and
+// ready to type.
+watch(open, (isOpen) => {
+  if (!isOpen) return
   view.value = 'root'
   query.value = ''
   selected.value = 0
   computeStorage()
-  if (window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
-    nextTick(() => inputEl.value?.focus())
-  }
-}
+}, { immediate: true })
+// Focus when the input itself appears: on the first opening that is well after
+// `open` turned true, because the component is still loading.
+watch(inputEl, el => el?.focus())
 
 function closePalette() {
   cmdk.hide()
@@ -332,12 +335,6 @@ function onKey(e: KeyboardEvent) {
   else if (e.key === 'ArrowUp') { e.preventDefault(); move(-1) }
   else if (e.key === 'Enter') { e.preventDefault(); activate() }
 }
-
-defineExpose({ open: openPalette, close: closePalette })
-
-// Mounted because someone asked for it, so run the opening routine now: the
-// keystroke that loaded this component already happened.
-onMounted(() => { if (open.value) openPalette() })
 </script>
 
 <template>
