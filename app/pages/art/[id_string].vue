@@ -10,6 +10,12 @@ import {toast} from "vue-sonner";
 
 const route = useRoute();
 const router = useRouter();
+
+// Swatches are buttons, not links: crawlers followed every color of every art
+// into /arts/color-*, which is noindex (~95K excluded URLs in Search Console).
+function openColor(hex: string) {
+  router.push(localePath(`/arts/color-${hex.toUpperCase().replace('#', '')}`))
+}
 const config = useRuntimeConfig()
 const auth = useAuthStore()
 const {t, locale} = useI18n()
@@ -1039,17 +1045,17 @@ const otherSizes = computed(() => OTHER_SIZES.filter(sz => sz !== `${data.value?
     </Widget>
     <Widget :title="$t('common.palette')">
       <div class="art-palette">
-        <NuxtLinkLocale
+        <button
             v-for="item in data.colors" :key="item"
+            type="button"
             class="art-swatch"
-            :to="`/arts/color-${item.toUpperCase().replace('#', '')}`"
-            rel="nofollow"
             :style="{'--swatch': item}"
             :title="$t('p_art_id_string.colorXFindSimilar', {x: item.toUpperCase()})"
+            @click="openColor(item)"
         >
           <span class="art-swatch-color"/>
           <span class="art-swatch-hex">{{ item.toUpperCase() }}</span>
-        </NuxtLinkLocale>
+        </button>
       </div>
       <p class="art-palette-links">
         <NuxtLinkLocale v-if="data?.palette_slug" :to="`/palettes/${data.palette_slug}`">
