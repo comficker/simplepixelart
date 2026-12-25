@@ -69,6 +69,9 @@ export default defineNuxtConfig({
             // (Lighthouse: 47 resources with no cache lifetime).
             '/fonts/**': {headers: {'cache-control': 'public, max-age=2592000, stale-while-revalidate=604800'}},
             '/images/**': {headers: {'cache-control': 'public, max-age=604800, stale-while-revalidate=604800'}},
+            // Always asked for anew, or a fix would wait behind Cloudflare.
+            '/windows-sw.js': {headers: {'cache-control': 'no-cache'}},
+            '/windows-app-files.json': {headers: {'cache-control': 'no-cache'}},
             '/logo.svg': {headers: {'cache-control': 'public, max-age=604800'}},
             '/icons/**': {headers: {'cache-control': 'public, max-age=604800, stale-while-revalidate=604800'}},
             // Old color-tool slugs → keyword-rich slugs (permanent 301).
@@ -132,6 +135,8 @@ export default defineNuxtConfig({
             // swaps it in the browser for testing.
             iconSet: process.env.NUXT_PUBLIC_ICON_SET || 'mdi',
             adsEnabled,
+            // The Windows app opening offline (public/windows-sw.js).
+            windowsOffline: 'true',
             firebase: {
                 apiKey: "AIzaSyCF1i7uBqd1OEeJEYfLAVgrs9XlKhLk8tQ",
                 authDomain: "simplepixelart-78b18.firebaseapp.com",
