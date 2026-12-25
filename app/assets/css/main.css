@@ -1058,7 +1058,7 @@ footer {
     white-space: nowrap;
 }
 
-.adm-table tbody tr:hover > td { background: var(--secondary); }
+.adm-table tbody tr:hover > td { background: var(--surface-2); }
 .adm-table .is-num { text-align: right; }
 
 .adm-link { color: var(--foreground); font-weight: 600; }
