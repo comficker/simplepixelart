@@ -14,6 +14,12 @@ import {loadWorkspaceFull, saveWorkspaceFull, clearWorkspaceFull} from "~/helper
 import {autoErase, autoPaint, autoReflow, cellOf, gridOf, originOf, type AutoLayer, type BrushGrid, type BrushSet} from "~/helper/tileBrush";
 import {toast} from "vue-sonner";
 
+/** What the server answered to a save, and the id the piece had before it. */
+export type CloudSave = { piece: string, result: Pick<SharedPage, 'id' | 'id_string' | 'status' | 'updated'> | null }
+/** What a window of the editor leaves to the next one (useEditorHandover):
+ *  work the cloud has not got, and a piece whose upload is still under way. */
+export type Debt = { unsaved: boolean, uploading: string | null }
+
 export const useEditor = defineStore('editor', () => {
     const auth = useAuthStore()
     // Captured at setup: toasts below fire after awaits, outside the Nuxt context.
@@ -1440,11 +1446,131 @@ export const useEditor = defineStore('editor', () => {
     // the other half: a cloud save that went through after failing.
     let lastCloudFailure = ''
 
+    /** Gives a piece the id and timestamps the server answered with, wherever
+     *  this window holds it: `target` may no longer be the open copy. */
+    function applyCloudSave({piece, result}: CloudSave, target?: EditorData) {
+        if (!result) return
+        const key = String(result.id)
+        const promoted = boards.value.find(b => b.id === piece)
+        const isOpen = String(editorData.value.id) === piece
+        const copies = [target, isOpen ? editorData.value : null, promoted?.data].filter(Boolean) as EditorData[]
+        for (const d of copies) {
+            d.id = result.id
+            d.id_string = result.id_string
+            d.status = result.status
+            d.updated = result.updated
+        }
+        if (key === piece) return
+        ;(isOpen ? history.value : promoted?.history ?? []).forEach(item => {
+            item.id = result.id
+        })
+        if (promoted) {
+            promoted.id = key
+            boardRenumbered.value = {from: piece, to: key}
+            if (activeBoardId.value === piece) activeBoardId.value = key
+            boardsRev.value++
+            saveWorkspaceLayout()
+        }
+        // The storage belongs to the other window now; it is told as well.
+        if (suspended.value || !localWS.value[piece]) return
+        localWS.value[key] = Object.assign(localWS.value[piece], {id: result.id, id_string: result.id_string})
+        delete localWS.value[piece]
+        try {
+            localStorage.setItem('workspaces', JSON.stringify(localWS.value))
+            if (localStorage.getItem('workspace_current') === piece) localStorage.setItem('workspace_current', key)
+        } catch (e) {
+            console.warn('Failed to prune promoted local workspace:', e)
+        }
+    }
+
+    function save2Local(target: EditorData) {
+        // Signed in but the API cannot be reached: still their own piece, so
+        // it keeps its public or private state.
+        const forcePrivate = !auth.isLogged && !auth.hasSession
+        if (forcePrivate) target.is_public = false
+        const snapshot = cloneDeep(toRaw(target))
+        if (forcePrivate) snapshot.is_public = false
+        localWS.value[target.id.toString()] = snapshot
+        let saved = false
+        try { saved = setWorkspaces(localWS.value, target.id.toString()) } catch (e) {
+            reportSaveFailure('local', failReason(e))
+            return
+        }
+        if (!saved) {
+            // A guest's only copy is this one: say so once, with the way out.
+            // Signed in, the cloud has it and this is only a spare.
+            if (!auth.isLogged && !reportedSaveFailures.has('local:storage_full')) {
+                toast.error($i18n.t('c_PXEditor.storageFull'), {duration: 15000})
+            }
+            reportSaveFailure('local', 'storage_full')
+        }
+    }
+
+    // One window of the editor passing the workspace to another.
+    let saving: string | null = null
+    let handovers = 0
+    // Another window is still uploading this piece: a save from here would
+    // race it, or store the piece twice while it has no id yet.
+    let uploadingElsewhere: string | null = null
+    let owedToCloud = false
+    let settleTimer: ReturnType<typeof setTimeout> | null = null
+    let settledHook: ((save: CloudSave) => void) | null = null
+    const onSettled = (hook: typeof settledHook) => { settledHook = hook }
+
+    /** Writes the open piece and the workspace to this device, now. */
+    function keepLocal(): Debt {
+        const unsaved = savePending || resaveQueued || owedToCloud || !!cloudRetryTimer
+        if (unsaved || saving) {
+            save2Local(editorData.value)
+            localStorage.setItem('workspace_current', editorData.value.id.toString())
+            saveWorkspaceLayout()
+        }
+        return {unsaved, uploading: saving ?? uploadingElsewhere}
+    }
+
+    /** Stops this window's saves. An upload under way still finishes, and
+     *  `onSettled` passes its answer on. */
+    function handOver(): Debt {
+        const debt = keepLocal()
+        handovers++
+        if (saveTimer) clearTimeout(saveTimer)
+        if (cloudRetryTimer) clearTimeout(cloudRetryTimer)
+        if (settleTimer) clearTimeout(settleTimer)
+        saveTimer = cloudRetryTimer = settleTimer = null
+        savePending = resaveQueued = owedToCloud = false
+        uploadingElsewhere = null
+        return debt
+    }
+
+    function takeOver(debt: Debt | null) {
+        if (!debt || !auth.isLogged) return
+        // Its own upload from before: saves queue behind it as always.
+        if (debt.uploading && !saveInFlight) {
+            const piece = uploadingElsewhere = debt.uploading
+            settleTimer = setTimeout(() => settle({piece, result: null}), 30000)
+        }
+        if (debt.unsaved) save()
+    }
+
+    /** The other window's upload ended. */
+    function settle(cloudSave: CloudSave) {
+        if (uploadingElsewhere !== cloudSave.piece) return
+        uploadingElsewhere = null
+        if (settleTimer) clearTimeout(settleTimer)
+        settleTimer = null
+        applyCloudSave(cloudSave)
+        if (owedToCloud || !cloudSave.result) save()
+        owedToCloud = false
+    }
+
     async function performSave() {
         // The board this save is for. The requests below take a while, and
         // the user can open another board meanwhile; writing the answer to
         // whatever is open by then gave that board this one's id and slug.
         const target = editorData.value
+        const piece = String(target.id)
+        const turn = handovers
+        let result: CloudSave['result'] = null
 
         async function save2Cloud() {
             const ed = toRaw(target)
@@ -1479,36 +1605,13 @@ export const useEditor = defineStore('editor', () => {
                 throw Object.assign(new Error('ART_TOO_LARGE'), {data: ['ART_TOO_LARGE']})
             }
             async function createCloud() {
-                const oldLocalKey = target.id.toString()
-                const result = await useNativeFetch<SharedPage>(`/coloring/shared-pages/`, {
+                result = await useNativeFetch<SharedPage>(`/coloring/shared-pages/`, {
                     method: 'POST',
                     query: {lite: 1},
                     body: {...payload, tags: ed.tags || [], id_string: ''}
                 })
                 savedTags.set(String(result.id), tagsKey)
-                target.id = result.id
-                target.id_string = result.id_string
-                target.status = result.status
-                target.updated = result.updated
-                const promoted = boards.value.find(b => b.id === oldLocalKey)
-                ;(editorData.value === target ? history.value : promoted?.history ?? []).forEach(item => {
-                    item.id = result.id
-                })
-                if (promoted) {
-                    promoted.id = result.id.toString()
-                    boardRenumbered.value = {from: oldLocalKey, to: promoted.id}
-                    if (activeBoardId.value === oldLocalKey) activeBoardId.value = promoted.id
-                    boardsRev.value++
-                    saveWorkspaceLayout()
-                }
-                if (localWS.value[oldLocalKey]) {
-                    delete localWS.value[oldLocalKey]
-                    try {
-                        localStorage.setItem('workspaces', JSON.stringify(localWS.value))
-                    } catch (e) {
-                        console.warn('Failed to prune promoted local workspace:', e)
-                    }
-                }
+                applyCloudSave({piece, result}, target)
             }
 
             const existsOnServer = typeof target.id === 'number' && !!target.id_string
@@ -1522,15 +1625,13 @@ export const useEditor = defineStore('editor', () => {
             }
             try {
                 const id = String(target.id)
-                const result = await useNativeFetch<SharedPage>(`/coloring/shared-pages/${id}/`, {
+                result = await useNativeFetch<SharedPage>(`/coloring/shared-pages/${id}/`, {
                     method: 'PUT',
                     query: {lite: 1},
                     body: savedTags.get(id) === tagsKey ? payload : {...payload, tags: ed.tags || []},
                 })
                 savedTags.set(id, tagsKey)
-                target.updated = result.updated
-                target.id_string = result.id_string
-                target.status = result.status
+                applyCloudSave({piece, result}, target)
             } catch (e: any) {
                 const code = e?.statusCode ?? e?.response?.status
                 if (code !== 404) throw e
@@ -1539,28 +1640,11 @@ export const useEditor = defineStore('editor', () => {
             }
         }
 
-        function save2Local(forcePrivate = true) {
-            if (forcePrivate) target.is_public = false
-            const snapshot = cloneDeep(toRaw(target))
-            if (forcePrivate) snapshot.is_public = false
-            localWS.value[target.id.toString()] = snapshot
-            let saved = false
-            try { saved = setWorkspaces(localWS.value, target.id.toString()) } catch (e) {
-                reportSaveFailure('local', failReason(e))
-                return
-            }
-            if (!saved) {
-                // A guest's only copy is this one: say so once, with the way out.
-                // Signed in, the cloud has it and this is only a spare.
-                if (!auth.isLogged && !reportedSaveFailures.has('local:storage_full')) {
-                    toast.error($i18n.t('c_PXEditor.storageFull'), {duration: 15000})
-                }
-                reportSaveFailure('local', 'storage_full')
-            }
-        }
-
         saveError.value = ''
-        if (auth.isLogged) {
+        if (auth.isLogged && uploadingElsewhere === piece) {
+            owedToCloud = true
+        } else if (auth.isLogged) {
+            saving = piece
             try {
                 await save2Cloud();
                 if (lastCloudFailure) {
@@ -1580,16 +1664,19 @@ export const useEditor = defineStore('editor', () => {
                     }
                 } else if (!cloudRetries) toast.error($i18n.t('c_PXEditor.cloudSaveFailed'))
                 reportSaveFailure('cloud', saveError.value, e)
-                scheduleCloudRetry(saveError.value)
+                if (turn === handovers) scheduleCloudRetry(saveError.value)
+            } finally {
+                saving = null
             }
-            // The cloud took a while, and the workspace changed hands meanwhile.
-            if (suspended.value) return
-            save2Local(false)
-        } else {
-            // Signed in but the API cannot be reached: still their own piece,
-            // so it keeps its public or private state.
-            save2Local(!auth.hasSession)
+            // The workspace changed hands meanwhile: this copy was stored then,
+            // and may be old by now, even if this window has it back.
+            if (turn !== handovers) {
+                settledHook?.({piece, result})
+                if (!result && !suspended.value) save()
+                return
+            }
         }
+        save2Local(target)
         markHasWork()
         try { localTs.syncEditedArt(toRaw(target)) } catch (e) {  }
         const wsId = target.id.toString()
@@ -3052,6 +3139,11 @@ export const useEditor = defineStore('editor', () => {
         removeBoard,
         saveWorkspaceLayout,
         suspended,
+        keepLocal,
+        handOver,
+        takeOver,
+        settle,
+        onSettled,
         currentTool,
         brushSize,
         setBrushSize,
