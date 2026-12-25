@@ -210,7 +210,12 @@ export const useEditor = defineStore('editor', () => {
         return { id: String(b.id), x: b.x, y: b.y, bg: data?.meta?.bg ?? null, iso: data?.meta?.iso ?? null }
     }
 
+    // Another window of the editor is in use (useEditorHandover): what this
+    // one holds may be old, so it must not write it.
+    const suspended = ref(false)
+
     function saveWorkspaceLayout() {
+        if (suspended.value) return
         try {
             localStorage.setItem('workspace_layout', JSON.stringify({
                 boards: boards.value.map(boardLayoutEntry),
@@ -1577,6 +1582,8 @@ export const useEditor = defineStore('editor', () => {
                 reportSaveFailure('cloud', saveError.value, e)
                 scheduleCloudRetry(saveError.value)
             }
+            // The cloud took a while, and the workspace changed hands meanwhile.
+            if (suspended.value) return
             save2Local(false)
         } else {
             save2Local()
@@ -1594,6 +1601,7 @@ export const useEditor = defineStore('editor', () => {
     function persistHistories(wsId: string) {
         const run = () => {
             histIdleId = null
+            if (suspended.value) return
             try {
                 const one = JSON.stringify(history.value[historyIndex.value] ?? null)
                 if (one.length > HISTORY_BUDGET) {
@@ -1651,6 +1659,7 @@ export const useEditor = defineStore('editor', () => {
     }
 
     async function saveNow(): Promise<void> {
+        if (suspended.value) return
         if (saveInFlight) {
             resaveQueued = true
             return saveInFlight
@@ -1669,6 +1678,7 @@ export const useEditor = defineStore('editor', () => {
     let savePending = false
     let saveTimer: ReturnType<typeof setTimeout> | null = null
     function save() {
+        if (suspended.value) return
         savePending = true
         // A fresh edit starts a fresh run of retries (and its one toast).
         cloudRetries = 0
@@ -3039,6 +3049,7 @@ export const useEditor = defineStore('editor', () => {
         moveBoard,
         removeBoard,
         saveWorkspaceLayout,
+        suspended,
         currentTool,
         brushSize,
         setBrushSize,

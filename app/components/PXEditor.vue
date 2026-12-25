@@ -1889,6 +1889,8 @@ if (typeof window !== 'undefined' && !isWindowsApp()) {
 const isFullscreen = computed(() => fsMode.value !== 'off');
 // Set after mount: the server renders the same page for the site and the app.
 const inApp = ref(false);
+const handover = useEditorHandover();
+watch(handover.busy, (busy) => { document.body.inert = busy; });
 onMounted(() => { inApp.value = isWindowsApp(); });
 
 const editorBoot = useEditorBoot();
@@ -4676,6 +4678,7 @@ onMounted(async () => {
     } catch {  }
   }
   setupKeyListeners()
+  handover.start()
   // Board bands are drawn with the pixel face: draw again once it is in.
   if (props.k3) document.fonts?.load(K3_BAND_FONT).then(() => { k3NameCache.clear(); scheduleDraw() }).catch(() => {})
 

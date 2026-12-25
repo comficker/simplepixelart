@@ -30,6 +30,10 @@ function idbGet(): Promise<any | null> {
   }))
 }
 
+// The last write, for a caller that must know it has landed.
+let lastWrite: Promise<unknown> = Promise.resolve()
+export const workspaceWritten = () => lastWrite.catch(() => {})
+
 function idbPut(val: any): Promise<void> {
   return openDb().then(db => new Promise((resolve, reject) => {
     const tx = db.transaction(STORE, 'readwrite')
@@ -71,7 +75,13 @@ export async function loadWorkspaceFull(): Promise<any | null> {
   }
 }
 
-export async function saveWorkspaceFull(payload: any): Promise<void> {
+export function saveWorkspaceFull(payload: any): Promise<void> {
+  const write = writeWorkspaceFull(payload)
+  lastWrite = write
+  return write
+}
+
+async function writeWorkspaceFull(payload: any): Promise<void> {
   if (!hasIdb()) {
     try { localStorage.setItem(KEY, JSON.stringify(payload)) } catch {  }
     return
@@ -80,7 +90,13 @@ export async function saveWorkspaceFull(payload: any): Promise<void> {
   try { localStorage.removeItem(KEY) } catch {  }
 }
 
-export async function clearWorkspaceFull(): Promise<void> {
+export function clearWorkspaceFull(): Promise<void> {
+  const write = removeWorkspaceFull()
+  lastWrite = write
+  return write
+}
+
+async function removeWorkspaceFull(): Promise<void> {
   try { localStorage.removeItem(KEY) } catch {  }
   if (hasIdb()) { try { await idbDelete() } catch {  } }
 }
