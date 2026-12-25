@@ -27,15 +27,7 @@ onMounted(async () => {
   authToken.value = access
   authTokenRefresh.value = refresh
 
-  let retry = 0
-  while (true) {
-    const ok = await auth.fetchInfo()
-    if (ok || retry >= 2) break
-    if (!ok && authTokenRefresh.value) {
-      await auth.refreshToken(retry)
-    }
-    retry++
-  }
+  await auth.restore()
 
   if (auth.isLogged) {
     track('login', {method: 'google'})

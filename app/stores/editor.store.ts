@@ -1586,7 +1586,9 @@ export const useEditor = defineStore('editor', () => {
             if (suspended.value) return
             save2Local(false)
         } else {
-            save2Local()
+            // Signed in but the API cannot be reached: still their own piece,
+            // so it keeps its public or private state.
+            save2Local(!auth.hasSession)
         }
         markHasWork()
         try { localTs.syncEditedArt(toRaw(target)) } catch (e) {  }

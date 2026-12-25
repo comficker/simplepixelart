@@ -5,12 +5,15 @@ import {clearWorkspaceFull} from "~/helper/workspaceSnapshot";
 import type {User} from "~/types";
 
 export const useAuthStore = defineStore('auth', () => {
+    const nuxtApp = useNuxtApp()
     const route = useRoute()
     const authToken = useStatefulCookie('auth_token')
     const authTokenRefresh = useStatefulCookie('auth_token_refresh')
     const logged = ref<User | null>(null)
 
     const isLogged = computed(() => !!logged.value)
+    /** Has tokens: signed in, or would be if the API could be reached. */
+    const hasSession = computed(() => !!(authToken.value || authTokenRefresh.value))
 
     const resetCookie = () => {
         authToken.value = ""
@@ -35,22 +38,38 @@ export const useAuthStore = defineStore('auth', () => {
         }
     }
 
-    const refreshToken = async (retry = 0) => {
-        if (authTokenRefresh.value && retry == 0) {
+    // The API said no, as opposed to not being reached: offline, a timeout
+    // and a 5xx say nothing about the token and must not sign anyone out.
+    const refused = (e: any) => [400, 401, 403].includes(e?.statusCode ?? e?.response?.status)
+
+    /** `false` when the refresh token was refused, `undefined` when the API
+     *  could not be asked. */
+    const refreshToken = async () => {
+        try {
             const res = await useNativeFetch<{ refresh?: string, access: string }>("/auth/token/refresh", {
                 method: 'POST',
                 body: {
                     "refresh": authTokenRefresh.value
                 }
-            }).catch(() => null)
-            if (res) {
-                authToken.value = res.access
-                return
-            }
-        } else {
-            authToken.value = ''
-            authTokenRefresh.value = ''
+            })
+            authToken.value = res.access
+            return true
+        } catch (e) {
+            return refused(e) ? false : undefined
         }
+    }
+
+    /** Signs in with the tokens in the cookies, renewing them once if needed.
+     *  Forgets them only when the API refuses them. */
+    const restore = async () => {
+        let user = await fetchInfo()
+        if (user !== null || !authTokenRefresh.value) return user
+        // On the server the Nuxt context is gone after an await.
+        const renewed = await nuxtApp.runWithContext(refreshToken)
+        if (renewed === undefined) return undefined
+        if (renewed) user = await nuxtApp.runWithContext(fetchInfo)
+        if (user === null) resetCookie()
+        return user
     }
 
     /** Username + password, against /auth/login or /auth/register.
@@ -88,12 +107,16 @@ export const useAuthStore = defineStore('auth', () => {
         await fetchInfo()
     }
 
-    async function fetchInfo() {
+    /** The user, `null` when signed out, `undefined` when the API could not
+     *  be asked. */
+    async function fetchInfo(): Promise<User | null | undefined> {
         if (authToken.value) {
-            const res = await useNativeFetch<User>('/auth/user').catch(() => {
+            const res = await useNativeFetch<User>('/auth/user').catch((e) => {
+                if (!refused(e)) return undefined
                 authToken.value = ''
                 return null
             })
+            if (res === undefined) return undefined
             // An email used as a username is never shown: the API names that
             // account `user-<id>` everywhere, so the app does too. `login`
             // keeps the real one for the settings form.
@@ -115,6 +138,7 @@ export const useAuthStore = defineStore('auth', () => {
         authOAUTH,
         loginLocal,
         logout,
-        refreshToken
+        hasSession,
+        restore
     }
 })
