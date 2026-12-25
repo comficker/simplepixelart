@@ -56,6 +56,14 @@ const {openSettings} = useConsent()
     </ul>
     <p>{{ $t('p_privacy.rightsHow') }} <a href="mailto:comficker@gmail.com?subject=Privacy%20Request">comficker@gmail.com</a></p>
 
+    <h2>Windows App</h2>
+    <p>The SimplePixelArt app for Windows opens our pixel art editor in its own window, and this policy covers it too. It shows no ads and sells nothing.</p>
+    <ul>
+      <li>Your drawings are saved on your PC, in the storage of Microsoft Edge. Clearing the data Edge keeps for simplepixelart.com, or removing the app together with its data, deletes them.</li>
+      <li>The app does not ask you to sign in. If you are already signed in to simplepixelart.com in Edge, the app uses that account and saves your drawings to it.</li>
+      <li>The app collects the same anonymous usage data as the website.</li>
+    </ul>
+
     <h2>Third-Party Services</h2>
     <ul>
       <li><strong>Google Analytics:</strong> We use Google Analytics to understand how visitors interact with our site. Google Analytics collects data such as your IP address, browser type, and pages visited. See <a href="https://policies.google.com/privacy" target="_blank" rel="noopener noreferrer">Google's Privacy Policy</a>.</li>

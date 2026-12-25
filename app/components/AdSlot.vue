@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import {isWindowsApp} from '~/helper/windows-app'
+
 const {t} = useI18n()
 
 interface Props {
@@ -103,6 +105,9 @@ function guardLayout() {
 }
 
 onMounted(() => {
+  // AdSense does not allow ads in desktop apps. This is the only place that
+  // loads its script, so auto ads and the anchor ad stay out too.
+  if (isWindowsApp()) return
   if (!adsEnabled || !hasValidSlot.value) return
   // Hidden by the page's CSS (the 728 leaderboard below 768px and in the
   // 1200-1340px band where the column is narrower than it): no box, no unit.

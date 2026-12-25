@@ -1,6 +1,7 @@
 import {CONSENT_KEY, CONSENT_ZONES} from './app/helper/consent';
 import {LOCALES as SITE_LOCALES} from './app/helper/locales';
 import {MERGED_TAGS} from './app/helper/thin-tags';
+import {WINDOWS_APP_HEAD} from './app/helper/windows-app';
 
 const adsEnabled = process.env.NUXT_PUBLIC_ADS_ENABLED !== 'false';
 
@@ -155,7 +156,7 @@ export default defineNuxtConfig({
                 {rel: 'icon', type: 'image/png', sizes: '192x192', href: '/android-chrome-192x192.png?v=crayon1'},
                 {rel: 'icon', type: 'image/png', sizes: '512x512', href: '/android-chrome-512x512.png?v=crayon1'},
                 {rel: 'apple-touch-icon', sizes: '180x180', href: '/apple-touch-icon.png?v=crayon1'},
-                {rel: 'manifest', href: '/site.webmanifest'},
+                {key: 'manifest', rel: 'manifest', href: '/site.webmanifest'},
                 {rel: 'preload', as: 'font', type: 'font/woff2', href: '/fonts/manrope-latin.woff2', crossorigin: ''},
                 {rel: 'preload', as: 'font', type: 'font/woff2', href: '/fonts/micro5-latin.woff2', crossorigin: ''},
                 {rel: 'alternate', type: 'application/rss+xml',
@@ -213,6 +214,7 @@ export default defineNuxtConfig({
                 {name: 'twitter:image:alt', content: 'SimplePixelArt free pixel art editor with a 32×32 mushroom on the canvas'},
             ],
             script: [
+                {innerHTML: WINDOWS_APP_HEAD, type: 'text/javascript', tagPosition: 'head'},
                 // Restore the editor's fullscreen layout BEFORE first paint (no
                 // flash on hard-reload). Scoped to /editor so other pages are
                 // untouched; the component owns the class from mount onward.

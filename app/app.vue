@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import useStatefulCookie from '~/composables/useStatefulCookie'
 import {LOCALES} from '~/helper/locales'
+import {isWindowsApp} from '~/helper/windows-app'
 const editorBoot = useEditorBoot()
 const {style: resultsColsStyle, measure: measureResults} = useResultsCols()
 // The grid's page size follows the screen's shape when a column count is
@@ -100,7 +101,8 @@ if (import.meta.client) {
       cmdk.toggle()
     }
   }
-  window.addEventListener('keydown', onCmdK)
+  // It goes to the site's pages, which the Windows app does not have.
+  if (!isWindowsApp()) window.addEventListener('keydown', onCmdK)
   onBeforeUnmount(() => window.removeEventListener('keydown', onCmdK))
 
   const router = useRouter()

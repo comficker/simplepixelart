@@ -20,6 +20,7 @@ import {downloadBlob, generateUUID, sharedPage2EditorData} from "~/helper/utils"
 import {cellsBetween} from "~/helper/tileBrush";
 import {LICENSES} from "~/helper/constants";
 import {saveWorkspaceFull} from "~/helper/workspaceSnapshot";
+import {isWindowsApp} from "~/helper/windows-app";
 import {previewModesFor, previewOf} from "~/helper/previews";
 import {toast} from "vue-sonner";
 
@@ -1880,10 +1881,15 @@ const TOOL_ICONS: Record<string, string> = {
 const toolChipIcon = computed(() => `icon-${TOOL_ICONS[store.currentTool] || 'square'}`)
 const chipColor = computed(() => editorData.value?.colors?.[store.currentColorIndex] || 'transparent')
 const fsMode = ref<'off' | 'os' | 'window'>('off');
-if (typeof window !== 'undefined') {
+// The Windows app already is the editor in a window, and it shares this
+// setting with Edge, where the site may be open too.
+if (typeof window !== 'undefined' && !isWindowsApp()) {
   try { const v = localStorage.getItem(FS_KEY); if (v && v !== 'off') fsMode.value = 'window'; } catch {  }
 }
 const isFullscreen = computed(() => fsMode.value !== 'off');
+// Set after mount: the server renders the same page for the site and the app.
+const inApp = ref(false);
+onMounted(() => { inApp.value = isWindowsApp(); });
 
 const editorBoot = useEditorBoot();
 const fsBootAt = typeof performance !== 'undefined' ? performance.now() : 0;
@@ -4947,7 +4953,7 @@ watch(
     <Teleport to="#k3-head" :disabled="!k3 || isFullscreen || !k3Mounted">
     <div class="editor-toolbar">
       <div class="toolbar-start">
-        <ui-tooltip class="fs-only" :text="hasPreviousScreen ? $t('common.back') : $t('common.home')">
+        <ui-tooltip class="fs-only web-only" :text="hasPreviousScreen ? $t('common.back') : $t('common.home')">
           <button class="toolbar-btn" :aria-label="hasPreviousScreen ? $t('common.back') : $t('common.home')" @click="goBack">
             <span class="icon" :class="hasPreviousScreen ? 'icon-angle-left' : 'icon-home'"/>
           </button>
@@ -4975,7 +4981,7 @@ watch(
               <button class="file-menu-item" @click="openBasePicker">
                 <span class="icon icon-stamp"/><span>{{ $t('c_PXEditor.startFromBase') }}</span>
               </button>
-              <button class="file-menu-item" @click="openGenerator">
+              <button class="file-menu-item web-only" @click="openGenerator">
                 <span class="icon icon-auto-fix"/><span>{{ $t('c_CommandPalette.generateWithAi') }}</span>
               </button>
               <div class="file-menu-sep"/>
@@ -5368,8 +5374,8 @@ watch(
           </template>
         </ui-dropdown-menu>
 
-        <div class="toolbar-sep"/>
-        <ui-tooltip :text="$t('c_PXEditor.agentAskForAChangeIn')">
+        <div class="toolbar-sep web-only"/>
+        <ui-tooltip class="web-only" :text="$t('c_PXEditor.agentAskForAChangeIn')">
           <button
               type="button"
               class="toolbar-btn"
@@ -5416,7 +5422,7 @@ watch(
               <button class="file-menu-item" @click="enterOsFullscreen">
                 <span class="icon icon-fullscreen"/><span>{{ $t('c_PXEditor.fullscreen') }}</span>
               </button>
-              <button class="file-menu-item" @click="enterWindowFullscreen">
+              <button class="file-menu-item web-only" @click="enterWindowFullscreen">
                 <span class="icon icon-window-maximize"/><span>{{ $t('c_PXEditor.fullscreenInWindow') }}</span>
               </button>
             </div>
@@ -5428,7 +5434,7 @@ watch(
       </div>
       </div>
       <div class="toolbar-end">
-        <ui-tooltip v-if="boardBlank" :text="$t('c_PXEditor.generateTip')">
+        <ui-tooltip v-if="boardBlank" class="web-only" :text="$t('c_PXEditor.generateTip')">
           <button class="publish-toolbar-btn tm-publish tm-ghost" :aria-label="$t('c_CommandPalette.generateWithAi')" @click="openGenerator">
             <span class="icon icon-auto-fix"/>
             <span class="tm-publish-label">{{ $t('nav.generator') }}</span>
@@ -5471,7 +5477,7 @@ watch(
             <span class="tm-publish-label">{{ $t('common.save') }}</span>
           </button>
         </ui-tooltip>
-        <ui-tooltip :text="$t('c_PXEditor.publishShareYourWorkAutosavesAs')">
+        <ui-tooltip class="web-only" :text="$t('c_PXEditor.publishShareYourWorkAutosavesAs')">
           <button class="publish-toolbar-btn tm-publish" :aria-label="$t('c_PXEditor.publishAndShare')" @click="openPublish">
             <span class="icon icon-earth"/>
             <span class="tm-publish-label">{{ $t('c_PXEditor.publish') }}</span>
@@ -5775,6 +5781,7 @@ watch(
             <EditorStampPicker v-if="store.currentTool === 'stamp'" win="stamp"/>
 
             <EditorTilesetStrip
+                v-if="!inApp"
                 ref="tileStripRef"
                 :active-id="editorData.id_string || String(editorData.id)"
                 :active-saved="isCurrentArtSaved"
@@ -6203,7 +6210,7 @@ watch(
             <button v-if="onbRefImage" class="onb-ref-clear" @click="onbRefImage = null">
               <span class="icon icon-trash"/>
             </button>
-            <button v-else class="onb-ref-btn" :title="$t('c_PXEditor.generateTip')" @click="openGenerator">
+            <button v-else class="onb-ref-btn web-only" :title="$t('c_PXEditor.generateTip')" @click="openGenerator">
               <span class="icon icon-auto-fix"/>
               <span>{{ $t('c_CommandPalette.generateWithAi') }}</span>
             </button>

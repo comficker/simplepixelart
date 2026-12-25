@@ -1,0 +1,79 @@
+{
+  "id": "/windows-app",
+  "name": "SimplePixelArt",
+  "short_name": "SimplePixelArt",
+  "description": "Pixel art editor with layers, animation frames and palettes. No ads, no account.",
+  "lang": "en",
+  "dir": "ltr",
+  "scope": "/",
+  "start_url": "/editor?app=windows",
+  "display": "standalone",
+  "display_override": [
+    "window-controls-overlay",
+    "standalone"
+  ],
+  "launch_handler": {
+    "client_mode": "focus-existing"
+  },
+  "theme_color": "#fdfcfa",
+  "background_color": "#1c1b1f",
+  "categories": [
+    "graphics",
+    "design"
+  ],
+  "icons": [
+    {
+      "src": "/android-chrome-192x192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/android-chrome-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/maskable-192x192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "/maskable-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "New canvas",
+      "url": "/editor?app=windows&new=true",
+      "icons": [
+        {
+          "src": "/images/app/shortcut-plus.png",
+          "sizes": "96x96",
+          "type": "image/png"
+        }
+      ]
+    }
+  ],
+  "screenshots": [
+    {
+      "src": "/screenshot/windows-1.png",
+      "sizes": "1586x893",
+      "type": "image/png",
+      "form_factor": "wide",
+      "label": "Draw with layers, a palette and a live preview"
+    },
+    {
+      "src": "/screenshot/windows-2.png",
+      "sizes": "1586x893",
+      "type": "image/png",
+      "form_factor": "wide",
+      "label": "Animate frame by frame, light or dark"
+    }
+  ]
+}

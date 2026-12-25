@@ -5445,3 +5445,48 @@ html:is(:lang(ja), :lang(ko), :lang(zh), :lang(ru)) :is(.screen-title, .home-her
 html:is(:lang(ja), :lang(ko), :lang(zh), :lang(ru)) :is(.page-hero .page-hero-cta .btn, .rv-label) {
     font-size: var(--text-base);
 }
+
+/* ---- Windows app (helper/windows-app.ts puts the class on <html>) -------
+   The editor alone: no site navigation, readme, ads or footer around it, and
+   none of the editor's buttons that lead to the site (.web-only). */
+
+html.windows-app :is(.web-only, .dash-side, .dash-top, .dash-main > header, .dash-main > footer, .tool-doc, .tool-split) {
+    display: none !important;
+}
+
+html.windows-app .main-wrapper.dash {
+    display: block;
+}
+
+@media (min-width: 768px) {
+    html.windows-app .main-wrapper.dash .dash-main {
+        height: 100dvh;
+        min-height: 0;
+    }
+
+    html.windows-app .main-wrapper.dash :is(.main, .main > .container, .page, .tool-main, .editor) {
+        display: flex;
+        flex-direction: column;
+        flex: 1 1 auto;
+        min-height: 0;
+    }
+
+    html.windows-app .main-wrapper.dash .k3-skin .editor-body.k3-desk {
+        flex: 1 1 auto;
+        min-height: 0;
+    }
+}
+
+/* With the system title bar hidden, the toolbar is the title bar: it moves
+   the window and ends before the minimise, maximise and close buttons. */
+@media (display-mode: window-controls-overlay) {
+    html.windows-app :is(.tool-main > .widget-head, .editor > .editor-toolbar) {
+        app-region: drag;
+        min-height: env(titlebar-area-height, 33px);
+        padding-right: calc(100vw - env(titlebar-area-x, 0px) - env(titlebar-area-width, 100vw) + var(--space-3));
+    }
+
+    html.windows-app .editor-toolbar :is(button, a, input, .dropdown) {
+        app-region: no-drag;
+    }
+}

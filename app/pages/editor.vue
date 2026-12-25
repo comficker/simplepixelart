@@ -14,6 +14,9 @@ const route = useRoute()
 onMounted(() => document.documentElement.classList.add('k3-editor'))
 onBeforeUnmount(() => document.documentElement.classList.remove('k3-editor'))
 
+// The Windows app starts here with its own manifest (helper/windows-app.ts).
+if (route.query.app === 'windows') useHead({link: [{key: 'manifest', rel: 'manifest', href: '/windows.webmanifest'}]})
+
 const editId = computed(() => route.query.id?.toString() || '')
 const canonical = computed(() =>
     editId.value
