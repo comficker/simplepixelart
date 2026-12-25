@@ -308,7 +308,7 @@ html[data-icons="pixel"] {
     --field: #173f17;
     --border: color-mix(in oklab, #8bac0f 30%, transparent);
     --foreground: #c4dc5a;
-    --muted: color-mix(in oklab, #8bac0f 80%, transparent);
+    --muted: #8bac0f;
     --primary: #9bbc0f;
     --primary-fill: #9bbc0f;
     --primary-foreground: #0f380f;
@@ -334,7 +334,7 @@ html[data-icons="pixel"] {
     --surface-2: #fbe1ea;
     --border: color-mix(in oklab, #f0b8cc 45%, transparent);
     --foreground: #4f3440;
-    --muted: color-mix(in oklab, #8c6474 80%, transparent);
+    --muted: #8c6474;
     --primary: #e8578c;
     /* White on this shade passes AA (4.6:1). */
     --primary-fill: #d9437a;
@@ -361,7 +361,7 @@ html[data-icons="pixel"] {
     --surface-2: #e6ede2;
     --border: color-mix(in oklab, #b4c2ae 35%, transparent);
     --foreground: #232b1e;
-    --muted: color-mix(in oklab, #59644f 80%, transparent);
+    --muted: #59644f;
     --primary: #1f9447;
     /* Buttons with white text sit a shade deeper (4.9:1). */
     --primary-fill: #198040;
