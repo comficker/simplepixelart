@@ -27,6 +27,7 @@ html.k3-editor .dropdown-menu {
     --k3-well-edge: #1E1F23;
     --k3-desk: #34302B;
     --k3-grip: #8C826E;
+    --k3-danger: #C8433A; /* the mobile app's; white on it is 4.9:1 */
 
     /* The pixel face everywhere inside K3 (k3-design-system.md, Type):
        windows, dialogs, menus. Micro 5 draws small for its size -- its
@@ -895,6 +896,12 @@ html.k3-editor .ui-modal .onb-chips > button.active {
     background: var(--k3-accent);
     color: var(--k3-ink);
     box-shadow: inset 2px 2px 0 0 rgba(42, 43, 48, 0.35);
+}
+
+/* Deleting keeps its red fill: the key rule above outranks both classes. */
+html.k3-editor .ui-modal .btn:is(.confirm-danger, .del-confirm-btn):not(:disabled) {
+    background: var(--k3-danger);
+    color: #fff;
 }
 
 html.k3-editor .ui-modal :is(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]), select, textarea) {
