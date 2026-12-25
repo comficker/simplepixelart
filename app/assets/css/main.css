@@ -268,6 +268,7 @@ html[data-icons="pixel"] {
     --primary-foreground: #0d0e11;
     --secondary: rgba(255, 255, 255, 0.8);
     --secondary-foreground: #0d0e11;
+    --warning-foreground: #0d0e11; /* white on this orange is 3.2:1 */
 }
 
 /* Lofi: a desk lamp at dusk. Dusty violet room, cream paper, a warm
@@ -288,9 +289,12 @@ html[data-icons="pixel"] {
     --primary-foreground: #1f1c27;
     --secondary: #a99bd0;
     --secondary-foreground: #1f1c27;
+    /* Pale fills: dark text on them, white is under 3.2:1. */
     --danger: #e0707a;
+    --danger-foreground: #1f1c27;
     --success: #8fbf8a;
     --warning: #e6b866;
+    --warning-foreground: #1f1c27;
     --shadow-modal: 0 10px 28px -12px rgba(0, 0, 0, 0.5);
 }
 
@@ -314,9 +318,12 @@ html[data-icons="pixel"] {
     --primary-foreground: #0f380f;
     --secondary: #8bac0f;
     --secondary-foreground: #0f380f;
-    --danger: #e0707a;
+    /* Pale fills: dark text on them, white is under 3.2:1. */
+    --danger: #e47c85;
+    --danger-foreground: #0f380f;
     --success: #9bbc0f;
     --warning: #e6c25a;
+    --warning-foreground: #0f380f;
     --shadow-modal: 0 10px 28px -12px rgba(0, 0, 0, 0.55);
 }
 
