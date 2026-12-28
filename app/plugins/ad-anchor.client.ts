@@ -11,7 +11,10 @@
    reaches (with its collapse tab, which hangs below the frame) goes in
    --ad-top, with .ad-top on <html>, and main.css starts everything under it.
 
-   Watching only <body>'s direct children: that is where AdSense puts the bar. */
+   AdSense hangs the bar on <html> itself, beside <body>, or in <body>: only
+   the direct children of those two are watched. */
+const BAR = 'html > ins.adsbygoogle, body > ins.adsbygoogle'
+
 export default defineNuxtPlugin(() => {
     const root = document.documentElement
     const bars = new Set<HTMLElement>()
@@ -69,7 +72,7 @@ export default defineNuxtPlugin(() => {
 
     const mo = new MutationObserver(muts => {
         for (const m of muts) {
-            const bar = (m.target as Element).closest('body > ins.adsbygoogle') as HTMLElement | null
+            const bar = (m.target as Element).closest(BAR) as HTMLElement | null
             if (bar?.hasAttribute('data-anchor-status') && !bars.has(bar)) {
                 bars.add(bar)
                 ro.observe(bar)
@@ -80,7 +83,7 @@ export default defineNuxtPlugin(() => {
 
     const watched = new WeakSet<Element>()
     function track(el: Element) {
-        if (watched.has(el) || !el.matches('ins.adsbygoogle')) return
+        if (watched.has(el) || !el.matches(BAR)) return
         watched.add(el)
         mo.observe(el, {attributes: true, childList: true, subtree: true, attributeFilter: ['data-anchor-status', 'style', 'class']})
         if (el.hasAttribute('data-anchor-status')) {
@@ -90,14 +93,16 @@ export default defineNuxtPlugin(() => {
         if (bars.size) update()
     }
 
-    new MutationObserver(muts => {
+    const added = new MutationObserver(muts => {
         let gone = false
         for (const m of muts) {
             m.addedNodes.forEach(n => { if (n instanceof Element) track(n) })
             m.removedNodes.forEach(n => { if (bars.delete(n as HTMLElement)) gone = true })
         }
         if (gone) update()
-    }).observe(document.body, {childList: true})
-    document.querySelectorAll('body > ins.adsbygoogle').forEach(track)
+    })
+    added.observe(root, {childList: true})
+    added.observe(document.body, {childList: true})
+    document.querySelectorAll(BAR).forEach(track)
     addEventListener('resize', () => { if (bars.size) update() })
 })
