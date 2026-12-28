@@ -45,7 +45,7 @@ onMounted(async () => {
     useLocalSync().offer()
   }
 
-  const next = (route.query.next as string | undefined) || '/'
+  const next = (route.query.next as string | undefined) || useLoginModal().takeReturn() || '/'
   router.replace(next)
 })
 </script>

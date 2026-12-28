@@ -1,3 +1,5 @@
+const RETURN_KEY = 'login_return'
+
 /**
  * The sign-in modal, opened from anywhere.
  *
@@ -18,11 +20,15 @@ export default function useLoginModal() {
   // Which form the modal opens on. A "Register" control wants the second one
   // without the visitor having to find the switch at the bottom.
   const mode = useState<'login' | 'register'>('login-modal-mode', () => 'login')
+  // Where Google sign-in should land, when whoever opened the modal has
+  // something waiting on its page. It leaves the site, so a callback can't.
+  const returnTo = useState('login-modal-return', () => '')
 
   return {
     open,
     mode,
-    show(after?: () => void, as: 'login' | 'register' = 'login') {
+    show(after?: () => void, as: 'login' | 'register' = 'login', back = '') {
+      returnTo.value = back
       onDone.value = after || null
       mode.value = as
       open.value = true
@@ -30,6 +36,21 @@ export default function useLoginModal() {
     hide() {
       open.value = false
       onDone.value = null
+    },
+    /** Called as the visitor leaves for Google. */
+    leaving() {
+      try {
+        if (returnTo.value) sessionStorage.setItem(RETURN_KEY, returnTo.value)
+        else sessionStorage.removeItem(RETURN_KEY)
+      } catch {  }
+    },
+    /** The page to go back to after Google, once. Paths on this site only. */
+    takeReturn() {
+      try {
+        const path = sessionStorage.getItem(RETURN_KEY) || ''
+        sessionStorage.removeItem(RETURN_KEY)
+        return /^\/(?![/\\])/.test(path) ? path : ''
+      } catch { return '' }
     },
     done() {
       const cb = onDone.value

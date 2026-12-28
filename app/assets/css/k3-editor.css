@@ -1142,8 +1142,13 @@ html.k3-editor .ui-modal .btn:disabled,
     /* Desk = screen less the site header, the toolbar row and the dock. */
     .k3-skin .editor-body.k3-desk {
         min-height: 0;
-        height: calc(100dvh - 98px - var(--mdock-h));
+        height: calc(100dvh - 98px - var(--mdock-h) - var(--ad-top, 0px));
         min-height: 280px;
+    }
+
+    /* A tall ad at the top: a smaller board beats a dock off the screen. */
+    html.ad-top .k3-skin .editor-body.k3-desk {
+        min-height: 180px;
     }
 
     .k3-skin .editor {

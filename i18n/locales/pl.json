@@ -595,7 +595,8 @@
     "saveTip": "Zapisz prywatny szkic — widzisz go tylko ty",
     "savedPrivate": "Zapisano jako prywatny szkic",
     "savedInBrowser": "Zapisano w tej przeglądarce",
-    "titleNeeded": "Nadaj tytuł, który mówi, co przedstawia"
+    "titleNeeded": "Nadaj tytuł, który mówi, co przedstawia",
+    "sizeAndReference": "Rozmiar i wzór"
   },
   "c_Paginator": {},
   "c_Palette": {
@@ -1615,7 +1616,6 @@
     "strongTuneItFreeStrongChange": "<strong>Dostrój za darmo</strong> — zmień rozmiar (16–128), ogranicz paletę (8/16/32), wytnij lub zachowaj tło, przytnij do obiektu. Każda zmiana ponownie konwertuje ten sam obraz w Twojej przeglądarce.",
     "theModelSOwnPictureThe": "Własny obraz modelu — karta pixel art jest z niego zbudowana.",
     "whyTheResultIsEditableNot": "Dlaczego wynik da się edytować, a nie jest zrzutem ekranu",
-    "youGetPixelsOnACanvas": "Dostajesz piksele na płótnie — do edycji, a nie płaski obraz.",
     "notAnImage": "Ten plik nie jest obrazem",
     "couldNotReadImage": "Nie udało się odczytać tego obrazu",
     "thisSprite": "Ten sprite",
@@ -1647,11 +1647,19 @@
     "phAnother": "Opisz kolejnego sprite'a…",
     "phDefault": "Śpiący pomarańczowy kot zwinięty w kłębek…",
     "again": "Jeszcze raz",
-    "needCredits": "Potrzeba 🪙{n}",
     "claiming": "Odbieram…",
     "statusLine": "{style} · widok: {view} · {size} · kolory: {colors} · tło: {backdrop}",
     "autoSize": "rozmiar auto",
-    "pixelArtGenerator": "Generator pixel art"
+    "pixelArtGenerator": "Generator pixel art",
+    "exPotion": "Okrągła butelka świecącej zielonej mikstury",
+    "exSword": "Stalowy miecz z brązową rękojeścią",
+    "exGhost": "Nieśmiały biały duch z małymi oczami",
+    "exSlime": "Wesoły zielony slime",
+    "exCactus": "Kaktus z różowym kwiatem w glinianej doniczce",
+    "exVillage": "Wioska grzybów nocą pod księżycem",
+    "examplesNote": "Obrazki to ręcznie rysowane prace z galerii, nie wyniki AI.",
+    "shortCredits": "Masz 🪙{have}, a obrazek kosztuje 🪙{cost}: brakuje 🪙{n}.",
+    "welcomeNote": "Nowe konta zaczynają z 🪙{n}. Obrazek kosztuje 🪙{cost}."
   },
   "p_ideas": {
     "howToPick": "Jak wybrać pomysł",
@@ -2375,7 +2383,10 @@
     "clickToRemoveFromTileset": "Kliknij, aby usunąć z zestawu kafelków",
     "refreshTiles": "Odśwież kafelki",
     "publishHeading": "Opublikuj tileset",
-    "publishTip": "Opublikuj w galerii"
+    "publishTip": "Opublikuj w galerii",
+    "tryExample": "Wypróbuj przykład",
+    "exampleGrass": "Trawa",
+    "exampleDirt": "Ziemia"
   },
   "p_tilesets_id_string": {
     "paintMap": "Namaluj mapę",

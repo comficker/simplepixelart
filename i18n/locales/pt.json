@@ -581,7 +581,8 @@
     "saveTip": "Salve um rascunho privado — só você vê",
     "savedPrivate": "Salvo como rascunho privado",
     "savedInBrowser": "Salvo neste navegador",
-    "titleNeeded": "Dê um título que diga o que mostra"
+    "titleNeeded": "Dê um título que diga o que mostra",
+    "sizeAndReference": "Tamanho e referência"
   },
   "c_Palette": {
     "colorNHex": "Cor {n}: {hex}",
@@ -1582,7 +1583,6 @@
     "strongTuneItFreeStrongChange": "<strong>Ajuste, de graça</strong> — mude o tamanho (16–128), limite a paleta (8/16/32), recorte ou mantenha o fundo, enquadre no sujeito. Cada mudança reconverte a mesma imagem no seu navegador.",
     "theModelSOwnPictureThe": "A imagem do próprio modelo — a aba de pixel art é construída a partir dela.",
     "whyTheResultIsEditableNot": "Por que o resultado é editável, e não uma captura",
-    "youGetPixelsOnACanvas": "O que você recebe são pixels numa tela — editáveis, não uma imagem achatada.",
     "notAnImage": "Esse arquivo não é uma imagem",
     "couldNotReadImage": "Não foi possível ler essa imagem",
     "thisSprite": "Este sprite",
@@ -1614,11 +1614,19 @@
     "phAnother": "Descreva outro sprite…",
     "phDefault": "Um gato laranja dormindo enrolado…",
     "again": "De novo",
-    "needCredits": "Precisa de 🪙{n}",
     "claiming": "Resgatando…",
     "statusLine": "{style} · vista {view} · {size} · {colors} cores · fundo {backdrop}",
     "autoSize": "tamanho automático",
-    "pixelArtGenerator": "Gerador de pixel art"
+    "pixelArtGenerator": "Gerador de pixel art",
+    "exPotion": "Uma garrafa redonda de poção verde brilhante",
+    "exSword": "Uma espada de aço com cabo marrom",
+    "exGhost": "Um fantasma branco tímido de olhos pequenos",
+    "exSlime": "Um slime verde feliz",
+    "exCactus": "Um cacto com flor rosa em um vaso de barro",
+    "exVillage": "Uma vila de cogumelos à noite sob a lua",
+    "examplesNote": "As imagens são obras da galeria feitas à mão, não resultados de IA.",
+    "shortCredits": "Você tem 🪙{have} e uma imagem custa 🪙{cost}: faltam 🪙{n}.",
+    "welcomeNote": "Contas novas começam com 🪙{n}. Uma imagem custa 🪙{cost}."
   },
   "p_ideas": {
     "howToPick": "Como escolher uma ideia",
@@ -2340,7 +2348,10 @@
     "clickToRemoveFromTileset": "Clique para remover do tileset",
     "refreshTiles": "Recarregar tiles",
     "publishHeading": "Publique seu tileset",
-    "publishTip": "Publicar na galeria"
+    "publishTip": "Publicar na galeria",
+    "tryExample": "Testar um exemplo",
+    "exampleGrass": "Grama",
+    "exampleDirt": "Terra"
   },
   "p_tilesets_id_string": {
     "paintMap": "Pintar um mapa",

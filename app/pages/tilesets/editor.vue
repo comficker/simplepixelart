@@ -9,6 +9,7 @@ import {toast} from 'vue-sonner'
 import type {EditorData, SharedPage} from '~/types'
 import {tileImageUrl} from '~/helper/tilemap'
 import {forgetSheet, loadSheet, sheetTileImages, sheetWindowStyle, sheets} from '~/helper/tileSheet'
+import {exampleTile} from '~/helper/tileset-example'
 import {type Terrain, type TerrainRelations, type TerrainType, cornerSides, slotSides, terrainMask} from '~/helper/autotile'
 import {type SheetSource, buildSheet, layoutGroup, sheetColumns, terrainGridNOf, terrainSlotsOf, tileCells as cellsOf} from '~/helper/sheet-layout'
 import {buildGodotTileSet, buildTiledTileset} from '~/helper/engine-export'
@@ -3492,6 +3493,95 @@ function ensureLocalTilesetId(): string | null {
   return entry.id
 }
 
+// Adds a tile's drawing to the open tileset: a private tile on the account,
+// or in this browser for a guest. Returns its id, null when it failed.
+async function storeTile(ed: EditorData, home: TileGroup, thumb?: string): Promise<number | null> {
+  const ts = tileset.value
+  if (!ts) return null
+  if (auth.isLogged) {
+    try {
+      const res = await useNativeFetch<{ id: number; id_string: string }>('/coloring/shared-pages/', {
+        method: 'POST',
+        body: {
+          name: ed.name, desc: '', tags: [],
+          width: ed.width, height: ed.height,
+          colors: ed.colors, layers: ed.layers,
+          map_numbers: layers2MapNumbers(ed),
+          is_public: false, is_tile: true,
+        },
+      })
+      ts.registry[String(res.id)] = res.id_string
+      home.tiles.push(res.id)
+      if (thumb) localThumbs.set(res.id_string, thumb)
+      return res.id
+    } catch {
+      return null
+    }
+  }
+  const lid = ensureLocalTilesetId()
+  const tile = lid ? localTs.addTile(lid, {name: ed.name, ed, thumb}) : null
+  if (!tile) return null
+  ts.registry[String(tile.tid)] = tile.ed.id as any
+  home.tiles.push(tile.tid)
+  localThumbs.set(tile.ed.id as any, tile.thumb)
+  return tile.tid
+}
+
+// "Try an example" on an empty board: a grass and a dirt tile, and a terrain
+// whose borders are built from them. Adds to the open tileset, so nothing the
+// author named or grouped is replaced.
+const addingExample = ref(false)
+async function addExample() {
+  const ts = tileset.value
+  const home = ts?.groups.find(g => g.kind === 'group')
+  if (!ts || !home || tiles.value.length || addingExample.value) return
+  addingExample.value = true
+  try {
+    commit()
+    const ids: number[] = []
+    for (const kind of ['dirt', 'grass'] as const) {
+      const ed = {
+        ...cloneDeep(DEFAULT_EDITOR_DATA),
+        ...exampleTile(kind, ts.cell.w, ts.cell.h),
+        id: generateUUID(),
+        name: t(kind === 'dirt' ? 'p_tilesets_editor.exampleDirt' : 'p_tilesets_editor.exampleGrass'),
+      } as any
+      const thumb = renderComposedCanvas({colors: ed.colors, map: ed.layers[0].pixels}).toDataURL('image/png')
+      const id = await storeTile(ed, home, thumb)
+      if (id == null) throw new Error('tile not stored')
+      ids.push(id)
+    }
+    // Another tileset was opened while the tiles were being stored.
+    if (tileset.value !== ts) return
+    const [dirt, grass] = ids as [number, number]
+    const terrain: TileGroup = {
+      id: `t${Date.now().toString(36)}`,
+      name: t('p_tilesets_editor.exampleGrass'),
+      kind: 'terrain',
+      type: 'wang16',
+      tiles: [],
+      map: {},
+      builder: {style: 'auto', base: grass, under: dirt},
+    }
+    ts.groups.push(terrain)
+    dirty.value = true
+    await quickBuild(ts.groups[ts.groups.length - 1]!, grass, true)
+    if (!auth.isLogged) {
+      await materializePendingBuilds()
+      saveLibState()
+    }
+    placeUnplaced()
+    selectedGroupId.value = terrain.id
+    track('tileset_example', {placement: 'tileset_editor'})
+    nextTick(fitAll)
+  } catch {
+    toast.error(t('p_tilesets_editor.noTilesImported'))
+  } finally {
+    addingExample.value = false
+    scheduleDraw()
+  }
+}
+
 async function onPngFiles(e: Event) {
   const input = e.target as HTMLInputElement
   const files = Array.from(input.files || [])
@@ -3506,35 +3596,8 @@ async function onPngFiles(e: Event) {
   try {
     for (const file of files) {
       const tile = await pngToTile(file)
-      if (!tile) { skipped++; continue }
-      const {ed, thumb} = tile
-      if (auth.isLogged) {
-        try {
-          const res = await useNativeFetch<{ id: number; id_string: string }>('/coloring/shared-pages/', {
-            method: 'POST',
-            body: {
-              name: ed.name, desc: '', tags: [],
-              width: ed.width, height: ed.height,
-              colors: ed.colors, layers: ed.layers,
-              map_numbers: layers2MapNumbers(ed),
-              is_public: false, is_tile: true,
-            },
-          })
-          tileset.value.registry[String(res.id)] = res.id_string
-          home.tiles.push(res.id)
-          localThumbs.set(res.id_string, thumb)
-          added++
-        } catch { skipped++ }
-      } else {
-        const lid = ensureLocalTilesetId()
-        const t = lid ? localTs.addTile(lid, {name: ed.name, ed, thumb}) : null
-        if (t) {
-          tileset.value.registry[String(t.tid)] = t.ed.id
-          home.tiles.push(t.tid)
-          localThumbs.set(t.ed.id, t.thumb)
-          added++
-        } else { skipped++ }
-      }
+      if (tile && await storeTile(tile.ed, home, tile.thumb) != null) added++
+      else skipped++
     }
     if (added) {
       dirty.value = true
@@ -3797,6 +3860,10 @@ const faq = computed(() => [
             <button class="btn" @click="openAdd()">
               <span class="icon icon-plus"/>
               <span>{{ $t('p_tilesets_editor.addTiles') }}</span>
+            </button>
+            <button v-if="!tileset?.iso" class="btn primary" :disabled="addingExample" @click="addExample">
+              <span class="icon icon-grid"/>
+              <span>{{ $t('p_tilesets_editor.tryExample') }}</span>
             </button>
           </div>
           <div v-else class="tsx-boardwrap">

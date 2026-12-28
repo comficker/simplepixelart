@@ -581,7 +581,8 @@
     "saveTip": "保存为私人草稿——只有你能看到",
     "savedPrivate": "已保存为私人草稿",
     "savedInBrowser": "已保存在此浏览器",
-    "titleNeeded": "请起一个能说明画的是什么的标题"
+    "titleNeeded": "请起一个能说明画的是什么的标题",
+    "sizeAndReference": "尺寸与参考图"
   },
   "c_Palette": {
     "colorNHex": "颜色 {n}：{hex}",
@@ -1582,7 +1583,6 @@
     "strongTuneItFreeStrongChange": "<strong>免费微调</strong>——更改尺寸（16–128）、限制配色（8/16/32）、抠掉或保留背景、按主体裁切。每一次改动都只是在你的浏览器里重新转换同一张图。",
     "theModelSOwnPictureThe": "模型自己画出的图——像素画标签页就是从它生成的。",
     "whyTheResultIsEditableNot": "为什么结果是可编辑的，而不是一张截图",
-    "youGetPixelsOnACanvas": "你得到的是画布上的像素——可以编辑，而不是一张扁平图片。",
     "notAnImage": "该文件不是图片",
     "couldNotReadImage": "无法读取该图片",
     "thisSprite": "此精灵",
@@ -1614,11 +1614,19 @@
     "phAnother": "描述另一个精灵…",
     "phDefault": "一只蜷缩着睡觉的橘猫…",
     "again": "再来",
-    "needCredits": "需要 🪙{n}",
     "claiming": "领取中…",
     "statusLine": "{style} · {view}视角 · {size} · {colors} 种颜色 · 背景 {backdrop}",
     "autoSize": "自动尺寸",
-    "pixelArtGenerator": "像素画生成器"
+    "pixelArtGenerator": "像素画生成器",
+    "exPotion": "装着发光绿色药水的圆瓶",
+    "exSword": "棕色剑柄的钢剑",
+    "exGhost": "小眼睛的害羞白色幽灵",
+    "exSlime": "开心的绿色史莱姆",
+    "exCactus": "陶盆里开粉色花的仙人掌",
+    "exVillage": "月光下的夜晚蘑菇村",
+    "examplesNote": "图片是图库中的手绘作品，不是 AI 生成结果。",
+    "shortCredits": "你有 🪙{have}，一张图需要 🪙{cost}：还差 🪙{n}。",
+    "welcomeNote": "新账号起始有 🪙{n}。一张图需要 🪙{cost}。"
   },
   "p_ideas": {
     "howToPick": "如何挑选创意",
@@ -2340,7 +2348,10 @@
     "clickToRemoveFromTileset": "点击从图块集中移除",
     "refreshTiles": "刷新图块",
     "publishHeading": "发布你的图块集",
-    "publishTip": "发布到图库"
+    "publishTip": "发布到图库",
+    "tryExample": "试用示例",
+    "exampleGrass": "草地",
+    "exampleDirt": "泥土"
   },
   "p_tilesets_id_string": {
     "paintMap": "绘制地图",

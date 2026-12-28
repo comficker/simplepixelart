@@ -581,7 +581,8 @@
     "saveTip": "非公開の下書きとして保存（自分だけが見られます）",
     "savedPrivate": "非公開の下書きとして保存しました",
     "savedInBrowser": "このブラウザに保存しました",
-    "titleNeeded": "何を描いたかわかるタイトルを付けてください"
+    "titleNeeded": "何を描いたかわかるタイトルを付けてください",
+    "sizeAndReference": "サイズと参考画像"
   },
   "c_Palette": {
     "colorNHex": "色 {n}: {hex}",
@@ -1583,7 +1584,6 @@
     "strongTuneItFreeStrongChange": "<strong>無料で調整する</strong> — サイズ（16〜128）を変え、パレットを制限し（8/16/32）、背景を切るか残すか決め、被写体に合わせて切り抜きます。どの変更も、同じ絵をブラウザ内で変換し直すだけです。",
     "theModelSOwnPictureThe": "モデルが描いた元の絵です。ドット絵タブはここから作られます。",
     "whyTheResultIsEditableNot": "結果がスクリーンショットではなく編集可能である理由",
-    "youGetPixelsOnACanvas": "手に入るのはキャンバス上のピクセルです。平らな画像ではなく、そのまま編集できます。",
     "notAnImage": "そのファイルは画像ではありません",
     "couldNotReadImage": "その画像を読み込めませんでした",
     "thisSprite": "このスプライト",
@@ -1615,11 +1615,19 @@
     "phAnother": "別のスプライトを説明…",
     "phDefault": "丸まって眠るオレンジ色の猫…",
     "again": "もう一度",
-    "needCredits": "🪙{n} が必要",
     "claiming": "受け取り中…",
     "statusLine": "{style} · {view}ビュー · {size} · {colors}色 · 背景 {backdrop}",
     "autoSize": "自動サイズ",
-    "pixelArtGenerator": "ドット絵ジェネレーター"
+    "pixelArtGenerator": "ドット絵ジェネレーター",
+    "exPotion": "光る緑のポーションが入った丸い瓶",
+    "exSword": "茶色い柄の鋼の剣",
+    "exGhost": "小さな目の恥ずかしがりな白いおばけ",
+    "exSlime": "うれしそうな緑のスライム",
+    "exCactus": "素焼きの鉢に植えたピンクの花のサボテン",
+    "exVillage": "月明かりの夜のキノコの村",
+    "examplesNote": "画像はギャラリーの手描き作品で、AIの生成結果ではありません。",
+    "shortCredits": "所持 🪙{have}、1枚 🪙{cost}。あと 🪙{n} 足りません。",
+    "welcomeNote": "新規アカウントは 🪙{n} から始まります。1枚 🪙{cost} です。"
   },
   "p_ideas": {
     "howToPick": "アイデアの選び方",
@@ -2342,7 +2350,10 @@
     "clickToRemoveFromTileset": "クリックでタイルセットから削除",
     "refreshTiles": "タイルを再読み込み",
     "publishHeading": "タイルセットを公開",
-    "publishTip": "ギャラリーに公開"
+    "publishTip": "ギャラリーに公開",
+    "tryExample": "サンプルを試す",
+    "exampleGrass": "草",
+    "exampleDirt": "土"
   },
   "p_tilesets_id_string": {
     "paintMap": "マップを描く",

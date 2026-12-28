@@ -595,7 +595,8 @@
     "saveTip": "Simpan draf pribadi — hanya kamu yang bisa melihatnya",
     "savedPrivate": "Disimpan sebagai draf pribadi",
     "savedInBrowser": "Disimpan di browser ini",
-    "titleNeeded": "Beri judul yang menjelaskan isinya"
+    "titleNeeded": "Beri judul yang menjelaskan isinya",
+    "sizeAndReference": "Ukuran & referensi"
   },
   "c_Paginator": {},
   "c_Palette": {
@@ -1615,7 +1616,6 @@
     "strongTuneItFreeStrongChange": "<strong>Atur gratis</strong> — ubah ukuran (16–128), batasi palet (8/16/32), potong atau pertahankan latar, potong ke objek. Setiap perubahan mengonversi ulang gambar yang sama di browser-mu.",
     "theModelSOwnPictureThe": "Gambar asli model — tab pixel art dibuat darinya.",
     "whyTheResultIsEditableNot": "Kenapa hasilnya bisa diedit, bukan sekadar screenshot",
-    "youGetPixelsOnACanvas": "Kamu mendapat piksel di kanvas — bisa diedit, bukan gambar datar.",
     "notAnImage": "File itu bukan gambar",
     "couldNotReadImage": "Tidak bisa membaca gambar itu",
     "thisSprite": "Sprite ini",
@@ -1647,11 +1647,19 @@
     "phAnother": "Jelaskan sprite lain…",
     "phDefault": "Kucing oranye yang sedang tidur melingkar…",
     "again": "Lagi",
-    "needCredits": "Butuh 🪙{n}",
     "claiming": "Mengklaim…",
     "statusLine": "{style} · tampilan {view} · {size} · {colors} warna · latar {backdrop}",
     "autoSize": "ukuran otomatis",
-    "pixelArtGenerator": "Generator Pixel Art"
+    "pixelArtGenerator": "Generator Pixel Art",
+    "exPotion": "Botol bulat berisi ramuan hijau bercahaya",
+    "exSword": "Pedang baja dengan gagang cokelat",
+    "exGhost": "Hantu putih pemalu bermata kecil",
+    "exSlime": "Slime hijau yang ceria",
+    "exCactus": "Kaktus berbunga merah muda di pot tanah liat",
+    "exVillage": "Desa jamur di malam hari di bawah bulan",
+    "examplesNote": "Gambar ini karya buatan tangan dari galeri, bukan hasil AI.",
+    "shortCredits": "Kamu punya 🪙{have}, satu gambar butuh 🪙{cost}: kurang 🪙{n}.",
+    "welcomeNote": "Akun baru mulai dengan 🪙{n}. Satu gambar butuh 🪙{cost}."
   },
   "p_ideas": {
     "howToPick": "Cara memilih ide",
@@ -2375,7 +2383,10 @@
     "clickToRemoveFromTileset": "Klik untuk menghapus dari tileset",
     "refreshTiles": "Segarkan tile",
     "publishHeading": "Terbitkan tileset kamu",
-    "publishTip": "Terbitkan ke galeri"
+    "publishTip": "Terbitkan ke galeri",
+    "tryExample": "Coba contoh",
+    "exampleGrass": "Rumput",
+    "exampleDirt": "Tanah"
   },
   "p_tilesets_id_string": {
     "paintMap": "Gambar peta",

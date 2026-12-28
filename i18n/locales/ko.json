@@ -581,7 +581,8 @@
     "saveTip": "비공개 초안으로 저장 — 나만 볼 수 있어요",
     "savedPrivate": "비공개 초안으로 저장했어요",
     "savedInBrowser": "이 브라우저에 저장했어요",
-    "titleNeeded": "무엇을 그렸는지 알 수 있는 제목을 붙여 주세요"
+    "titleNeeded": "무엇을 그렸는지 알 수 있는 제목을 붙여 주세요",
+    "sizeAndReference": "크기 및 참고 이미지"
   },
   "c_Palette": {
     "colorNHex": "색 {n}: {hex}",
@@ -1583,7 +1584,6 @@
     "strongTuneItFreeStrongChange": "<strong>무료로 다듬기</strong> — 크기 (16~128)를 바꾸고, 팔레트를 제한하고 (8/16/32), 배경을 잘라내거나 남기고, 대상에 맞춰 자르세요. 모든 변경은 같은 그림을 브라우저에서 다시 변환할 뿐입니다.",
     "theModelSOwnPictureThe": "모델이 직접 그린 그림 — 픽셀 아트 탭은 여기서 만들어집니다.",
     "whyTheResultIsEditableNot": "결과가 스크린샷이 아니라 편집 가능한 이유",
-    "youGetPixelsOnACanvas": "손에 들어오는 건 캔버스 위의 픽셀입니다. 납작한 이미지가 아니라 편집할 수 있는 것이죠.",
     "notAnImage": "이미지 파일이 아닙니다",
     "couldNotReadImage": "이미지를 읽을 수 없습니다",
     "thisSprite": "이 스프라이트",
@@ -1615,11 +1615,19 @@
     "phAnother": "다른 스프라이트를 설명하세요…",
     "phDefault": "몸을 말고 잠든 주황색 고양이…",
     "again": "다시",
-    "needCredits": "🪙{n} 필요",
     "claiming": "받는 중…",
     "statusLine": "{style} · {view} 시점 · {size} · {colors}색 · 배경 {backdrop}",
     "autoSize": "자동 크기",
-    "pixelArtGenerator": "픽셀 아트 생성기"
+    "pixelArtGenerator": "픽셀 아트 생성기",
+    "exPotion": "빛나는 초록 물약이 든 둥근 병",
+    "exSword": "갈색 손잡이가 달린 강철 검",
+    "exGhost": "작은 눈의 수줍은 하얀 유령",
+    "exSlime": "행복한 초록 슬라임",
+    "exCactus": "토분에 심은 분홍 꽃 선인장",
+    "exVillage": "달빛 아래 밤의 버섯 마을",
+    "examplesNote": "그림은 갤러리의 손으로 그린 작품이며 AI 결과가 아닙니다.",
+    "shortCredits": "보유 🪙{have}, 그림 한 장은 🪙{cost}: 🪙{n} 부족해요.",
+    "welcomeNote": "새 계정은 🪙{n}로 시작해요. 그림 한 장은 🪙{cost}예요."
   },
   "p_ideas": {
     "howToPick": "아이디어 고르는 법",
@@ -2342,7 +2350,10 @@
     "clickToRemoveFromTileset": "클릭하면 타일셋에서 제거",
     "refreshTiles": "타일 새로고침",
     "publishHeading": "타일셋 게시하기",
-    "publishTip": "갤러리에 게시"
+    "publishTip": "갤러리에 게시",
+    "tryExample": "예제 사용해 보기",
+    "exampleGrass": "풀",
+    "exampleDirt": "흙"
   },
   "p_tilesets_id_string": {
     "paintMap": "맵 그리기",

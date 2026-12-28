@@ -595,7 +595,8 @@
     "saveTip": "Save a private draft — only you can see it",
     "savedPrivate": "Saved as a private draft",
     "savedInBrowser": "Saved in this browser",
-    "titleNeeded": "Give it a title that says what it shows"
+    "titleNeeded": "Give it a title that says what it shows",
+    "sizeAndReference": "Size & reference"
   },
   "c_Paginator": {},
   "c_Palette": {
@@ -1616,7 +1617,6 @@
     "strongTuneItFreeStrongChange": "<strong>Tune it, free</strong> — change the size (16–128), cap the palette (8/16/32), cut or keep the background, crop to the subject. Every change re-converts the same picture in your browser.",
     "theModelSOwnPictureThe": "The model's own picture — the pixel art tab is built from it.",
     "whyTheResultIsEditableNot": "Why the result is editable, not a screenshot",
-    "youGetPixelsOnACanvas": "You get pixels on a canvas — editable, not a flat image.",
     "notAnImage": "That file is not an image",
     "couldNotReadImage": "Could not read that image",
     "thisSprite": "This sprite",
@@ -1648,11 +1648,19 @@
     "phAnother": "Describe another sprite…",
     "phDefault": "A sleeping orange cat curled up…",
     "again": "Again",
-    "needCredits": "Need 🪙{n}",
     "claiming": "Claiming…",
     "statusLine": "{style} · {view} view · {size} · {colors} colors · backdrop {backdrop}",
     "autoSize": "auto size",
-    "pixelArtGenerator": "Pixel Art Generator"
+    "pixelArtGenerator": "Pixel Art Generator",
+    "exPotion": "A round bottle of glowing green potion",
+    "exSword": "A steel sword with a brown handle",
+    "exGhost": "A shy white ghost with small eyes",
+    "exSlime": "A happy green slime",
+    "exCactus": "A cactus with a pink flower in a clay pot",
+    "exVillage": "A mushroom village at night under the moon",
+    "examplesNote": "Pictures are hand-drawn pieces from the gallery, not AI results.",
+    "shortCredits": "You have 🪙{have} and a picture costs 🪙{cost}: 🪙{n} short.",
+    "welcomeNote": "New accounts start with 🪙{n}. A picture costs 🪙{cost}."
   },
   "p_ideas": {
     "howToPick": "How to pick an idea",
@@ -2377,7 +2385,10 @@
     "clickToRemoveFromTileset": "Click to remove from tileset",
     "refreshTiles": "Refresh tiles",
     "publishHeading": "Publish your tileset",
-    "publishTip": "Publish to the gallery"
+    "publishTip": "Publish to the gallery",
+    "tryExample": "Try an example",
+    "exampleGrass": "Grass",
+    "exampleDirt": "Dirt"
   },
   "p_tilesets_id_string": {
     "paintMap": "Paint a map",

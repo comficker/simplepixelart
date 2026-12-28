@@ -94,7 +94,7 @@ const claiming = ref(false)
 // cost is null until the server has told us — prices live in one config
 // there and are tuned without a deploy, so a number baked in here goes
 // stale silently. The fallback used to be 60, which is now double.
-const summary = ref<{ enabled: boolean; cost: number | null; balance: number; dailyClaimed: boolean; dailyGrant: number } | null>(null)
+const summary = ref<{ enabled: boolean; cost: number | null; balance: number; dailyClaimed: boolean; dailyGrant: number; welcome: number } | null>(null)
 const resultUrl = ref('')
 const previewCanvas = ref<HTMLCanvasElement | null>(null)
 const promptEl = ref<HTMLInputElement | null>(null)
@@ -174,8 +174,6 @@ function clearReference() {
 
 function onRefDrop(e: DragEvent) {
   e.preventDefault()
-  // Same gate as the attach button, which is disabled for guests and while busy.
-  if (!auth.isLogged) { loginModal.show(); return }
   if (busy.value) return
   pickReference(e.dataTransfer?.files?.[0])
 }
@@ -183,10 +181,77 @@ const grid = ref<number[][]>([])
 const palette = ref<string[]>([])
 
 const BG = 0
+
+// Starters for someone who does not know what to type. The pictures are hand
+// drawn, from the gallery, and the caption says so.
+const artImage = useArtImage()
+const EXAMPLES = computed(() => [
+  {art: 'caleboigreenpotion', prompt: t('p_generator.exPotion'), style: 'icon'},
+  {art: 'iron-sword', prompt: t('p_generator.exSword'), style: 'icon'},
+  {art: 'little-ghost', prompt: t('p_generator.exGhost'), style: 'character'},
+  {art: 'green-slime', prompt: t('p_generator.exSlime'), style: 'character'},
+  {art: 'flowering-cactus', prompt: t('p_generator.exCactus'), style: 'sprite'},
+  {art: 'untitled-4480', prompt: t('p_generator.exVillage'), style: 'scene'},
+])
+
+function useExample(ex: {prompt: string; style: string}) {
+  if (busy.value) return
+  prompt.value = ex.prompt
+  style.value = ex.style
+  promptEl.value?.focus()
+}
+
+// Signing in with Google leaves the page, so what was typed waits in this tab
+// until the visitor is back.
+const DRAFT_KEY = 'generator_draft'
+
+function keepDraft() {
+  const draft = {
+    prompt: prompt.value, size: size.value, style: style.value, view: view.value,
+    outline: outline.value, colors: maxColors.value,
+  }
+  try {
+    sessionStorage.setItem(DRAFT_KEY, JSON.stringify({
+      ...draft, reference: reference.value, referenceName: referenceName.value,
+    }))
+  } catch {
+    // The reference picture can be too big for the storage; the words are not.
+    try { sessionStorage.setItem(DRAFT_KEY, JSON.stringify(draft)) } catch {  }
+  }
+}
+
+function dropDraft() {
+  try { sessionStorage.removeItem(DRAFT_KEY) } catch {  }
+}
+
+function restoreDraft() {
+  let d: any = null
+  try { d = JSON.parse(sessionStorage.getItem(DRAFT_KEY) || 'null') } catch {  }
+  dropDraft()
+  if (!d?.prompt) return
+  prompt.value = String(d.prompt).slice(0, 300)
+  if (SIZES.includes(d.size)) size.value = d.size
+  if (STYLES.value.some(s => s.v === d.style)) style.value = d.style
+  if (VIEWS.value.some(v => v.v === d.view)) view.value = d.view
+  outline.value = !!d.outline
+  if (COLOR_COUNTS.includes(d.colors)) maxColors.value = d.colors
+  if (typeof d.reference === 'string' && d.reference.startsWith('data:image/')) {
+    reference.value = d.reference
+    referenceName.value = String(d.referenceName || '')
+  }
+}
+
 const hasResult = computed(() => !!resultUrl.value && grid.value.length > 0)
 const broke = computed(() =>
     auth.isLogged && !!summary.value?.enabled && summary.value.cost !== null
     && summary.value.balance < summary.value.cost)
+
+// What a new account starts with, said before asking anyone to make one.
+const welcomeNote = computed(() => {
+  const s = summary.value
+  if (auth.isLogged || !s?.enabled || !s.cost || s.welcome < s.cost) return ''
+  return t('p_generator.welcomeNote', {n: s.welcome, cost: s.cost})
+})
 
 async function loadSummary() {
   try {
@@ -197,6 +262,7 @@ async function loadSummary() {
       balance: sum.balance ?? 0,
       dailyClaimed: !!sum.daily_claimed,
       dailyGrant: sum.daily_grant ?? 0,
+      welcome: sum.welcome_grant ?? 0,
     }
   } catch { summary.value = null }
 }
@@ -208,6 +274,7 @@ const genSource = typeof route.query.from === 'string' && /^(feedback|editor)$/.
 onMounted(() => {
   const seed = route.query.prompt
   if (typeof seed === 'string' && seed.trim()) prompt.value = seed.slice(0, 300)
+  restoreDraft()
   loadSummary()
   if (auth.isLogged) loadHistory()
 })
@@ -215,6 +282,7 @@ onMounted(() => {
 // Signing in through the modal doesn't reload the page — refresh balance + history.
 watch(() => auth.isLogged, (v) => {
   if (!v) return
+  dropDraft()
   loadSummary()
   loadHistory()
 })
@@ -283,7 +351,12 @@ function drawPreview() {
 }
 
 async function generate() {
-  if (busy.value || prompt.value.trim().length < 3) return
+  if (busy.value || broke.value || prompt.value.trim().length < 3) return
+  if (!auth.isLogged) {
+    keepDraft()
+    loginModal.show(undefined, 'login', route.path)
+    return
+  }
   busy.value = true
   let res: { image: string; balance: number; history_id: number | null }
   try {
@@ -478,7 +551,19 @@ const faq = computed(() => [
             <div v-else class="tool-empty">
               <span class="icon icon-auto-fix"/>
               <p class="text-sm">{{ $t('p_generator.describeASpriteAndGenerateIt') }}</p>
-              <p class="text-xs text-muted" v-html="$t('p_generator.youGetPixelsOnACanvas')"/>
+              <div class="gen-examples">
+                <button
+                    v-for="ex in EXAMPLES" :key="ex.art"
+                    type="button"
+                    class="gen-example"
+                    :disabled="busy"
+                    @click="useExample(ex)"
+                >
+                  <img :src="artImage(ex.art)" alt="" width="32" height="32" class="pixelated">
+                  <span>{{ ex.prompt }}</span>
+                </button>
+              </div>
+              <p class="text-2xs text-muted">{{ $t('p_generator.examplesNote') }}</p>
               <p v-if="summary && !summary.enabled" class="text-xs text-muted" v-html="$t('p_generator.generationIsOfflineRightNowCheck')"/>
             </div>
           </div>
@@ -525,7 +610,7 @@ const faq = computed(() => [
         <div class="composer-box">
           <button
               class="gen-attach"
-              :disabled="busy || !auth.isLogged"
+              :disabled="busy"
               :aria-label="reference ? $t('p_generator.replaceReferenceImage') : $t('p_generator.attachAReferenceImage')"
               :title="reference ? $t('p_generator.replaceTheReferenceImage') : $t('p_generator.attachReferenceTitle')"
               :class="{active: !!reference}"
@@ -541,14 +626,10 @@ const faq = computed(() => [
               class="composer-input"
               maxlength="300"
               :placeholder="refining ? $t('p_generator.phRefine') : reference ? $t('p_generator.phReference') : hasResult ? $t('p_generator.phAnother') : $t('p_generator.phDefault')"
-              :disabled="busy || !auth.isLogged"
+              :disabled="busy"
               @keydown.enter.prevent="generate"
           >
-          <button v-if="!auth.isLogged" class="btn primary gen-send" @click="loginModal.show()">
-            <span class="icon icon-user"/><span>{{ $t('common.signIn') }}</span>
-          </button>
           <button
-              v-else
               class="btn primary gen-send"
               :disabled="busy || broke || prompt.trim().length < 3 || (summary ? !summary.enabled : false)"
               :title="`${hasResult ? $t('p_generator.generateAnother') : $t('p_generator.generate2')}${summary?.cost == null ? '' : ` — 🪙${summary.cost}`}`"
@@ -562,9 +643,9 @@ const faq = computed(() => [
           </button>
         </div>
 
-        <div v-if="broke || (summary && !summary.enabled)" class="gen-composer-foot">
+        <div v-if="broke || welcomeNote || (summary && !summary.enabled)" class="gen-composer-foot">
           <template v-if="broke">
-            <span class="text-2xs text-muted">{{ $t('p_generator.needCredits', {n: summary!.cost}) }}</span>
+            <span class="text-2xs text-muted">{{ $t('p_generator.shortCredits', {have: summary!.balance, cost: summary!.cost, n: summary!.cost! - summary!.balance}) }}</span>
             <button
                 v-if="!summary!.dailyClaimed && summary!.dailyGrant > 0"
                 class="gen-link"
@@ -573,7 +654,8 @@ const faq = computed(() => [
             >{{ claiming ? $t('p_generator.claiming') : `${$t('p_generator.claim')} 🪙${summary!.dailyGrant}` }}</button>
             <NuxtLinkLocale to="/missions" class="gen-link">{{ $t('common.earnCredits') }}</NuxtLinkLocale>
           </template>
-          <span v-else class="text-2xs text-muted">{{ $t('p_generator.generationIsOffline') }}</span>
+          <span v-else-if="summary && !summary.enabled" class="text-2xs text-muted">{{ $t('p_generator.generationIsOffline') }}</span>
+          <span v-else class="text-2xs text-muted">{{ welcomeNote }}</span>
         </div>
       </div>
 
@@ -758,6 +840,43 @@ const faq = computed(() => [
   border: 1px solid var(--border);
 }
 
+.gen-examples {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-1);
+  /* Off the preview frame, not the text above: the same margin in every language. */
+  width: min(480px, 100cqw - 2 * var(--space-6));
+}
+
+.gen-example {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 44px;
+  padding: var(--space-1);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  font-size: var(--text-2xs);
+  text-align: left;
+  cursor: pointer;
+  transition: border-color var(--transition);
+}
+
+.gen-example img {
+  flex: none;
+  width: 32px;
+  height: 32px;
+  object-fit: contain;
+}
+
+.gen-example span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.gen-example:hover:not(:disabled) { border-color: var(--primary); }
+
 .gen-viewseg button {
   padding: 0 var(--space-2);
   font-size: var(--text-2xs);
@@ -872,6 +991,7 @@ const faq = computed(() => [
 
 .gen-composer-foot {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: var(--space-3);
   margin-top: var(--space-2);

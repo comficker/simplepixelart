@@ -1,38 +1,103 @@
-/* AdSense's anchor ad is a fixed bar at the bottom of the screen. On the
-   readme screens the page is pinned to the viewport (100vh) with its own
-   scrolling panes, so the bar sat over the last rows of the grid, the readme
-   and the app footer, out of reach. While a bar shows, its height goes in
-   --ad-anchor-h on <html>, and main.css ends the page above it. Watching
-   only <body>'s direct children: that is where AdSense puts the bar. */
+/* AdSense's anchor ad is a fixed bar at the top or the bottom of the screen,
+   above everything else on the page. The bar is never touched: the layout
+   moves out of its way instead.
+
+   Bottom: on the readme screens the page is pinned to the viewport (100vh)
+   with its own scrolling panes, so the bar sat over the last rows of the
+   grid, the readme and the app footer, out of reach. Its height goes in
+   --ad-anchor-h on <html>, and main.css ends the page above it.
+
+   Top: the bar covered the editor's toolbar and dialogs. How far down it
+   reaches (with its collapse tab, which hangs below the frame) goes in
+   --ad-top, with .ad-top on <html>, and main.css starts everything under it.
+
+   Watching only <body>'s direct children: that is where AdSense puts the bar. */
 export default defineNuxtPlugin(() => {
     const root = document.documentElement
-    const watched = new WeakSet<Element>()
-    let current: HTMLElement | null = null
+    const bars = new Set<HTMLElement>()
     const ro = new ResizeObserver(() => update())
+    let topShown = 0
+    let timers: ReturnType<typeof setTimeout>[] = []
 
-    function update() {
-        const el = current
-        const shown = !!el && el.getAttribute('data-anchor-status') === 'displayed'
-            && getComputedStyle(el).display !== 'none'
-        const h = shown ? Math.round(el!.getBoundingClientRect().height) : 0
-        if (h > 0) root.style.setProperty('--ad-anchor-h', `${h}px`)
-        else root.style.removeProperty('--ad-anchor-h')
+    // The frame and everything drawn in it, as far as it is on screen.
+    function reach(bar: HTMLElement) {
+        let top = Infinity
+        let bottom = -Infinity
+        for (const el of [bar, ...bar.querySelectorAll<HTMLElement>('*')]) {
+            const r = el.getBoundingClientRect()
+            if (r.width < 1 || r.height < 1 || getComputedStyle(el).visibility === 'hidden') continue
+            top = Math.min(top, r.top)
+            bottom = Math.max(bottom, r.bottom)
+        }
+        return {top, bottom}
     }
 
+    function measure() {
+        let above = 0
+        let below = 0
+        for (const bar of bars) {
+            if (!bar.isConnected || getComputedStyle(bar).display === 'none') continue
+            const {top, bottom} = reach(bar)
+            if (bottom <= 0 || top >= innerHeight) continue
+            // A collapsed top bar still shows its tab, over the page's corner.
+            if ((top + bottom) / 2 < innerHeight / 2) above = Math.max(above, Math.ceil(bottom))
+            else if (bar.getAttribute('data-anchor-status') === 'displayed') {
+                below = Math.max(below, Math.round(bar.getBoundingClientRect().height))
+            }
+        }
+        set('--ad-anchor-h', below)
+        set('--ad-top', above)
+        root.classList.toggle('ad-top', above > 0)
+        // The bar pushes the page down as it arrives, and the browser scrolls
+        // by the same amount to hold its place, which leaves the header and
+        // the toolbar under the bar. Someone still at the top stays there.
+        if (above > topShown && scrollY > 0 && scrollY <= above + 1) scrollTo(0, 0)
+        topShown = above
+    }
+
+    function set(name: string, px: number) {
+        if (px > 0) root.style.setProperty(name, `${px}px`)
+        else root.style.removeProperty(name)
+    }
+
+    // Now, and again once its slide-in or collapse has finished.
+    function update() {
+        measure()
+        timers.forEach(clearTimeout)
+        timers = [400, 1200].map(ms => setTimeout(measure, ms))
+    }
+
+    const mo = new MutationObserver(muts => {
+        for (const m of muts) {
+            const bar = (m.target as Element).closest('body > ins.adsbygoogle') as HTMLElement | null
+            if (bar?.hasAttribute('data-anchor-status') && !bars.has(bar)) {
+                bars.add(bar)
+                ro.observe(bar)
+            }
+        }
+        if (bars.size) update()
+    })
+
+    const watched = new WeakSet<Element>()
     function track(el: Element) {
         if (watched.has(el) || !el.matches('ins.adsbygoogle')) return
         watched.add(el)
-        new MutationObserver(() => {
-            if (el.hasAttribute('data-anchor-status')) {
-                current = el as HTMLElement
-                ro.observe(el)
-            }
-            update()
-        }).observe(el, {attributes: true, attributeFilter: ['data-anchor-status', 'style']})
+        mo.observe(el, {attributes: true, childList: true, subtree: true, attributeFilter: ['data-anchor-status', 'style', 'class']})
+        if (el.hasAttribute('data-anchor-status')) {
+            bars.add(el as HTMLElement)
+            ro.observe(el)
+        }
+        if (bars.size) update()
     }
 
     new MutationObserver(muts => {
-        for (const m of muts) m.addedNodes.forEach(n => { if (n instanceof Element) track(n) })
+        let gone = false
+        for (const m of muts) {
+            m.addedNodes.forEach(n => { if (n instanceof Element) track(n) })
+            m.removedNodes.forEach(n => { if (bars.delete(n as HTMLElement)) gone = true })
+        }
+        if (gone) update()
     }).observe(document.body, {childList: true})
     document.querySelectorAll('body > ins.adsbygoogle').forEach(track)
+    addEventListener('resize', () => { if (bars.size) update() })
 })

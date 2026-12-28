@@ -993,6 +993,7 @@ const COLOR_PRESETS: Record<number, string[]> = {
 const COLOR_COUNTS = Object.keys(COLOR_PRESETS).map(Number);
 
 const showOnboarding = ref(false);
+const boardSetup = ref(false);
 let onboardingWait: (() => void) | null = null;
 const onbSize = ref(16);
 const onbColorCount = ref(16);
@@ -4698,7 +4699,11 @@ onMounted(async () => {
   const hasContent = editorData.value.layers?.some(l => Object.keys(l.pixels || {}).length > 0);
   // A landing page's preset (sprite maker, animation maker) already set the
   // board up; asking again would overwrite its size, palette or frames.
-  if (!onboarded && !route.query.id && !hasContent && !props.preset) {
+  // Phones skip the dialog: the first tap draws, and the same choices wait
+  // behind a button on the board (boardSetup).
+  const phone = coarsePointer.value && window.innerWidth < 768;
+  boardSetup.value = phone && !props.preset && !route.query.id;
+  if (!phone && !onboarded && !route.query.id && !hasContent && !props.preset) {
     // Wait for the first tap, key or scroll: opened on load, the dialog was
     // measured as the page's main content on mobile, seconds after it drew.
     const events = ['pointerdown', 'keydown', 'scroll'] as const;
@@ -5435,7 +5440,7 @@ watch(
           </button>
         </ui-tooltip>
         <ui-dropdown-menu position="right" :label="$t('c_PXEditor.export')">
-          <button class="publish-toolbar-btn tm-publish tm-ghost" :aria-label="$t('c_PXEditor.export')">
+          <button class="publish-toolbar-btn tm-publish tm-ghost tm-labelled" :aria-label="$t('c_PXEditor.export')">
             <span class="icon icon-download"/>
             <span class="tm-publish-label">{{ $t('c_PXEditor.export') }}</span>
           </button>
@@ -5644,6 +5649,9 @@ watch(
                 @keydown.esc.prevent.stop="renaming = null"
                 @blur="commitRename"
             >
+            <button v-if="boardSetup && boardBlank && canvasReady" type="button" class="board-setup" @click="openOnboarding">
+              <span class="icon icon-image"/><span>{{ $t('c_PXEditor.sizeAndReference') }}</span>
+            </button>
             <div v-if="pickedBoards.length > 1" class="board-multibar" role="toolbar" :aria-label="$t('c_PXEditor.nBoardsSelected', {count: pickedBoards.length})">
               <span class="board-multibar-count">{{ $t('c_PXEditor.nBoardsSelected', {count: pickedBoards.length}) }}</span>
               <button type="button" class="board-multibar-btn" @click="hidePickedBoards">
@@ -6439,6 +6447,33 @@ canvas.guide-h:not(.panning) { cursor: row-resize; }
   border-radius: var(--radius-sm);
   box-shadow: var(--shadow);
   white-space: nowrap;
+}
+
+/* Phones: size, colours and reference of a board that is still empty. */
+.board-setup {
+  position: absolute;
+  bottom: var(--space-3);
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 3;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 32px;
+  padding: 0 var(--space-3);
+  font-size: var(--text-xs);
+  font-weight: 700;
+  color: var(--foreground);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  box-shadow: var(--shadow);
+  white-space: nowrap;
+}
+
+.board-setup .icon {
+  width: var(--icon-sm);
+  height: var(--icon-sm);
 }
 
 .board-multibar-count {
