@@ -23,7 +23,6 @@ interface Summary {
   missions?: Mission[]
   referral?: {
     signup_reward: number
-    purchase_rate: number
     invited?: number
     earned?: number
   }
@@ -180,7 +179,6 @@ watch(() => auth.isLogged, (v) => {
             </div>
           </div>
           <div class="msn-use">
-            <span class="msn-soon">{{ $t('p_missions.soon') }}</span>
             <span class="icon icon-gift"/>
             <div class="msn-use-main">
               <div class="msn-use-title">{{ $t('p_missions.tipArtists') }}</div>
@@ -269,10 +267,9 @@ watch(() => auth.isLogged, (v) => {
             <div class="msn-invite-head">
               <span class="icon icon-gift msn-invite-ic"/>
               <div class="msn-row-main">
-                <div class="msn-invite-title">{{ $t('p_missions.inviteFriendsEarnForever') }}</div>
+                <div class="msn-invite-title">{{ $t('p_missions.inviteFriends') }}</div>
                 <div class="msn-invite-sub">
-                  <strong>+{{ sum.referral.signup_reward }}</strong> {{ $t('p_missions.perFriendWhoJoins') }}<template v-if="sum.referral.purchase_rate">
-                  · <strong>{{ Math.round(sum.referral.purchase_rate * 100) }}%</strong> {{ $t('p_missions.ofEveryCreditPackTheyBuy') }}</template>
+                  <strong>+{{ sum.referral.signup_reward }}</strong> {{ $t('p_missions.perFriendWhoJoins') }}
                 </div>
               </div>
             </div>
