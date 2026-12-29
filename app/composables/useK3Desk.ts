@@ -97,6 +97,7 @@ export function provideK3Desk(desk: Ref<HTMLElement | null>, layout: K3Layout, s
   const guides = ref<K3Guide[]>([])
   let top = 1
   let queued = false
+  let resizing = false
 
   // Remembered layout: one per screen class, so a phone and a desktop
   // don't fight over the same pins.
@@ -205,8 +206,27 @@ export function provideK3Desk(desk: Ref<HTMLElement | null>, layout: K3Layout, s
     p.y = Math.round(Math.max(0, Math.min(p.y, d.h - s.h)))
   }
 
+  // A window whose content grew (the timeline, at its first added frame) kept
+  // its pin and ran off the desk's bottom. Unmoved windows are laid out again,
+  // as on a desk resize; folding and the visitor's own resizing are not this.
+  const seen = new Map<string, { h: number, folded: boolean }>()
+  const winRo = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(() => {
+    let grew = false
+    for (const [id, el] of els) {
+      const p = places[id]
+      if (!p) continue
+      const was = seen.get(id)
+      const now = {h: el.offsetHeight, folded: p.folded}
+      seen.set(id, now)
+      if (was?.h && now.h && was.h !== now.h && !was.folded && !now.folded && p.placed && !p.moved) grew = true
+    }
+    if (grew && !resizing) schedule()
+  })
+  onBeforeUnmount(() => winRo?.disconnect())
+
   function register(id: string, el: HTMLElement) {
     els.set(id, el)
+    winRo?.observe(el)
     if (!places[id]) {
       const z0 = Number.isFinite(savedZ[id]) ? savedZ[id] : top++
       places[id] = {x: 0, y: 0, z: z0, folded: false, placed: false, moved: false, foldSet: false, w: null, h: null, sized: false}
@@ -223,6 +243,9 @@ export function provideK3Desk(desk: Ref<HTMLElement | null>, layout: K3Layout, s
   }
 
   function unregister(id: string) {
+    const el = els.get(id)
+    if (el) winRo?.unobserve(el)
+    seen.delete(id)
     els.delete(id)
     schedule()
   }
@@ -376,6 +399,7 @@ export function provideK3Desk(desk: Ref<HTMLElement | null>, layout: K3Layout, s
     e.stopPropagation()
     lift(id)
     p.sized = true
+    resizing = true
     const sx = e.clientX
     const sy = e.clientY
     const ow = el.offsetWidth
@@ -398,7 +422,11 @@ export function provideK3Desk(desk: Ref<HTMLElement | null>, layout: K3Layout, s
         : snap.square
         ? Math.round(p.w + (oh - ow))
         : Math.round(fit(oh, ev.clientY - sy, sys, MIN_H, d.h - p.y))
-    }, persist)
+    }, () => {
+      // After the last size has been observed.
+      setTimeout(() => { resizing = false }, 100)
+      persist()
+    })
   }
 
   // Forget every drag, resize and fold: back to the default layout.
