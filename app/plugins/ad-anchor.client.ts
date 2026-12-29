@@ -1,11 +1,7 @@
 /* AdSense's anchor ad is a fixed bar at the top or the bottom of the screen,
-   above everything else on the page. The bar is never touched: the layout
-   moves out of its way instead.
+   above everything else on the page. The bar is never touched.
 
-   Bottom: on the readme screens the page is pinned to the viewport (100vh)
-   with its own scrolling panes, so the bar sat over the last rows of the
-   grid, the readme and the app footer, out of reach. Its height goes in
-   --ad-anchor-h on <html>, and main.css ends the page above it.
+   Bottom: it lies over the page, which keeps its full height.
 
    Top: the bar covered the editor's toolbar and dialogs. How far down it
    reaches (with its collapse tab, which hangs below the frame) goes in
@@ -37,30 +33,21 @@ export default defineNuxtPlugin(() => {
 
     function measure() {
         let above = 0
-        let below = 0
         for (const bar of bars) {
             if (!bar.isConnected || getComputedStyle(bar).display === 'none') continue
             const {top, bottom} = reach(bar)
             if (bottom <= 0 || top >= innerHeight) continue
             // A collapsed top bar still shows its tab, over the page's corner.
             if ((top + bottom) / 2 < innerHeight / 2) above = Math.max(above, Math.ceil(bottom))
-            else if (bar.getAttribute('data-anchor-status') === 'displayed') {
-                below = Math.max(below, Math.round(bar.getBoundingClientRect().height))
-            }
         }
-        set('--ad-anchor-h', below)
-        set('--ad-top', above)
+        if (above > 0) root.style.setProperty('--ad-top', `${above}px`)
+        else root.style.removeProperty('--ad-top')
         root.classList.toggle('ad-top', above > 0)
         // The bar pushes the page down as it arrives, and the browser scrolls
         // by the same amount to hold its place, which leaves the header and
         // the toolbar under the bar. Someone still at the top stays there.
         if (above > topShown && scrollY > 0 && scrollY <= above + 1) scrollTo(0, 0)
         topShown = above
-    }
-
-    function set(name: string, px: number) {
-        if (px > 0) root.style.setProperty(name, `${px}px`)
-        else root.style.removeProperty(name)
     }
 
     // Now, and again once its slide-in or collapse has finished.

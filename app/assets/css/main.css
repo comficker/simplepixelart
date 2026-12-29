@@ -550,9 +550,8 @@ input[type=number] {
 }
 
 @media (min-width: 1280px) {
-    /* Less the anchor ad, while one shows (plugins/ad-anchor.client.ts). */
     .main-wrapper.dash:has(.page > .tool-doc) .dash-main {
-        height: calc(100vh - var(--ad-anchor-h, 0px));
+        height: 100vh;
         min-height: 0;
     }
 
@@ -5425,11 +5424,6 @@ select.publish-input { height: var(--tm-ctl, 34px); cursor: pointer; }
     display: none;
 }
 
-/* A page that scrolls as a whole keeps its end clear of the anchor ad. */
-body {
-    padding-bottom: var(--ad-anchor-h, 0px);
-}
-
 html:is(:lang(ja), :lang(ko), :lang(zh), :lang(ru)) :is(.screen-title, .home-hero-title, .page-hero .page-hero-cta .btn, .rv-label) {
     font-family: var(--font-display);
     font-weight: 800;
@@ -5484,7 +5478,7 @@ html.ad-top .dash-main {
 @media (min-width: 1280px) {
     html.ad-top .main-wrapper.dash:has(.page > .tool-doc) .dash-main,
     html.ad-top .main-wrapper.dash:has(.browse) .dash-main {
-        height: calc(100vh - var(--ad-top) - var(--ad-anchor-h, 0px));
+        height: calc(100vh - var(--ad-top));
         min-height: 0;
     }
 }
