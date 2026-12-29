@@ -1554,7 +1554,8 @@ function toggleSelect() {
 /** The part of the stage the K3 windows leave free, in stage px: of the
  *  rectangles bounded by the stage and window edges that no window overlaps,
  *  the one that shows `w` x `h` world px the largest. The whole stage when
- *  the windows are off, or when what they leave is under half its size. */
+ *  the windows are off, or when what they leave is under half its size (in
+ *  the Windows app, which has less room: under an eighth). */
 function freeView(w: number, h: number): {x: number, y: number, w: number, h: number} {
   const all = {x: 0, y: 0, w: stageW.value, h: stageH.value};
   const stage = canvas.value?.getBoundingClientRect();
@@ -1573,33 +1574,51 @@ function freeView(w: number, h: number): {x: number, y: number, w: number, h: nu
   const xs = edges(0, all.w, 'l', 'r');
   const ys = edges(0, all.h, 't', 'b');
   let best = all, bestZ = 0;
+  // Of equal ones the app takes the largest, so the art sits in its middle.
+  const roomier = (x: number, y: number) => isWindowsApp() && x * y > best.w * best.h;
   for (let i = 0; i < xs.length; i++) for (let j = i + 1; j < xs.length; j++) {
     const x0 = xs[i]!, x1 = xs[j]!;
-    if ((x1 - x0) / w <= bestZ) continue;
+    if ((x1 - x0) / w < bestZ) continue;
     for (let m = 0; m < ys.length; m++) for (let n = m + 1; n < ys.length; n++) {
       const y0 = ys[m]!, y1 = ys[n]!;
       const z = Math.min((x1 - x0) / w, (y1 - y0) / h);
-      if (z <= bestZ) continue;
+      if (z < bestZ || (z === bestZ && !roomier(x1 - x0, y1 - y0))) continue;
       if (wins.some(r => r.l < x1 && r.r > x0 && r.t < y1 && r.b > y0)) continue;
       bestZ = z;
       best = {x: x0, y: y0, w: x1 - x0, h: y1 - y0};
     }
   }
-  return best.w * best.h * 2 < all.w * all.h ? all : best;
+  return best.w * best.h * (isWindowsApp() ? 8 : 2) < all.w * all.h ? all : best;
 }
 
 /** Zoom and pan so the world box sits centred in the free part of the stage. */
 function fitBox(bx: number, by: number, w: number, h: number, pad: number) {
   const v = freeView(w, h);
-  let z = Math.min((v.w - pad) / w, (v.h - pad) / h);
+  // The app counts the board's own window: band above, grip strip below.
+  const app = props.k3 && isWindowsApp();
+  const [top, bottom, side] = app ? [34, 14, 6] : [0, 0, 0];
+  if (app) pad = 8;
+  let z = Math.min((v.w - pad - 2 * side) / w, (v.h - pad - top - bottom) / h);
   z = z >= 1 ? Math.floor(z) : z;
   z = Math.max(ZOOM_MIN, Math.min(ZOOM_MAX, z));
   if (!isFinite(z) || z <= 0) z = 1;
   zoom.value = z;
   cam.value = {
     x: Math.round(v.x + (v.w - w * z) / 2 - bx * z),
-    y: Math.round(v.y + (v.h - h * z) / 2 - by * z),
+    y: Math.round(v.y + (v.h - h * z + top - bottom) / 2 - by * z),
   };
+  fitted = {...cam.value, z};
+}
+
+// The view the last fit left. While the visitor hasn't panned or zoomed away
+// from it, the app fits again when its window or a panel changes size.
+let fitted: {x: number, y: number, z: number} | null = null;
+const isFitted = () => !!fitted && fitted.x === cam.value.x && fitted.y === cam.value.y && fitted.z === zoom.value;
+function refit() {
+  if (isFitted()) fitAllBoards();
+}
+function saveCamera() {
+  localStorage.setItem('workspace_camera', JSON.stringify({x: cam.value.x, y: cam.value.y, z: zoom.value, ...(isWindowsApp() && isFitted() ? {fit: 1} : {})}));
 }
 
 function centerView() {
@@ -1776,20 +1795,31 @@ const k3desk = props.k3 ? provideK3Desk(deskEl, (desk, sizes) => {
     const CHIP = 44
     // Six 28px swatches a row: 2px gaps, the window's 8px gutter.
     const COLOURS_W = 6 * 28 + 5 * 2 + 2 * 8
-    const out: Record<string, {x: number, y: number, folded?: boolean}> = {}
+    const ANIM_APP_W = 640
+    const out: Record<string, {x: number, y: number, folded?: boolean, w?: number}> = {}
     const sz = (id: string) => sizes[id] || {w: 0, h: 0}
     out.tools = {x: G, y: G}
     if (desk.w >= 840) {
+      let right = desk.w - G
       let y = G
       for (const id of ['preview', 'stamp', 'tileset', 'layers']) {
         if (!sizes[id]) continue
         out[id] = {x: desk.w - sz(id).w - G, y}
         y += sz(id).h + G
+        right = Math.min(right, desk.w - sz(id).w - 2 * G)
       }
       // Animation centred along the bottom; colours flush to the bottom-left,
       // six swatches wide, its height showing two rows (k3-editor.css).
       const anim = sz('animation')
       out.animation = {x: Math.max(G, (desk.w - anim.w) / 2), y: desk.h - anim.h - G}
+      // The app: wide enough for its controls on one row, which leaves the
+      // art more height, and clear of the colours and the right-hand stack.
+      if (isWindowsApp()) {
+        const left = COLOURS_W + 2 * G
+        const end = desk.h - anim.h - G < y ? right : desk.w - G
+        const w = Math.max(260, Math.min(ANIM_APP_W, end - left))
+        out.animation = {x: Math.max(left, Math.min((desk.w - w) / 2, end - w)), y: desk.h - anim.h - G, w}
+      }
       out.colours = {x: G, y: desk.h - sz('colours').h - G, w: COLOURS_W}
     } else {
       // Colours six swatches wide, flush to the bottom-left; the folded
@@ -2798,7 +2828,7 @@ function handleKeyDown(e: any) {
 function flushOnHide() {
   sendToolUsage('hide');
   if (camSaveTimer) { clearTimeout(camSaveTimer); camSaveTimer = null; }
-  try { localStorage.setItem('workspace_camera', JSON.stringify({x: cam.value.x, y: cam.value.y, z: zoom.value})); } catch {  }
+  try { saveCamera(); } catch {  }
   store.flush();
 }
 
@@ -3263,7 +3293,7 @@ function drawK3BoardChrome(b: any, sx: number, sy: number, bw: number, bh: numbe
     const room = bwid - 16 - sizeW - dotsW - 8;
     const name = k3FitName((b.data.name || 'Untitled').toUpperCase(), room);
     if (room > 12) c.fillText(name, bx + 16, by + K3_BAR_H / 2 + 1);
-    c.fillStyle = active ? K3_INK : K3_MUTED;
+    c.fillStyle = active || isWindowsApp() ? K3_INK : K3_MUTED;
     c.fillText(size, bx + bwid - dotsW - sizeW, by + K3_BAR_H / 2 + 1);
   }
   const btns = k3BoardBtns(b);
@@ -4560,10 +4590,15 @@ useSettledResize(stageWrap, () => {
   if (!stageInited) {
     stageInited = true;
     centerView();
-  }
+  } else if (isWindowsApp()) refit();
   scheduleDraw();
   scheduleMiniMap();
 });
+// The panels move only when they are laid out: not while a window is dragged.
+if (k3desk) watch(() => {
+  const p = k3desk.places.animation;
+  return p && !p.moved && !p.sized ? `${p.y} ${p.w} ${p.folded}` : '';
+}, () => { if (isWindowsApp()) setTimeout(refit, 50); });
 
 onMounted(async () => {
   // Read it once: the flag is stripped from the URL below, and route.query is
@@ -4667,7 +4702,12 @@ onMounted(async () => {
   if (!isNewCanvas) {
     try {
       const sc = JSON.parse(localStorage.getItem('workspace_camera') || 'null');
-      if (sc && isFinite(sc.z) && isFinite(sc.x) && isFinite(sc.y)) {
+      if (sc?.fit) {
+        // Left on a view the Windows app fitted: fit it to this window, which
+        // in a site tab is another size.
+        stageInited = true;
+        fitAllBoards();
+      } else if (sc && isFinite(sc.z) && isFinite(sc.x) && isFinite(sc.y)) {
         cam.value = {x: sc.x, y: sc.y};
         zoom.value = Math.max(ZOOM_MIN, Math.min(ZOOM_MAX, sc.z));
         stageInited = true;
@@ -4751,7 +4791,7 @@ onUnmounted(() => {
   if (camSaveTimer) {
     clearTimeout(camSaveTimer);
     try {
-      localStorage.setItem('workspace_camera', JSON.stringify({x: cam.value.x, y: cam.value.y, z: zoom.value}));
+      saveCamera();
     } catch {  }
   }
   window.removeEventListener('mousemove', doResizeBoard);
@@ -4800,7 +4840,7 @@ watch([cam, zoom], () => {
   if (camSaveTimer) clearTimeout(camSaveTimer);
   camSaveTimer = setTimeout(() => {
     try {
-      localStorage.setItem('workspace_camera', JSON.stringify({x: cam.value.x, y: cam.value.y, z: zoom.value}));
+      saveCamera();
     } catch {  }
   }, 400);
 }, {deep: true});

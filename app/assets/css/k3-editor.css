@@ -597,7 +597,7 @@ html:not(.editor-fullscreen) .k3-skin .editor > .editor-toolbar {
 
 /* Folded to a chip: a 44px square showing what the window holds. */
 .k3-skin .k3-desk .k3-win.k3-chip-mode {
-    width: 44px;
+    width: 48px;
     height: 44px;
     min-width: 0;
     padding: 0;
@@ -1429,4 +1429,153 @@ html:is(:lang(ja), :lang(ko), :lang(zh), :lang(ru)) .k3-skin :is(.k3-head .publi
     font-weight: 700;
     text-transform: none;
     -webkit-font-smoothing: auto;
+}
+
+/* ---- Windows app (helper/windows-app.ts puts the class on <html>) -------
+   The app's title bar and status bar are part of the editor there, so they
+   speak its pixel face; the desk gives the art more room. */
+
+/* Secondary text: 4.7:1 on the cream, 5.3:1 on the paper (was 3.2:1). */
+html.windows-app :is(.k3-skin .k3-desk, .ui-modal, .board-menu, .dropdown-menu) {
+    --k3-muted: #6A6152;
+}
+
+html.windows-app .k3-skin .k3-desk :is(.tl-colhead i, .tl-tag i) {
+    opacity: 1;
+}
+
+/* On the tan of the current row the grey is 3:1: ink. */
+html.windows-app .k3-skin .k3-desk .layers li:is(.active, .selected) .layer-del:not(:hover) {
+    color: var(--k3-ink);
+}
+
+/* Icons of the other rows: 3:1 at least (0.6 gave 2.4). */
+html.windows-app .k3-skin .k3-desk .layers li:not(.active) .layer-del {
+    opacity: 0.85;
+}
+
+/* "Fit" is a longer word in most languages: it ran over the zoom beside it. */
+html.windows-app .k3-skin .k3-head .toolbar-btn:has(.fit-label) {
+    width: auto;
+    min-width: 28px;
+    padding: 0 4px;
+}
+
+/* Export and Save: keys of the bar like the ones beside them, no plate. */
+html.windows-app .k3-skin .k3-head .publish-toolbar-btn.tm-ghost:not(:hover) {
+    background: transparent;
+}
+
+html.windows-app .k3-skin .editor-foot {
+    flex-wrap: nowrap;
+    min-height: 24px;
+    padding: 0 var(--space-3);
+}
+
+html.windows-app .k3-skin .editor-foot > * {
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+
+html.windows-app .k3-skin .editor-foot > :last-child {
+    flex-shrink: 0;
+}
+
+html.windows-app:not(:is(:lang(ja), :lang(ko), :lang(zh), :lang(ru))) .k3-skin .editor-foot > * {
+    font-family: "Micro 5", var(--font-body);
+    font-size: 16px;
+    line-height: 1;
+    text-transform: uppercase;
+    -webkit-font-smoothing: none;
+}
+
+/* Brush sizes: one strip of small cells under the tools, the current one in
+   ink. In the tools' own grid, tan like them, two tools looked chosen. */
+@media (pointer: fine) {
+    html.windows-app .k3-skin .k3-desk .brush-sizes {
+        display: grid;
+        grid-column: 1 / -1;
+        grid-template-columns: repeat(auto-fill, 20px);
+        justify-content: space-between;
+        gap: 4px 2px;
+        margin-top: 4px;
+    }
+
+    html.windows-app .k3-skin .k3-desk .brush-size {
+        height: 20px;
+        box-shadow: none;
+    }
+
+    /* The dots' inline sizes are for a 32px cell. */
+    html.windows-app .k3-skin .k3-desk .brush-size-dot {
+        zoom: 0.7;
+    }
+}
+
+html.windows-app .k3-skin .k3-desk .brush-size.active {
+    background: var(--k3-ink);
+    box-shadow: none;
+}
+
+html.windows-app .k3-skin .k3-desk .brush-size.active .brush-size-dot {
+    background: var(--k3-cream);
+}
+
+/* Animation: controls on one row, shorter head, fewer rows before it scrolls. */
+html.windows-app .k3-skin .k3-desk .timeline > .widget-body {
+    padding: 8px 0 0;
+}
+
+html.windows-app .k3-skin .k3-desk .timeline :is(.tl-bar, .tl-controls) {
+    gap: 8px;
+}
+
+html.windows-app .k3-skin .k3-desk .timeline .tl-field {
+    gap: 4px;
+}
+
+html.windows-app .k3-skin .k3-desk .timeline .tl-field input {
+    width: 44px;
+    padding: 0 2px 0 6px;
+}
+
+/* Those languages use the wider body face: three digits need the room. */
+html.windows-app:is(:lang(ja), :lang(ko), :lang(zh), :lang(ru)) .k3-skin .k3-desk .timeline .tl-field input {
+    width: 52px;
+}
+
+html.windows-app .k3-skin .k3-desk .timeline .tl-toggle {
+    padding: 0 6px;
+}
+
+html.windows-app .k3-skin .k3-desk .timeline .tl-divider {
+    display: none;
+}
+
+html.windows-app .k3-skin .k3-desk .timeline .tl-play {
+    width: 28px;
+    height: 28px;
+}
+
+html.windows-app .k3-skin .k3-desk .timeline .tl-colhead {
+    line-height: 1;
+}
+
+@media (max-height: 820px) {
+    html.windows-app .k3-skin .k3-desk .timeline:not([style*="height"]) .tl-grid {
+        max-height: 150px;
+    }
+}
+
+/* Its label needs six frames of width; under that it was cut mid-word (the
+   row's tooltip says the same). */
+html.windows-app .k3-skin .k3-desk .timeline .tl-bgcel {
+    container-type: inline-size;
+}
+
+@container (max-width: 200px) {
+    html.windows-app .k3-skin .k3-desk .timeline .tl-bgcel em {
+        display: none;
+    }
 }
