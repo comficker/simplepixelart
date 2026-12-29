@@ -19,7 +19,8 @@ const displayFrames = computed<AnimationFrame[]>(() => {
 })
 
 const maxLayers = computed(() => displayFrames.value.reduce((m, f) => Math.max(m, f.layers.length), 0))
-const rowIndexes = computed(() => Array.from({length: maxLayers.value}, (_, i) => i))
+// Top layer first and numbered from the bottom, as in the Layers window.
+const rowIndexes = computed(() => Array.from({length: maxLayers.value}, (_, i) => maxLayers.value - 1 - i))
 
 function rowName(li: number) {
   const active = displayFrames.value[store.currentFrameIndex]?.layers[li]
@@ -32,8 +33,15 @@ function rowName(li: number) {
 }
 
 function rowNum(li: number) {
-  return maxLayers.value - li
+  return li + 1
 }
+
+// The current layer's row stays in view.
+const gridEl = ref<HTMLElement | null>(null)
+watch(() => [store.currentLayerIndex, maxLayers.value], () => nextTick(() => {
+  const head = gridEl.value?.querySelector<HTMLElement>('.tl-hrow')
+  scrollRowIntoView(gridEl.value?.querySelector('.row-active'), gridEl.value, head?.offsetHeight)
+}), {flush: 'post'})
 
 const CEL = 34
 const GAP = 2
@@ -372,7 +380,7 @@ onUnmounted(() => { store.isPlaying = false })
         </button>
       </div>
 
-      <div class="tl-grid no-scrollbar">
+      <div ref="gridEl" class="tl-grid no-scrollbar">
 
         <div v-if="store.isAnimated && store.tags.length" class="tl-tags">
           <button
@@ -742,9 +750,17 @@ onUnmounted(() => { store.isPlaying = false })
   min-width: 100%;
 }
 
-.tl-hrow { margin-bottom: 2px; }
+/* The frame numbers stay while the rows scroll. */
+.tl-hrow {
+  position: sticky;
+  top: -2px;
+  z-index: 4;
+  padding-bottom: 2px;
+  background: var(--surface);
+}
 .tl-lrow + .tl-lrow { margin-top: 2px; }
 .tl-lrow { margin-top: 2px; }
+.tl-hrow + .tl-lrow { margin-top: 0; }
 
 .tl-corner,
 .tl-rowname {

@@ -4134,6 +4134,12 @@ const visibleLayers = computed(() => editorData.value.layers
     .filter(row => !row.layer._virtual)
     .reverse())
 
+// The current layer's row stays in view in a list taller than its window.
+watch(() => [store.currentLayerIndex, visibleLayers.value.length], () => nextTick(() => {
+  const row = layerList.value?.querySelector('li.active') as HTMLElement | null;
+  scrollRowIntoView(row, row?.closest('.widget-body'));
+}), {flush: 'post'});
+
 // Reorder by dragging a row; pointer events so it works with touch as well
 // as a mouse. The drag starts only once the pointer has moved a few pixels,
 // so a plain click still selects the layer.
@@ -5533,7 +5539,7 @@ watch(
                 type="button"
                 class="brush-size"
                 :class="{ active: store.brushSize === n }"
-                :title="$t('common.brushSizeN', {n})"
+                :title="`${$t('common.brushSizeN', {n})} (${n})`"
                 :aria-label="$t('common.brushSizeN', {n})"
                 :aria-pressed="store.brushSize === n"
                 @click="store.setBrushSize(n)"
