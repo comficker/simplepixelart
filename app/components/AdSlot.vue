@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import {cleanAddressBar} from '~/helper/auth-url'
+
 const {t} = useI18n()
 
 interface Props {
@@ -46,6 +48,7 @@ function ensureScript() {
   if (w.__adsScriptInjected) return
   w.__adsScriptInjected = true
   const inject = () => {
+    cleanAddressBar()
     const s = document.createElement('script')
     s.async = true
     s.crossOrigin = 'anonymous'

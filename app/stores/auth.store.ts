@@ -5,7 +5,6 @@ import {clearWorkspaceFull} from "~/helper/workspaceSnapshot";
 import type {User} from "~/types";
 
 export const useAuthStore = defineStore('auth', () => {
-    const route = useRoute()
     const authToken = useStatefulCookie('auth_token')
     const authTokenRefresh = useStatefulCookie('auth_token_refresh')
     const logged = ref<User | null>(null)
@@ -24,15 +23,6 @@ export const useAuthStore = defineStore('auth', () => {
         localStorage.removeItem('workspace_layout')
         localStorage.removeItem('sp_local_tilesets')
         void clearWorkspaceFull()
-    }
-
-    const authOAUTH = () => {
-        if (route.query.access_token) {
-            authToken.value = route.query.access_token + ''
-            if (route.query.refresh_token) {
-                authTokenRefresh.value = route.query.refresh_token + ''
-            }
-        }
     }
 
     const refreshToken = async (retry = 0) => {
@@ -112,7 +102,6 @@ export const useAuthStore = defineStore('auth', () => {
         isLogged,
         fetchInfo,
         logged,
-        authOAUTH,
         loginLocal,
         logout,
         refreshToken

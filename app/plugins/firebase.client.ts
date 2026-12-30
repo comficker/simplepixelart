@@ -1,4 +1,6 @@
-export default defineNuxtPlugin(() => {
+import {cleanAddressBar, hasTokens, stripTokens} from '~/helper/auth-url'
+
+export default defineNuxtPlugin((nuxtApp) => {
   if (import.meta.dev) return
 
   // Crawlers and headless browsers run JS too; keep them out of GA (the site
@@ -15,9 +17,14 @@ export default defineNuxtPlugin(() => {
     try {
       const {initializeApp, getApps, getApp} = await import('firebase/app')
       const app = getApps().length ? getApp() : initializeApp(config)
-      const {getAnalytics, isSupported, logEvent} = await import('firebase/analytics')
+      const {getAnalytics, initializeAnalytics, isSupported, logEvent} = await import('firebase/analytics')
       if (await isSupported()) {
-        const analytics = getAnalytics(app)
+        // GA takes the page address and the referrer by itself.
+        cleanAddressBar()
+        const referrer = stripTokens(document.referrer)
+        const analytics = referrer === document.referrer
+            ? getAnalytics(app)
+            : initializeAnalytics(app, {config: {page_referrer: referrer}})
         setTracker((name, params) => logEvent(analytics, name, params))
       }
     } catch (e) {
@@ -25,11 +32,17 @@ export default defineNuxtPlugin(() => {
     }
   }
 
-  if ('requestIdleCallback' in window) {
-    // A visitor gone before analytics starts is never counted, and the old
-    // 5s wait lost every quick bounce.
-    (window as any).requestIdleCallback(init, {timeout: 1500})
-  } else {
-    setTimeout(init, 1000)
+  const start = () => {
+    if ('requestIdleCallback' in window) {
+      // A visitor gone before analytics starts is never counted, and the old
+      // 5s wait lost every quick bounce.
+      (window as any).requestIdleCallback(init, {timeout: 1500})
+    } else {
+      setTimeout(init, 1000)
+    }
   }
+  // The router writes the address it was opened with back to the bar before
+  // the app mounts. With tokens in it, cleaning any earlier is undone.
+  if (hasTokens(location.href)) nuxtApp.hook('app:mounted', start)
+  else start()
 })
