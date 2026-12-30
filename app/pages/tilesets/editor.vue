@@ -1070,6 +1070,7 @@ async function exportPNG() {
     const blob = await renderSheet(L)
     if (!blob) throw new Error('no blob')
     downloadBlob(blob, `${ts.id_string}${exportSuffix.value}_tileset_${w}x${h}.png`)
+    track('tool_export', {placement: 'tileset_editor', format: 'png'})
   } catch {
     toast.error(t('p_tilesets_editor.couldNotExportTilesFailed'))
   } finally {
@@ -1104,6 +1105,7 @@ async function exportJSON() {
         new Blob([JSON.stringify(sidecar, null, 2)], {type: 'application/json'}),
         `${ts.id_string}${exportSuffix.value}_tileset.json`,
     )
+    track('tool_export', {placement: 'tileset_editor', format: 'json'})
   } catch {
     toast.error(t('p_tilesets_editor.couldNotExport'))
   } finally {
@@ -1169,6 +1171,7 @@ async function exportEngine(kind: 'godot' | 'tiled') {
     }
     files.push({name: 'README.txt', data: enc.encode(engineReadme(kind, ts.name, base, image))})
     downloadBlob(createZip(files), `${base}_${kind}.zip`)
+    track('tool_export', {placement: 'tileset_editor', format: kind})
     if (skipped) toast.warning(t('p_tilesets_editor.overlappingLeftOut', {count: skipped}, skipped))
   } catch {
     toast.error(t('p_tilesets_editor.couldNotExport'))
@@ -2113,7 +2116,10 @@ function generateBorders(gArg?: TileGroup, silent = false) {
       dirty.value = true
       showBuild.value = false
       if (!auth.isLogged) autosaveLocal()
-      if (!silent) toast.success(t('p_tilesets_editor.filledNTilesWithBase', {count: fillMasks.length}, fillMasks.length))
+      if (!silent) {
+        trackFeature('borders')
+        toast.success(t('p_tilesets_editor.filledNTilesWithBase', {count: fillMasks.length}, fillMasks.length))
+      }
       scheduleDraw()
       return
     }
@@ -2142,7 +2148,10 @@ function generateBorders(gArg?: TileGroup, silent = false) {
     dirty.value = true
     showBuild.value = false
     if (!auth.isLogged) autosaveLocal()
-    if (!silent) toast.success(t('p_tilesets_editor.bordersComposed', {count: masks.length}, masks.length))
+    if (!silent) {
+      trackFeature('borders')
+      toast.success(t('p_tilesets_editor.bordersComposed', {count: masks.length}, masks.length))
+    }
     scheduleDraw()
   } catch {
     toast.error(t('p_tilesets_editor.couldNotComposeBorders'))

@@ -155,11 +155,13 @@ function selectRow(li: number) {
 function addFrame() {
   store.isPlaying = false
   store.addFrame(true)
+  trackFeature('animation')
 }
 
 function onDuplicate() {
   store.isPlaying = false
   store.duplicateFrame(store.currentFrameIndex)
+  trackFeature('animation')
 }
 
 function onDelete() {

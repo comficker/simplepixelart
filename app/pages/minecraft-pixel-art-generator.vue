@@ -133,6 +133,7 @@ function download() {
     a.href = URL.createObjectURL(blob)
     a.download = `minecraft-pixel-art-${w.value}x${h.value}.png`
     a.click()
+    track('tool_export', {placement: 'minecraft', format: 'png'})
     setTimeout(() => URL.revokeObjectURL(a.href), 1000)
   }, 'image/png')
 }

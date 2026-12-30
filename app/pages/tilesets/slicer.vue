@@ -1447,6 +1447,7 @@ function downloadTile() {
   a.href = crop.toDataURL('image/png')
   a.download = `sprite_${b.x}_${b.y}.png`
   a.click()
+  track('tool_export', {placement: 'slicer', format: 'png'})
   toast.success(t('p_tilesets_slicer.spriteDownloaded'))
 }
 
@@ -1486,6 +1487,7 @@ async function downloadAllZip() {
     if (!files.length) { toast.error(t('p_tilesets_slicer.nothingToExport')); return }
     const blob = createZip(files)
     downloadBlob(blob, 'tiles.zip')
+    track('tool_export', {placement: 'slicer', format: 'zip'})
     toast.success(skipped ? t('p_tilesets_slicer.exportedNTilesSkipped', {count: files.length, skipped}, files.length) : t('p_tilesets_slicer.exportedNTiles', {count: files.length}, files.length))
   } finally {
     exporting.value = false

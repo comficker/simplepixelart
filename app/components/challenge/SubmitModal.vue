@@ -41,6 +41,7 @@ async function pick(id: string) {
     await useNativeFetch(`/coloring/challenges/${props.challenge}/submit/`, {
       method: 'POST', body: {page_id_string: id},
     })
+    track('challenge_entry')
     const it = items.value.find(i => i.id === id)
     if (it && it.status !== 'public') {
       toast.info(t('c_SubmitModal.submittedMakePublic'))

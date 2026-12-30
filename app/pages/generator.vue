@@ -295,6 +295,7 @@ async function claimDaily() {
         '/coloring/economy/daily/', {method: 'POST'})
     summary.value.balance = res.balance
     summary.value.dailyClaimed = true
+    track('credit_claim', {trigger: 'daily', placement: 'generator'})
     toast.success(t('p_generator.dailyBonusToast', {n: res.granted}))
   } catch (e: any) {
     if ((e?.status ?? e?.response?.status) === 409) summary.value.dailyClaimed = true

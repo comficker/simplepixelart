@@ -4072,6 +4072,7 @@ function importReferenceImage() {
       img.onload = () => {
         referenceImage.value = img;
         referenceVisible.value = true;
+        trackFeature('reference');
         scheduleDraw();
       };
       img.src = dataUrl;
@@ -4632,7 +4633,10 @@ onMounted(async () => {
   if (route.query.palette) {
     try {
       const pal = await useNativeFetch<any>(`/coloring/palettes/${route.query.palette}/`)
-      if (pal?.colors?.length) store.applyPalette(pal.colors, 'replace', pal.id)
+      if (pal?.colors?.length) {
+        store.applyPalette(pal.colors, 'replace', pal.id)
+        trackFeature('palette')
+      }
     } catch (e) {  }
     const q = {...route.query}; delete q.palette
     router.replace({query: q}).catch(() => {})

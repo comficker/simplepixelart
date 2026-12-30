@@ -59,6 +59,7 @@ async function claimDaily() {
       sum.value.balance = res.balance
       sum.value.daily_claimed = true
     }
+    track('credit_claim', {trigger: 'daily', placement: 'missions'})
     toast.success(t('p_missions.plusNCredits', res.granted, {count: res.granted}))
   } catch (e: any) {
     // Only the backend's own "already claimed" marks it done; a network or
@@ -82,6 +83,7 @@ async function claimMission(m: Mission) {
         '/coloring/economy/missions/claim/', {method: 'POST', body: {code: m.code}})
     if (sum.value) sum.value.balance = res.balance
     m.claimed = true
+    track('credit_claim', {trigger: 'mission', placement: 'missions'})
     toast.success(t('p_missions.plusNCredits', res.granted, {count: res.granted}))
   } catch {
     toast.error(t('p_missions.couldNotClaimRefresh'))
@@ -109,6 +111,7 @@ async function redeem() {
         '/coloring/economy/redeem/', {method: 'POST', body: {code}})
     if (sum.value) sum.value.balance = res.balance
     redeemCode.value = ''
+    track('credit_claim', {trigger: 'code', placement: 'missions'})
     toast.success(t('p_missions.plusNCredits', res.granted, {count: res.granted}))
   } catch (e: any) {
     const key = REDEEM_ERRORS[e?.response?._data?.[0] || e?.data?.[0]]

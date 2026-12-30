@@ -26,6 +26,17 @@ export function track(name: string, params?: TrackParams) {
   else if (pending.length < 50) pending.push([name, params])
 }
 
+// `feature_use`: a named editor or tool feature did its job (a layer added, a
+// palette applied, borders built). Once per page load and feature, so it
+// counts people and not clicks. The name goes in `tool`, a param GA already
+// has as a dimension.
+const featuresUsed = new Set<string>()
+export function trackFeature(tool: 'layers' | 'palette' | 'reference' | 'animation' | 'borders' | 'converter') {
+  if (import.meta.server || featuresUsed.has(tool)) return
+  featuresUsed.add(tool)
+  track('feature_use', {tool})
+}
+
 export function setTracker(fn: (name: string, params?: TrackParams) => void) {
   send = fn
   for (const [name, params] of pending.splice(0)) fn(name, params)

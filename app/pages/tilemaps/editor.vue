@@ -1336,7 +1336,11 @@ function exportPNG() {
     ctx.fillRect(0, 0, cv.width, cv.height)
   }
   drawPlacedTiles(ctx, config, g, tileImages, 1)
-  cv.toBlob(b => { if (b) downloadBlob(b, `${exportName()}.png`) })
+  cv.toBlob(b => {
+    if (!b) return
+    downloadBlob(b, `${exportName()}.png`)
+    track('tool_export', {placement: 'tilemap_editor', format: 'png'})
+  })
 }
 
 // Engine and file exports live in helper/world-export, shared with a
@@ -1353,6 +1357,7 @@ function exportSource(): WorldExportSource {
 function exportJSON() {
   const f = exportWorldJSON(exportSource(), apiBase)
   downloadBlob(f.blob, f.filename)
+  track('tool_export', {placement: 'tilemap_editor', format: 'json'})
 }
 
 /** Wait until these tiles' images are in (or have failed). */
@@ -1374,6 +1379,7 @@ async function exportTiled() {
   try {
     const f = await exportWorldTiled(exportSource())
     downloadBlob(f.blob, f.filename)
+    track('tool_export', {placement: 'tilemap_editor', format: 'tiled'})
     if (f.missing) {
       toast.warning(config.mode === 'iso'
           ? t('p_tilemaps_editor.tileImagesNotLoaded', {count: f.missing}, f.missing)
@@ -1396,6 +1402,7 @@ async function exportGodot() {
   try {
     const f = await exportWorldGodot(exportSource())
     downloadBlob(f.blob, f.filename)
+    track('tool_export', {placement: 'tilemap_editor', format: 'godot'})
     if (f.missing) toast.warning(t('p_tilemaps_editor.tilesNotExported', {count: f.missing}, f.missing))
     else toast.success(t('p_tilemaps_editor.exportedGodot'))
   } catch {

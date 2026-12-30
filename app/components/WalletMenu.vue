@@ -48,6 +48,7 @@ async function claimDaily() {
       setBalance(res.balance)
       sum.value.daily_claimed = true
     }
+    track('credit_claim', {trigger: 'daily', placement: 'wallet'})
     toast.success(t('c_WalletMenu.plusNCredits', res.granted, {count: res.granted}))
   } catch {
     toast.error(t('c_WalletMenu.alreadyClaimedToday'))

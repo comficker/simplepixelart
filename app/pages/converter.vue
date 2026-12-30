@@ -241,6 +241,7 @@ function sendToEditor() {
   ws[id] = data
   if (!setWorkspaces(ws, id)) { toast.error(t('c_PXEditor.storageFull'), {duration: 15000}); return }
   localStorage.setItem('workspace_current', id)
+  trackFeature('converter')
   navigateTo(localePath(`/editor?id=${id}`))
 }
 

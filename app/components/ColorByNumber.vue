@@ -280,6 +280,7 @@ function fill(xs: Iterable<number>, c = selected.value) {
   if (colorDone(c)) pick(used.value.find(u => !colorDone(u)) ?? c)
   if (doneCount.value === cells.length && !finished.value) {
     finished.value = true
+    track('coloring_done')
     emit('finished')
   }
   return n

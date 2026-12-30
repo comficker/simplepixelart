@@ -110,6 +110,7 @@ function download() {
     a.href = URL.createObjectURL(blob)
     a.download = `${fileName.value}-${out.value.w}x${out.value.h}.png`
     a.click()
+    track('tool_export', {placement: 'resizer', format: 'png'})
     setTimeout(() => URL.revokeObjectURL(a.href), 1000)
   }, 'image/png')
 }
