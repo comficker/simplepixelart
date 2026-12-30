@@ -200,8 +200,10 @@ export const useEditor = defineStore('editor', () => {
     function moveBoard(id: string, x: number, y: number) {
         const b = boards.value.find(b => b.id === id)
         if (!b) return
-        b.x = Math.round(x)
-        b.y = Math.round(y)
+        // Not whole art pixels: zoomed in, one is dozens of screen px, and a
+        // dragged board stood still and then jumped.
+        b.x = Math.round(x * 100) / 100
+        b.y = Math.round(y * 100) / 100
     }
 
     function removeBoard(id: string) {
@@ -293,8 +295,8 @@ export const useEditor = defineStore('editor', () => {
         for (const b of boards.value) {
             const e = byId.get(String(b.id))
             if (!e) continue
-            b.x = Math.round(e.x) || 0
-            b.y = Math.round(e.y) || 0
+            b.x = Number(e.x) || 0
+            b.y = Number(e.y) || 0
             const data = b.id === activeBoardId.value ? editorData.value : b.data
             if (data) {
                 if (!data.meta) data.meta = {}
@@ -3152,8 +3154,8 @@ export const useEditor = defineStore('editor', () => {
         const target = boards.value.find(b => b.id === targetId)
         const vi = editorData.value.layers.indexOf(virtualLayer.value)
         if (!src || !target || targetId === activeBoardId.value || vi < 0) return 0
-        const dx = virtualLayer.value.x + src.x - target.x
-        const dy = virtualLayer.value.y + src.y - target.y
+        const dx = virtualLayer.value.x + Math.round(src.x - target.x)
+        const dy = virtualLayer.value.y + Math.round(src.y - target.y)
         const srcColors = editorData.value.colors
         const hex: { [key: string]: string } = {}
         for (const key of Object.keys(virtualLayer.value.pixels)) {

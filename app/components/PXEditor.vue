@@ -1524,6 +1524,24 @@ const isMovingBoard = ref(false);
 const moveBoardId = ref('');
 const boardMoveStart = ref({mx: 0, my: 0, bx: 0, by: 0});
 let boardDidMove = false;
+const BOARD_TAP = 4; // px of travel below which a press on a board is a click
+/** Like the panels: a dragged board keeps its whole title band on the stage,
+ *  and 64px of it across, or there is nothing left to take it back by. A
+ *  board that was already past an edge is only kept from going further. */
+function keepBoardOnStage(id: string, x: number, y: number): {x: number, y: number} {
+  const b = store.boards.find(bb => bb.id === id);
+  if (!props.k3 || !b) return {x, y};
+  const z = zoom.value, from = boardMoveStart.value;
+  const band = 4 + K3_BAR_H, w = b.data.width * z, keep = Math.min(64, w);
+  const hold = (v: number, start: number, lo: number, hi: number, c: number) => {
+    const s = c + start * z;
+    return (Math.max(Math.min(lo, s), Math.min(c + v * z, Math.max(hi, s))) - c) / z;
+  };
+  return {
+    x: hold(x, from.bx, keep - w, stageW.value - keep, cam.value.x),
+    y: hold(y, from.by, band, stageH.value, cam.value.y),
+  };
+}
 
 const isMarquee = ref(false);
 const marqueeStart = ref({x: 0, y: 0});
@@ -2394,11 +2412,13 @@ function draw(e: any) {
   if (isMovingBoard.value) {
     if ('touches' in e) e.preventDefault();
     const w = worldPos(e);
-    const dx = Math.round(w.x - boardMoveStart.value.mx);
-    const dy = Math.round(w.y - boardMoveStart.value.my);
-    if (dx !== 0 || dy !== 0) boardDidMove = true;
+    const dx = w.x - boardMoveStart.value.mx;
+    const dy = w.y - boardMoveStart.value.my;
+    if (!boardDidMove && Math.hypot(dx, dy) * zoom.value < BOARD_TAP) return;
+    boardDidMove = true;
     const snapped = snapBoard(moveBoardId.value, boardMoveStart.value.bx + dx, boardMoveStart.value.by + dy, !!(e as MouseEvent).altKey);
-    store.moveBoard(moveBoardId.value, snapped.x, snapped.y);
+    const kept = keepBoardOnStage(moveBoardId.value, snapped.x, snapped.y);
+    store.moveBoard(moveBoardId.value, kept.x, kept.y);
     scheduleDraw();
     return;
   }
@@ -2583,6 +2603,9 @@ function stopDraw() {
     const id = moveBoardId.value;
     moveBoardId.value = '';
     if (boardDidMove) {
+      // Placed by hand: the next resize or visit must not centre it again.
+      fitted = null;
+      try { saveCamera(); } catch {  }
       store.saveWorkspaceLayout();
     } else if (id !== store.activeBoardId) {
       store.setActiveBoard(id);
@@ -3492,7 +3515,7 @@ function snapBoard(id: string, x: number, y: number, free: boolean): {x: number,
   const b = store.boards.find(bb => bb.id === id);
   if (!b || free) { boardSnapLines.value = {x: null, y: null}; return {x, y}; }
   const w = b.data.width, h = b.data.height;
-  const reach = Math.max(0.5, 8 / zoom.value);
+  const reach = 8 / zoom.value;
   let bx: {at: number, line: number} | null = null, by: {at: number, line: number} | null = null;
   const take = (cur: typeof bx, at: number, line: number, v: number) =>
     Math.abs(at - v) <= reach && (!cur || Math.abs(at - v) < Math.abs(cur.at - v)) ? {at, line} : cur;
