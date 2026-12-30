@@ -1,7 +1,7 @@
 {
   "id": "/windows-app",
-  "name": "SimplePixelArt",
-  "short_name": "SimplePixelArt",
+  "name": "Simple Pixel Art",
+  "short_name": "Simple Pixel Art",
   "description": "Pixel art editor with layers, animation frames and palettes. No ads, no account.",
   "lang": "en",
   "dir": "ltr",
