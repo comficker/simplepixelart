@@ -3272,6 +3272,9 @@ export const useEditor = defineStore('editor', () => {
             if (b.minX > width - 1 || b.minY > height - 1 || b.maxX < 0 || b.maxY < 0) {
                 b.active = false
                 selectionState.value.selecting = false
+        // Doubled without end it froze the page.
+        const b = selectionState.value.bounds
+        if ((b.maxX - b.minX + 1) * factor > width * 2 || (b.maxY - b.minY + 1) * factor > height * 2) return
             } else {
                 b.maxX = Math.min(b.maxX, width - 1)
                 b.maxY = Math.min(b.maxY, height - 1)
