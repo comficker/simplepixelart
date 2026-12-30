@@ -632,6 +632,11 @@ let moveLastClient: { clientX: number, clientY: number } | null = null;
 // highlighted, it is where a drop lands) and whether Alt asks for a copy.
 const dropTargetId = ref('');
 const boardBtnTip = ref('');
+// A board is dragged by its band and frame like any other window: the hand
+// over them, whatever the tool. '' leaves the tool's own cursor.
+const chromeCursor = ref('');
+const boardCursor = computed(() =>
+    isMovingBoard.value ? 'grabbing' : spacePressed.value ? '' : boardBtnTip.value ? 'pointer' : chromeCursor.value);
 let moveCopy = false;
 const needSave = ref(false);
 const canvasReady = ref(false);
@@ -1551,6 +1556,17 @@ function toggleSelect() {
   }
 }
 
+/** The K3 panels in stage px, each grown by `gap`. */
+function panelRects(stage: DOMRect, gap: number) {
+  return Array.from(deskEl.value?.querySelectorAll<HTMLElement>('.k3-win') ?? [])
+      .map(el => el.getBoundingClientRect())
+      .filter(r => r.width > 0 && r.height > 0)
+      .map(r => ({
+        l: r.left - stage.left - gap, t: r.top - stage.top - gap,
+        r: r.right - stage.left + gap, b: r.bottom - stage.top + gap,
+      }));
+}
+
 /** The part of the stage the K3 windows leave free, in stage px: of the
  *  rectangles bounded by the stage and window edges that no window overlaps,
  *  the one that shows `w` x `h` world px the largest. The whole stage when
@@ -1560,14 +1576,7 @@ function freeView(w: number, h: number): {x: number, y: number, w: number, h: nu
   const all = {x: 0, y: 0, w: stageW.value, h: stageH.value};
   const stage = canvas.value?.getBoundingClientRect();
   if (!props.k3 || !deskEl.value || !stage) return all;
-  const G = 8;
-  const wins = Array.from(deskEl.value.querySelectorAll<HTMLElement>('.k3-win'))
-      .map(el => el.getBoundingClientRect())
-      .filter(r => r.width > 0 && r.height > 0)
-      .map(r => ({
-        l: r.left - stage.left - G, t: r.top - stage.top - G,
-        r: r.right - stage.left + G, b: r.bottom - stage.top + G,
-      }));
+  const wins = panelRects(stage, 8);
   if (!wins.length) return all;
   const edges = (lo: number, hi: number, k: 'l' | 't', k2: 'r' | 'b') => [...new Set([lo, hi,
     ...wins.flatMap(r => [r[k], r[k2]]).filter(v => v > lo && v < hi)])].sort((a, b) => a - b);
@@ -1617,6 +1626,42 @@ const isFitted = () => !!fitted && fitted.x === cam.value.x && fitted.y === cam.
 function refit() {
   if (isFitted()) fitAllBoards();
 }
+/** A smaller window can leave the active board's title band past the edge or
+ *  under a panel, with nothing to drag the board by. Pans as little as brings
+ *  a good stretch of the band back into the open. */
+function keepBandInReach() {
+  const b = activeBoard.value;
+  const stage = canvas.value?.getBoundingClientRect();
+  if (!props.k3 || !b || !stage || isStarted.value || isPanning.value) return;
+  const {x: sx, y: sy} = boardScreen(b.x, b.y);
+  const ww = k3WinW(b), l = k3WinLeft(b, sx, ww), t = sy - 4 - K3_BAR_H;
+  const W = stageW.value, H = stageH.value;
+  // Zoomed in past the stage with the band above it: a close-up, left alone.
+  if (t < 0 && b.data.height * zoom.value + K3_BAR_H > H) return;
+  const grab = ww - 2 * K3_BTN - 8; // the band without its two keys
+  const wins = panelRects(stage, 4);
+  // The nearest pan that leaves n px of the band free, null when there is none.
+  const panFor = (n: number) => {
+    let best: {dx: number, dy: number} | null = null;
+    const xs = [l, l + grab - n, 4, W - n - 4, ...wins.flatMap(r => [r.l - n, r.r])];
+    const ys = [t, 8, H - K3_BAR_H - 8, ...wins.flatMap(r => [r.t - K3_BAR_H, r.b])];
+    for (const x of xs) for (const y of ys) {
+      if (x < 0 || x + n > W || y < 0 || y + K3_BAR_H > H) continue;
+      if (wins.some(r => r.l < x + n && r.r > x && r.t < y + K3_BAR_H && r.b > y)) continue;
+      const dx = x < l ? x - l : Math.max(0, x + n - l - grab), dy = y - t;
+      if (!best || Math.abs(dx) + Math.abs(dy) < Math.abs(best.dx) + Math.abs(best.dy)) best = {dx, dy};
+    }
+    return best;
+  };
+  const now = panFor(Math.min(grab, 120));
+  if (now && !now.dx && !now.dy) return;
+  const to = panFor(Math.min(grab, 320)) ?? now;
+  if (!to) return;
+  const fit = isFitted();
+  cam.value = {x: cam.value.x + Math.round(to.dx), y: cam.value.y + Math.round(to.dy)};
+  if (fit) fitted = {...cam.value, z: zoom.value};
+}
+
 function saveCamera() {
   localStorage.setItem('workspace_camera', JSON.stringify({x: cam.value.x, y: cam.value.y, z: zoom.value, ...(isWindowsApp() && isFitted() ? {fit: 1} : {})}));
 }
@@ -2266,6 +2311,11 @@ function draw(e: any) {
     const btn = boardBtnAt(e);
     const tip = btn ? (btn.kind === 'close' ? t('c_PXEditor.hideBoard') : t('c_PXEditor.delete')) : '';
     if (tip !== boardBtnTip.value) boardBtnTip.value = tip;
+  }
+  if (!isStarted.value && !isResizingBoard.value && !('touches' in e)) {
+    const grip = handleAt(e);
+    chromeCursor.value = grip ? {e: 'ew-resize', s: 'ns-resize', se: 'nwse-resize'}[grip]
+        : !guideAt(e) && !boardAt(e) && boardChromeAt(e) ? 'grab' : '';
   }
   if (isResizingBoard.value) {
     if ('touches' in e) e.preventDefault();
@@ -4590,7 +4640,10 @@ useSettledResize(stageWrap, () => {
   if (!stageInited) {
     stageInited = true;
     centerView();
-  } else if (isWindowsApp()) refit();
+  } else {
+    if (isWindowsApp()) refit();
+    keepBandInReach();
+  }
   scheduleDraw();
   scheduleMiniMap();
 });
@@ -4718,6 +4771,8 @@ onMounted(async () => {
           const bw = b.data.width * zoom.value, bh = b.data.height * zoom.value;
           if (bx + bw < 0 || by + bh < 0 || bx > stageW.value || by > stageH.value) focusActiveBoard();
         }
+        // The window may be smaller than when it was left; the panels are placed by then.
+        setTimeout(() => { keepBandInReach(); scheduleDraw(); scheduleMiniMap(); }, 300);
         scheduleDraw();
         scheduleMiniMap();
       }
@@ -5672,7 +5727,7 @@ watch(
               <canvas
                   ref="canvas"
                   :title="boardBtnTip || undefined"
-                  :style="boardBtnTip ? {cursor: 'pointer'} : undefined"
+                  :style="boardCursor ? {cursor: boardCursor} : undefined"
                   :class="[store.currentTool, { panning: spacePressed, 'sel-drag': hoverInSelection, 'guide-v': hoverGuide?.axis === 'v' || draggingGuide?.axis === 'v', 'guide-h': hoverGuide?.axis === 'h' || draggingGuide?.axis === 'h' }]"
                   @mousedown="startDraw"
                   @dblclick="onDblClick"
