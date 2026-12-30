@@ -72,6 +72,15 @@ export function hslToHex(h: number, s: number, l: number): string {
   return rgbToHex(r, g, b).toUpperCase()
 }
 
+/** `hex` with its hue turned by degrees; saturation and lightness go from
+    -100 (grey, black) to 100 (twice as strong, white). Greys stay grey. */
+export function tintHex(hex: string, hue: number, saturation: number, lightness: number): string {
+  if (!/^#?[0-9a-f]{6}$/i.test(hex)) return hex
+  const { h, s, l } = rgbToHsl(...hexToRgb(hex))
+  const k = lightness / 100
+  return hslToHex(h + hue, Math.min(1, s * (1 + saturation / 100)), k < 0 ? l * (1 + k) : l + (1 - l) * k)
+}
+
 export type SchemeType =
     | 'complementary' | 'analogous' | 'triadic'
     | 'split' | 'tetradic' | 'monochromatic' | 'shades'

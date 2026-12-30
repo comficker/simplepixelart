@@ -641,7 +641,14 @@
     "kPan": "表示を移動",
     "kPlay": "再生 / 一時停止",
     "kFrames": "前 / 次のフレーム",
-    "kFirstLast": "最初 / 最後のフレーム"
+    "kFirstLast": "最初 / 最後のフレーム",
+    "adjustColors": "色を調整",
+    "hue": "色相",
+    "saturation": "彩度",
+    "lightness": "明度",
+    "adjustBoard": "このボードのすべての色（全レイヤー・全フレーム）",
+    "adjustSelection": "このレイヤーの選択したピクセルのみ",
+    "adjustSelectionFrames": "このレイヤーの選択したピクセル（全フレーム）"
   },
   "c_Palette": {
     "colorNHex": "色 {n}: {hex}",

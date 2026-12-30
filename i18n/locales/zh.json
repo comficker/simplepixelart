@@ -641,7 +641,14 @@
     "kPan": "平移画布",
     "kPlay": "播放 / 暂停",
     "kFrames": "上一帧 / 下一帧",
-    "kFirstLast": "第一帧 / 最后一帧"
+    "kFirstLast": "第一帧 / 最后一帧",
+    "adjustColors": "调整颜色",
+    "hue": "色相",
+    "saturation": "饱和度",
+    "lightness": "亮度",
+    "adjustBoard": "此画板的所有颜色，包括所有图层和帧。",
+    "adjustSelection": "仅此图层中选中的像素。",
+    "adjustSelectionFrames": "此图层中选中的像素，包括所有帧。"
   },
   "c_Palette": {
     "colorNHex": "颜色 {n}：{hex}",

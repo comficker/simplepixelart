@@ -654,7 +654,7 @@ const hoverInSelection = computed(() =>
 const bgImage = ref<HTMLImageElement | null>(null);
 let bgImageUrlCache = '';
 
-const settingsView = ref<'main' | 'resize' | 'bg' | 'canvas' | 'board' | 'cell' | 'copyTo' | 'moveTo'>('main');
+const settingsView = ref<'main' | 'resize' | 'bg' | 'canvas' | 'board' | 'cell' | 'tint' | 'copyTo' | 'moveTo'>('main');
 const bgTab = ref<'none' | 'transparent' | 'solid' | 'art'>('none');
 const bgSolidColor = ref('#FFFFFF');
 const myArts = ref<Array<{id: string; name: string; thumb: string}>>([]);
@@ -4697,6 +4697,38 @@ function onOutline() {
   else toast.info(t('c_PXEditor.nothingToOutline'))
 }
 
+/* Adjust colors: the art follows the sliders. Leaving the menu, however
+   that happens, keeps what is shown as one undo step. */
+const NO_TINT = {hue: 0, saturation: 0, lightness: 0}
+const TINT_SLIDERS = [['hue', 180], ['saturation', 100], ['lightness', 100]] as const
+const tintBy = reactive({...NO_TINT})
+const settingsMenu = ref<{ close: () => void } | null>(null)
+
+function openTint() {
+  if (store.activeScope === 'selection' && blockedByLock()) return
+  settingsView.value = 'tint'
+}
+
+function setTint(by: Partial<typeof NO_TINT>) {
+  Object.assign(tintBy, by)
+  store.tintColors(tintBy.hue, tintBy.saturation, tintBy.lightness)
+}
+
+function tintOutside(e: PointerEvent) {
+  if (!(e.target as Element | null)?.closest?.('.settings-sub')) store.endTint()
+}
+
+watch(() => !!store.tint, on => {
+  if (on) return window.addEventListener('pointerdown', tintOutside, true)
+  window.removeEventListener('pointerdown', tintOutside, true)
+  Object.assign(tintBy, NO_TINT)
+})
+watch(settingsView, () => store.endTint())
+onBeforeUnmount(() => {
+  store.endTint()
+  window.removeEventListener('pointerdown', tintOutside, true)
+})
+
 function onCrop() {
   if (store.crop()) focusActiveBoard()
   else toast.info(t('c_PXEditor.nothingToCrop'))
@@ -5589,7 +5621,7 @@ watch(
             </div>
           </template>
         </ui-dropdown-menu>
-        <ui-dropdown-menu :label="$t('common.settings')" class="settings-dd">
+        <ui-dropdown-menu ref="settingsMenu" :label="$t('common.settings')" class="settings-dd" @close="store.endTint()">
           <ui-tooltip :text="$t('c_PXEditor.settings')">
             <button class="toolbar-btn" :aria-label="$t('common.settings')" @click="settingsView = 'main'"><span class="icon icon-cog"/></button>
           </ui-tooltip>
@@ -5661,6 +5693,9 @@ watch(
                 </button>
               </template>
               <div class="file-menu-sep"/>
+              <button class="file-menu-item" @click="openTint">
+                <span class="icon icon-contrast"/><span>{{ $t('c_PXEditor.adjustColors') }}</span><span class="icon icon-angle-right settings-chev"/>
+              </button>
               <button class="file-menu-item" :title="$t('c_PXEditor.outlineTip')" @click="onOutline">
                 <span class="icon icon-crop-square"/><span>{{ $t('c_PXEditor.outline') }}</span><span class="text-2xs text-muted settings-chev">{{ shiftK }}O</span>
               </button>
@@ -5703,6 +5738,21 @@ watch(
                       <span>{{ st.label }}</span>
                     </button>
                   </div>
+                </div>
+              </div>
+            </div>
+
+            <div v-else-if="settingsView === 'tint'" class="file-menu settings-sub" @click.stop @keydown.ctrl.z.prevent.stop="setTint(NO_TINT)" @keydown.meta.z.prevent.stop="setTint(NO_TINT)">
+              <button class="settings-back" @click="settingsView = 'main'"><span class="icon icon-angle-left"/><span>{{ $t('c_PXEditor.adjustColors') }}</span></button>
+              <div class="settings-body">
+                <p class="tint-hint">{{ $t(store.activeScope !== 'selection' ? 'c_PXEditor.adjustBoard' : store.allFrames ? 'c_PXEditor.adjustSelectionFrames' : 'c_PXEditor.adjustSelection') }}</p>
+                <div v-for="[key, max] in TINT_SLIDERS" :key="key" class="slider-row">
+                  <label :for="'tint-' + key"><span>{{ $t('c_PXEditor.' + key) }}</span><span>{{ tintBy[key] > 0 ? '+' : '' }}{{ tintBy[key] }}</span></label>
+                  <input :id="'tint-' + key" type="range" :min="-max" :max="max" :value="tintBy[key]" @input="setTint({[key]: +($event.target as HTMLInputElement).value})" @keydown.up.stop @keydown.down.stop @keydown.home.stop @keydown.end.stop>
+                </div>
+                <div class="resize-fields">
+                  <button class="btn wide" :disabled="!tintBy.hue && !tintBy.saturation && !tintBy.lightness" @click="setTint(NO_TINT)">{{ $t('c_PreviewSettings.reset') }}</button>
+                  <button class="btn primary wide" @click="settingsMenu?.close()">{{ $t('common.done') }}</button>
                 </div>
               </div>
             </div>
@@ -7356,6 +7406,12 @@ canvas.guide-h:not(.panning) { cursor: row-resize; }
 }
 .settings-back .icon { width: var(--icon-md); height: var(--icon-md); }
 .settings-back:hover { color: var(--primary); }
+
+.tint-hint {
+  margin: 0;
+  font-size: var(--text-2xs);
+  color: var(--muted);
+}
 
 .settings-body {
   display: flex;

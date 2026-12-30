@@ -641,7 +641,14 @@
     "kPan": "Mover a visualização",
     "kPlay": "Reproduzir / pausar",
     "kFrames": "Quadro anterior / próximo",
-    "kFirstLast": "Primeiro / último quadro"
+    "kFirstLast": "Primeiro / último quadro",
+    "adjustColors": "Ajustar cores",
+    "hue": "Matiz",
+    "saturation": "Saturação",
+    "lightness": "Luminosidade",
+    "adjustBoard": "Todas as cores deste quadro, em todas as camadas e quadros da animação.",
+    "adjustSelection": "Só os pixels selecionados nesta camada.",
+    "adjustSelectionFrames": "Os pixels selecionados nesta camada, em todos os quadros da animação."
   },
   "c_Palette": {
     "colorNHex": "Cor {n}: {hex}",

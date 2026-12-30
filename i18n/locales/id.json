@@ -655,7 +655,14 @@
     "kPan": "Geser tampilan",
     "kPlay": "Putar / jeda",
     "kFrames": "Frame sebelumnya / berikutnya",
-    "kFirstLast": "Frame pertama / terakhir"
+    "kFirstLast": "Frame pertama / terakhir",
+    "adjustColors": "Sesuaikan warna",
+    "hue": "Rona",
+    "saturation": "Saturasi",
+    "lightness": "Kecerahan",
+    "adjustBoard": "Semua warna di papan ini, di semua lapisan dan frame.",
+    "adjustSelection": "Hanya piksel terpilih di lapisan ini.",
+    "adjustSelectionFrames": "Piksel terpilih di lapisan ini, di setiap frame."
   },
   "c_Paginator": {},
   "c_Palette": {

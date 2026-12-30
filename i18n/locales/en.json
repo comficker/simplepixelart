@@ -655,7 +655,14 @@
     "kPan": "Pan",
     "kPlay": "Play / pause",
     "kFrames": "Previous / next frame",
-    "kFirstLast": "First / last frame"
+    "kFirstLast": "First / last frame",
+    "adjustColors": "Adjust colors",
+    "hue": "Hue",
+    "saturation": "Saturation",
+    "lightness": "Lightness",
+    "adjustBoard": "Every color on this board, in all layers and frames.",
+    "adjustSelection": "Only the selected pixels on this layer.",
+    "adjustSelectionFrames": "The selected pixels on this layer, in every frame."
   },
   "c_Paginator": {},
   "c_Palette": {

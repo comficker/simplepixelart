@@ -641,7 +641,14 @@
     "kPan": "Desplazar la vista",
     "kPlay": "Reproducir / pausar",
     "kFrames": "Fotograma anterior / siguiente",
-    "kFirstLast": "Primer / último fotograma"
+    "kFirstLast": "Primer / último fotograma",
+    "adjustColors": "Ajustar colores",
+    "hue": "Tono",
+    "saturation": "Saturación",
+    "lightness": "Luminosidad",
+    "adjustBoard": "Todos los colores de este tablero, en todas las capas y fotogramas.",
+    "adjustSelection": "Solo los píxeles seleccionados de esta capa.",
+    "adjustSelectionFrames": "Los píxeles seleccionados de esta capa, en todos los fotogramas."
   },
   "c_Palette": {
     "colorNHex": "Color {n}: {hex}",

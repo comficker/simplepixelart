@@ -641,7 +641,14 @@
     "kPan": "화면 이동",
     "kPlay": "재생 / 일시정지",
     "kFrames": "이전 / 다음 프레임",
-    "kFirstLast": "첫 / 마지막 프레임"
+    "kFirstLast": "첫 / 마지막 프레임",
+    "adjustColors": "색상 조정",
+    "hue": "색조",
+    "saturation": "채도",
+    "lightness": "명도",
+    "adjustBoard": "이 보드의 모든 색상, 모든 레이어와 프레임",
+    "adjustSelection": "이 레이어에서 선택한 픽셀만",
+    "adjustSelectionFrames": "이 레이어에서 선택한 픽셀, 모든 프레임"
   },
   "c_Palette": {
     "colorNHex": "색 {n}: {hex}",

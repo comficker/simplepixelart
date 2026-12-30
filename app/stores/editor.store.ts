@@ -7,7 +7,7 @@ import {cloneDeep, generateUUID, getStorageItem, key2Point, setWorkspaces, share
 import {DEFAULT_EDITOR_DATA} from "~/helper/constants";
 import {markRaw, ref, shallowRef, toRaw, watch} from "vue";
 import {layers2MapNumbers} from "~/helper/canvas";
-import {hexColorDelta, isSameColor, rgbToHex} from "~/helper/color";
+import {hexColorDelta, isSameColor, rgbToHex, tintHex} from "~/helper/color";
 import {capColors, type Cell, importFileGrid, importOriginalGrid, MAX_IMPORT_COLORS, shouldIgnoreColor} from "~/helper/pixel";
 import {fpsFromDurations, gifToFrames} from "~/helper/pixel/gif";
 import {loadWorkspaceFull, saveWorkspaceFull, clearWorkspaceFull} from "~/helper/workspaceSnapshot";
@@ -150,6 +150,7 @@ export const useEditor = defineStore('editor', () => {
 
     function setActiveBoard(id: string) {
         if (id === activeBoardId.value) return
+        endTint()
         const next = boards.value.find(b => b.id === id)
         if (!next) return
         stashActiveBoard()
@@ -571,6 +572,11 @@ export const useEditor = defineStore('editor', () => {
     // colour it doesn't have left pixels nobody could see.
     watch(() => editorData.value.colors.length, n => {
         if (currentColorIndex.value >= n) currentColorIndex.value = n - 1
+    }, {flush: 'sync'})
+    // A color that changes in place, by hand or by an undo, is still the second.
+    watch(() => editorData.value.colors.slice(), (now, was) => {
+        const i = was.indexOf(secondHex.value)
+        if (i >= 0 && now.length === was.length && !now.includes(secondHex.value)) secondHex.value = now[i]!
     }, {flush: 'sync'})
     const secondColorIndex = computed(() => {
         const colors = editorData.value.colors, now = currentColorIndex.value
@@ -2073,6 +2079,7 @@ export const useEditor = defineStore('editor', () => {
     }
 
     function saveState(isSync: boolean = true): void {
+        settleTint()
         editorData.value.version = historyIndex.value
         const snapshot = markRawPixels(cloneDeep<EditorData>(toRaw(editorData.value)))
         const next = history.value.slice(0, historyIndex.value + 1);
@@ -2112,6 +2119,7 @@ export const useEditor = defineStore('editor', () => {
     }
 
     function undo() {
+        endTint()
         if (historyIndex.value > 0) {
             moveSelectionBack(history.value[historyIndex.value], 'to', 'from')
             historyIndex.value--;
@@ -2131,6 +2139,7 @@ export const useEditor = defineStore('editor', () => {
     }
 
     function redo() {
+        endTint()
         if (historyIndex.value < history.value.length - 1) {
             historyIndex.value++;
             const data = history.value[historyIndex.value]
@@ -3034,6 +3043,69 @@ export const useEditor = defineStore('editor', () => {
         return drawn > 0
     }
 
+    /* Hue, saturation and lightness, shown while the sliders move. The whole
+       board is a palette edit: every layer and frame follows. A selection gets
+       colors of its own at the end of the palette first, so nothing outside
+       it changes; those the palette already had are folded away at the end. */
+    type Tint = {data: EditorData; base: string[]; from: number[]; cells: {layer: Layer; at: [string, number][]}[]}
+    const tint = shallowRef<Tint | null>(null)
+
+    function startTint(): Tint {
+        const data = editorData.value, base = [...data.colors], from: number[] = []
+        const cells: Tint['cells'] = []
+        if (selectionState.value.bounds.active) {
+            const take = (layer: Layer) => {
+                const at: [string, number][] = []
+                for (const key of Object.keys(layer.pixels)) {
+                    const color = layer.pixels[key]!
+                    if (color < 0 || !checkKeyInSelection(key)) continue
+                    at.push([key, color])
+                    if (!from.includes(color)) from.push(color)
+                    layer.pixels[key] = base.length + from.indexOf(color)
+                }
+                if (at.length) cells.push({layer, at})
+            }
+            if (allFrames.value) onEveryFrame(currentLayerIndex.value, take)
+            else take(data.layers[currentLayerIndex.value]!)
+        }
+        return tint.value = {data, base, from, cells}
+    }
+
+    function tintColors(hue: number, saturation: number, lightness: number) {
+        const inSelection = selectionState.value.bounds.active
+        if (inSelection && layerLocked.value) return
+        const {base, from} = tint.value ?? startTint()
+        const shift = (hex: string) => hue || saturation || lightness ? tintHex(hex, hue, saturation, lightness) : hex
+        editorData.value.colors = inSelection ? [...base, ...from.map(i => shift(base[i]!))] : base.map(shift)
+        markFullRedraw()
+        drawTurn.value++
+    }
+
+    /** Ends the preview, keeping what it shows. False when nothing changed. */
+    function settleTint(): boolean {
+        const t = tint.value
+        tint.value = null
+        if (!t || t.data !== editorData.value) return false
+        const {base, from, cells} = t, shown = editorData.value.colors
+        if (!cells.length) return shown.some((hex, i) => hex !== base[i])
+        const colors = [...base]
+        const to = new Map(from.map((was, n) => {
+            const hex = shown[base.length + n]!
+            let i = hex === base[was] ? was : colors.findIndex(c => c.toUpperCase() === hex.toUpperCase())
+            if (i < 0) i = colors.push(hex) - 1
+            return [was, i]
+        }))
+        cells.forEach(({layer, at}) => at.forEach(([key, was]) => { layer.pixels[key] = to.get(was)! }))
+        editorData.value.colors = colors
+        markFullRedraw()
+        drawTurn.value++
+        return from.some(was => to.get(was) !== was)
+    }
+
+    function endTint() {
+        if (settleTint()) saveState()
+    }
+
     /** The canvas cut down to the selection, or to what is drawn on it. */
     function crop(): boolean {
         const {width, height} = editorData.value
@@ -3234,12 +3306,26 @@ export const useEditor = defineStore('editor', () => {
      *  and takes the selection's outline along. */
     function remapPixels(make: (box: { x: number; y: number; w: number; h: number }) => Remap): void {
         if (layerLocked.value) return
-        noteSelection()
         const layer = editorData.value.layers[currentLayerIndex.value]!
         const b = selectionState.value.bounds
         const remap = make(b.active
             ? {x: b.minX, y: b.minY, w: b.maxX - b.minX + 1, h: b.maxY - b.minY + 1}
             : {x: 0, y: 0, w: editorData.value.width, h: editorData.value.height})
+        const {x, y, w, h} = remap.box
+        let mask: Set<string> | undefined
+        if (b.active && b.mask) {
+            const at = new Map([...b.mask].map(key => {
+                const p = key2Point(key)
+                return [`${p.x + b.minX}_${p.y + b.minY}`, true] as const
+            }))
+            mask = markRaw(new Set([...remap.map(at).keys()].map(key => {
+                const p = key2Point(key)
+                return `${p.x - x}_${p.y - y}`
+            })))
+            // Halving a few scattered cells can miss every one of them.
+            if (!mask.size) return
+        }
+        noteSelection()
         const lifted = new Map<string, number>()
         const next: { [key: string]: number } = {}
         for (const key of Object.keys(layer.pixels)) {
@@ -3267,6 +3353,7 @@ export const useEditor = defineStore('editor', () => {
     }
 
     function immigrateVirtualLayer() {
+        noteSelection()
         virtualLayer.value.pixels = markRaw(getContentInBound(true));
         editorData.value.layers.splice(currentLayerIndex.value + 1, 0, virtualLayer.value);
         markFullRedraw()
@@ -3299,21 +3386,6 @@ export const useEditor = defineStore('editor', () => {
     function mergeVirtualLayer() {
         if (selFrom && sameBounds(selFrom, selectionState.value.bounds)) selFrom = null
         const vi = editorData.value.layers.indexOf(virtualLayer.value)
-        const {x, y, w, h} = remap.box
-        let mask: Set<string> | undefined
-        if (b.active && b.mask) {
-            const at = new Map([...b.mask].map(key => {
-                const p = key2Point(key)
-                return [`${p.x + b.minX}_${p.y + b.minY}`, true] as const
-            }))
-            mask = markRaw(new Set([...remap.map(at).keys()].map(key => {
-                const p = key2Point(key)
-                return `${p.x - x}_${p.y - y}`
-            })))
-            // Halving a few scattered cells can miss every one of them.
-            if (!mask.size) return
-        }
-        noteSelection()
         if (vi <= 0) {
             virtualLayer.value.pixels = markRaw({})
             virtualLayer.value.x = 0
@@ -3609,6 +3681,9 @@ export const useEditor = defineStore('editor', () => {
         beginGradient,
         drawGradient,
         outlineLayer,
+        tint,
+        tintColors,
+        endTint,
         crop,
         reverseFrames,
         secondColorIndex,
@@ -3681,9 +3756,6 @@ export const useEditor = defineStore('editor', () => {
         setActiveFrame,
         setFrameDuration,
         setFps,
-        tint,
-        tintColors,
-        endTint,
         toggleLoop,
         tags,
         activeTagId,

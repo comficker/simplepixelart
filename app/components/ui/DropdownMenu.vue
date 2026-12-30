@@ -66,7 +66,7 @@ const props = defineProps({
   },
 })
 
-const emit = defineEmits(['open'])
+const emit = defineEmits(['open', 'close'])
 
 const attrs = useAttrs()
 // A trigger that is already a <button> keeps the focus and the ARIA itself;
@@ -241,6 +241,7 @@ function onMenuClick(e) {
 }
 
 watch(open, async (val) => {
+  if (!val) emit('close')
   if (val) {
     await nextTick()
     ensureItemsFocusable()

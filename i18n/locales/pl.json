@@ -655,7 +655,14 @@
     "kPan": "Przesuń widok",
     "kPlay": "Odtwórz / wstrzymaj",
     "kFrames": "Poprzednia / następna klatka",
-    "kFirstLast": "Pierwsza / ostatnia klatka"
+    "kFirstLast": "Pierwsza / ostatnia klatka",
+    "adjustColors": "Dostosuj kolory",
+    "hue": "Odcień",
+    "saturation": "Nasycenie",
+    "lightness": "Jasność",
+    "adjustBoard": "Wszystkie kolory tej planszy, na każdej warstwie i klatce.",
+    "adjustSelection": "Tylko zaznaczone piksele na tej warstwie.",
+    "adjustSelectionFrames": "Zaznaczone piksele na tej warstwie, w każdej klatce."
   },
   "c_Paginator": {},
   "c_Palette": {
