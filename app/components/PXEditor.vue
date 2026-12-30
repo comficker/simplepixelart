@@ -14,7 +14,7 @@ const props = withDefaults(defineProps<{ k3?: boolean, preset?: EditorPreset }>(
 const localePath = useLocalePath()
 const artImage = useArtImage()
 import {markRaw, onMounted, ref, toRaw} from "vue";
-import {buildIsoPath, compositeFrame, drawThumbnail, editorDataToJSON, editorDataToSVG, layers2MapNumbers} from "~/helper/canvas";
+import {buildIsoPath, compositeFrame, drawThumbnail, editorDataToJSON, editorDataToSVG, paintLayers} from "~/helper/canvas";
 import {hexToRgb} from "~/helper/color";
 import {downloadBlob, generateUUID, sharedPage2EditorData} from "~/helper/utils";
 import {cellsBetween} from "~/helper/tileBrush";
@@ -1134,6 +1134,8 @@ let artCanvas: HTMLCanvasElement | null = null;
 let artCtx: CanvasRenderingContext2D | null = null;
 let artImg: ImageData | null = null;
 let artTurn = -1;
+// The cells the last redraw touched, when it wasn't the whole art.
+let artPatch: {from: number; keys: Set<string>} | null = null;
 let artW = -1;
 let artH = -1;
 
@@ -1174,20 +1176,10 @@ function ensureArtBuffer(): HTMLCanvasElement | null {
 
   if (full || sizeChanged) {
     data.fill(0);
-    const map = layers2MapNumbers(ed);
-    for (const k in map) {
-      const c = rgb[map[k]!];
-      if (!c) continue;
-      const sep = k.indexOf('_');
-      const x = +k.slice(0, sep);
-      const y = +k.slice(sep + 1);
-      const off = (y * w + x) * 4;
-      data[off] = c[0];
-      data[off + 1] = c[1];
-      data[off + 2] = c[2];
-      data[off + 3] = 255;
-    }
+    paintLayers(data, ed.layers, w, h, ed.colors);
+    artPatch = null;
   } else {
+    artPatch = {from: artTurn, keys};
     for (const k of keys) {
       const sep = k.indexOf('_');
       const x = +k.slice(0, sep);
@@ -3729,6 +3721,29 @@ function dimmedArt(): HTMLCanvasElement | null {
     let n = i + 1;
     while (n < layers.length && layers[n].dim === layers[i].dim) n++;
     compositeFrame(dimPart, layers.slice(i, n), ed.width, ed.height, toRaw(ed.colors));
+  // A stroke changes a few cells: only those are mixed again.
+  if (artPatch && dimTurn === artPatch.from && dimCanvas.width === ed.width && dimCanvas.height === ed.height) {
+    dimTurn = artTurn;
+    for (const key of artPatch.keys) {
+      const sep = key.indexOf('_');
+      const x = +key.slice(0, sep), y = +key.slice(sep + 1);
+      c.clearRect(x, y, 1, 1);
+      for (let i = 0; i < layers.length;) {
+        let n = i, top: string | undefined;
+        for (; n < layers.length && layers[n].dim === layers[i].dim; n++) {
+          const v = layers[n].pixels[`${x - layers[n].x}_${y - layers[n].y}`];
+          if (v !== undefined && v !== -1) top = ed.colors[v];
+        }
+        if (top) {
+          c.globalAlpha = (layers[i].dim ?? 100) / 100;
+          c.fillStyle = top;
+          c.fillRect(x, y, 1, 1);
+        }
+        i = n;
+      }
+    }
+    return dimCanvas;
+  }
     c.globalAlpha = (layers[i].dim ?? 100) / 100;
     c.drawImage(dimPart, 0, 0);
     i = n;

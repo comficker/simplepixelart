@@ -2,6 +2,29 @@
 import type {EditorData, Layer} from "~/types";
 import {hexToRgb} from "~/helper/color";
 
+/** Paints `layers` (bottom first) into RGBA `data`, which starts out empty.
+ *  Straight into the buffer: a map of every cell in between made moving a
+ *  selection on a 256px board drop frames. */
+export function paintLayers(data: Uint8ClampedArray, layers: Layer[], width: number, height: number, colors: string[]) {
+    const rgb = colors.map(c => hexToRgb(c));
+    for (const layer of layers) {
+        if (layer.hidden) continue;
+        const pixels = layer.pixels, lx = layer.x || 0, ly = layer.y || 0;
+        for (const key in pixels) {
+            const color = pixels[key];
+            if (color === undefined || color === -1) continue;
+            const sep = key.indexOf('_');
+            const x = +key.slice(0, sep) + lx, y = +key.slice(sep + 1) + ly;
+            if (x < 0 || x >= width || y < 0 || y >= height) continue;
+            const c = rgb[color], off = (y * width + x) * 4;
+            data[off] = c ? c[0] : 0;
+            data[off + 1] = c ? c[1] : 0;
+            data[off + 2] = c ? c[2] : 0;
+            data[off + 3] = c ? 255 : 0;
+        }
+    }
+}
+
 export function compositeFrame(
     canvas: HTMLCanvasElement,
     layers: Layer[],
@@ -14,21 +37,7 @@ export function compositeFrame(
     const ctx = canvas.getContext('2d');
     if (!ctx) return canvas;
     const img = ctx.createImageData(width, height);
-    const data = img.data;
-    const rgb = colors.map(c => hexToRgb(c));
-    const map = layers2MapNumbers({width, height, layers} as any);
-    for (const k in map) {
-        const c = rgb[map[k]];
-        if (!c) continue;
-        const sep = k.indexOf('_');
-        const x = +k.slice(0, sep);
-        const y = +k.slice(sep + 1);
-        const off = (y * width + x) * 4;
-        data[off] = c[0];
-        data[off + 1] = c[1];
-        data[off + 2] = c[2];
-        data[off + 3] = 255;
-    }
+    paintLayers(img.data, layers, width, height, colors);
     ctx.putImageData(img, 0, 0);
     return canvas;
 }

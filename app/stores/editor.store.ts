@@ -2211,33 +2211,34 @@ export const useEditor = defineStore('editor', () => {
         return {x: ((x % w) + w) % w, y: ((y % h) + h) % h}
     }
 
-    /** Every cell a dab at `p` covers: the brush's size, its mirror images,
-     *  inside the canvas and the selection. */
-    function inkCells(p: Pt, size: number): Pt[] {
+    /** Calls `put` for every cell dabs at `points` cover: the brush's size, its
+     *  mirror images, inside the canvas and the selection. */
+    function eachInk(points: Pt[], size: number, put: (x: number, y: number) => void) {
         const {width: w, height: h} = editorData.value
         const offset = Math.floor((size - 1) / 2)
-        const out: Pt[] = []
-        const put = (x: number, y: number) => {
+        const mx = mirrorHorizontal.value, my = mirrorVertical.value, wrap = seamless.value
+        const masked = selectionState.value.bounds.active
+        const at = (x: number, y: number) => {
             if (x < 0 || x >= w || y < 0 || y >= h) return
-            if (selectionState.value.bounds.active && !checkKeyInSelection(`${x}_${y}`)) return
-            out.push({x, y})
+            if (masked && !checkKeyInSelection(`${x}_${y}`)) return
+            put(x, y)
         }
-        for (let dx = -offset; dx < size - offset; dx++) {
-            for (let dy = -offset; dy < size - offset; dy++) {
-                const {x, y} = wrapPt({x: p.x + dx, y: p.y + dy})
-                put(x, y)
-                if (mirrorHorizontal.value) put(w - 1 - x, y)
-                if (mirrorVertical.value) put(x, h - 1 - y)
-                if (mirrorHorizontal.value && mirrorVertical.value) put(w - 1 - x, h - 1 - y)
-            }
+        for (const p of points) for (let dx = -offset; dx < size - offset; dx++) for (let dy = -offset; dy < size - offset; dy++) {
+            let x = p.x + dx, y = p.y + dy
+            if (wrap) ({x, y} = wrapPt({x, y}))
+            at(x, y)
+            if (mx) at(w - 1 - x, y)
+            if (my) at(x, h - 1 - y)
+            if (mx && my) at(w - 1 - x, h - 1 - y)
         }
-        return out
     }
 
     function paint(p: Pt) {
-        const cells = inkCells(p, brushSize.value)
-        if (currentTool.value === 'shade') cells.forEach(shadePixel)
-        else cells.forEach(c => setPixelByIndex(c.x, c.y, inkIndex()))
+        if (currentTool.value === 'shade') eachInk([p], brushSize.value, (x, y) => shadePixel({x, y}))
+        else {
+            const ink = inkIndex()
+            eachInk([p], brushSize.value, (x, y) => setPixelByIndex(x, y, ink))
+        }
         drawTurn.value++;
     }
 
@@ -2268,41 +2269,58 @@ export const useEditor = defineStore('editor', () => {
         if (to !== from) setPixelByIndex(x, y, to, false)
     }
 
-    /* A shape being dragged sits on the layer itself, over a note of what
-       was there, so each move can put that back and draw the new shape. */
-    const shapeOver = new Map<string, number>()
+    /* A shape being dragged sits on the layer itself, over a note of what was
+       there (cell number -> colour). Each move touches only the cells that
+       left or joined it: a big filled shape is tens of thousands. */
+    const shapeOver = new Map<number, number>()
+    let shapeLayer: Layer | null = null
+    let shapeInk = -1
+    function putShapeCell(cell: number, color: number) {
+        const w = editorData.value.width
+        const x = cell % w, y = (cell - x) / w, key = `${x}_${y}`
+        if (color < 0) delete shapeLayer!.pixels[key]
+        else shapeLayer!.pixels[key] = color
+        markDirtyPixel(x + shapeLayer!.x, y + shapeLayer!.y)
+    }
     function undrawShape() {
-        const layer = editorData.value.layers[currentLayerIndex.value]!
-        shapeOver.forEach((v, key) => {
-            if (v < 0) delete layer.pixels[key]
-            else layer.pixels[key] = v
-            const p = key2Point(key)
-            markDirtyPixel(p.x + layer.x, p.y + layer.y)
-        })
+        if (shapeLayer) shapeOver.forEach((color, cell) => putShapeCell(cell, color))
         shapeOver.clear()
     }
-    function drawShape(cells: Pt[], size: number) {
-        undrawShape()
-        if (layerLocked.value) return
-        const layer = editorData.value.layers[currentLayerIndex.value]!
+    function drawShape(points: Pt[], size: number) {
+        const layer = toRaw(editorData.value.layers[currentLayerIndex.value]!)
         const ink = inkIndex()
-        for (const cell of cells) for (const p of inkCells(cell, size)) {
-            const key = `${p.x}_${p.y}`
-            if (!shapeOver.has(key)) shapeOver.set(key, layer.pixels[key] ?? -1)
-            setPixelByIndex(p.x, p.y, ink, false)
-        }
+        if (layer !== shapeLayer || ink !== shapeInk || layerLocked.value) undrawShape()
+        shapeLayer = layer
+        shapeInk = ink
+        if (layerLocked.value) return
+        layerActive.value = true
+        const w = editorData.value.width
+        const next = new Set<number>()
+        eachInk(points, size, (x, y) => next.add(y * w + x))
+        shapeOver.forEach((color, cell) => {
+            if (next.has(cell)) return
+            putShapeCell(cell, color)
+            shapeOver.delete(cell)
+        })
+        next.forEach(cell => {
+            if (shapeOver.has(cell)) return
+            const x = cell % w
+            shapeOver.set(cell, layer.pixels[`${x}_${(cell - x) / w}`] ?? -1)
+            putShapeCell(cell, ink)
+        })
         drawTurn.value++
     }
     /** The shape stays: on every frame too, when that mode is on. */
     function endShape() {
-        if (allFrames.value) for (const key of shapeOver.keys()) {
-            const p = key2Point(key)
-            setPixelByIndex(p.x, p.y, inkIndex())
-        }
-        shapeOver.clear()
+        const w = editorData.value.width
+        if (allFrames.value) for (const cell of shapeOver.keys()) setPixelByIndex(cell % w, Math.floor(cell / w), shapeInk)
+        dropShape()
     }
     /** The layer was put back by other means (a pinch): forget the shape. */
-    const dropShape = () => shapeOver.clear()
+    function dropShape() {
+        shapeOver.clear()
+        shapeLayer = null
+    }
 
     function bucketFill(x: number, y: number, rootColorIndex: number): void {
         const target = inkIndex();
