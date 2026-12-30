@@ -13,7 +13,7 @@ import {fpsFromDurations, gifToFrames} from "~/helper/pixel/gif";
 import {loadWorkspaceFull, saveWorkspaceFull, clearWorkspaceFull} from "~/helper/workspaceSnapshot";
 import {autoErase, autoPaint, autoReflow, cellOf, gridOf, originOf, type AutoLayer, type BrushGrid, type BrushSet} from "~/helper/tileBrush";
 import {
-    colorCells, flipBox, type Pt, type Remap, scaleBox, shadeStep, type ShapeKind, turnBox,
+    colorCells, flipBox, type Pt, type Remap, scaleBox, shadeStep, type ShapeKind, turnBox, fitBox, spinBox, type Box,
     ditherPast,
     growCells,
     outlineCells,
@@ -3302,6 +3302,69 @@ export const useEditor = defineStore('editor', () => {
         }
     }
 
+    /** The cells of a selection, off the canvas too. */
+    function boundsCells(b: Bounds): Map<string, true> {
+        const out = new Map<string, true>()
+        for (let y = b.minY; y <= b.maxY; y++) for (let x = b.minX; x <= b.maxX; x++) {
+            if (!b.mask || b.mask.has(`${x - b.minX}_${y - b.minY}`)) out.set(`${x}_${y}`, true)
+        }
+        return out
+    }
+    const maskIn = (cells: Map<string, true>, x: number, y: number) => markRaw(new Set([...cells.keys()].map(key => {
+        const p = key2Point(key)
+        return `${p.x - x}_${p.y - y}`
+    })))
+
+    /* Dragging a handle of the selection: its pixels float in the virtual
+       layer, as when it is moved, and every step starts again from what was
+       lifted, so a drag back and forth loses nothing. */
+    let lifted: {from: Bounds; box: Box; pixels: Map<string, number>; cells: Map<string, true>} | null = null
+    function liftSelection() {
+        const b = {...selectionState.value.bounds}
+        immigrateVirtualLayer()
+        lifted = {
+            from: b, box: {x: b.minX, y: b.minY, w: b.maxX - b.minX + 1, h: b.maxY - b.minY + 1},
+            pixels: new Map(Object.entries(virtualLayer.value.pixels)), cells: boundsCells(b),
+        }
+    }
+    function showLifted(remap: Remap, bounds: Bounds) {
+        virtualLayer.value.pixels = markRaw(Object.fromEntries(remap.map(lifted!.pixels)))
+        selectionState.value.bounds = bounds
+        markFullRedraw()
+        drawTurn.value++
+    }
+    function stretchLifted(to: Box) {
+        if (!lifted) return
+        const remap = fitBox(lifted.box, to)
+        const mask = lifted.from.mask && maskIn(remap.map(lifted.cells), to.x, to.y)
+        if (mask && !mask.size) return
+        showLifted(remap, {minX: to.x, minY: to.y, maxX: to.x + to.w - 1, maxY: to.y + to.h - 1, active: true, mask})
+    }
+    function spinLifted(degrees: number) {
+        if (!lifted) return
+        const remap = spinBox(lifted.box, degrees)
+        const cells = remap.map(lifted.cells)
+        let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity
+        cells.forEach((_, key) => {
+            const {x, y} = key2Point(key)
+            minX = Math.min(minX, x); maxX = Math.max(maxX, x)
+            minY = Math.min(minY, y); maxY = Math.max(maxY, y)
+        })
+        if (!cells.size) return
+        const full = cells.size === (maxX - minX + 1) * (maxY - minY + 1)
+        showLifted(remap, {minX, minY, maxX, maxY, active: true, mask: full ? undefined : maskIn(cells, minX, minY)})
+    }
+    /** Lays it down where it is, or with `back` as it was. The caller saves. */
+    function dropLifted(back = false) {
+        if (!lifted) return
+        if (back) {
+            virtualLayer.value.pixels = markRaw(Object.fromEntries(lifted.pixels))
+            selectionState.value.bounds = lifted.from
+        }
+        lifted = null
+        mergeVirtualLayer()
+    }
+
     /** Turns, flips or scales the selection -- the whole layer without one --
      *  and takes the selection's outline along. */
     function remapPixels(make: (box: { x: number; y: number; w: number; h: number }) => Remap): void {
@@ -3314,14 +3377,7 @@ export const useEditor = defineStore('editor', () => {
         const {x, y, w, h} = remap.box
         let mask: Set<string> | undefined
         if (b.active && b.mask) {
-            const at = new Map([...b.mask].map(key => {
-                const p = key2Point(key)
-                return [`${p.x + b.minX}_${p.y + b.minY}`, true] as const
-            }))
-            mask = markRaw(new Set([...remap.map(at).keys()].map(key => {
-                const p = key2Point(key)
-                return `${p.x - x}_${p.y - y}`
-            })))
+            mask = maskIn(remap.map(boundsCells(b)), x, y)
             // Halving a few scattered cells can miss every one of them.
             if (!mask.size) return
         }
@@ -3668,6 +3724,10 @@ export const useEditor = defineStore('editor', () => {
         toggleMirror,
         saveState,
         checkKeyInSelection,
+        liftSelection,
+        stretchLifted,
+        spinLifted,
+        dropLifted,
         selectCells,
         selectAll,
         invertSelection,

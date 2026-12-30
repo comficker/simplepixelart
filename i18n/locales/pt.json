@@ -631,6 +631,8 @@
     "kSwap": "Trocar cores",
     "kAdd": "Adicionar à seleção",
     "kSub": "Remover da seleção",
+    "kHandle": "arrastar alça",
+    "kKeep": "Manter proporções, girar de 15° em 15°",
     "kAll": "Selecionar tudo",
     "kReselect": "Selecionar de novo",
     "kNudge": "Mover um pixel",

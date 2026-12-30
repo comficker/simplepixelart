@@ -639,7 +639,8 @@ const boardBtnTip = ref('');
 // over them, whatever the tool. '' leaves the tool's own cursor.
 const chromeCursor = ref('');
 const boardCursor = computed(() =>
-    isMovingBoard.value ? 'grabbing' : spacePressed.value ? '' : boardBtnTip.value ? 'pointer' : chromeCursor.value);
+    isMovingBoard.value ? 'grabbing' : isTransforming.value ? chromeCursor.value.replace(/^grab$/, 'grabbing') : spacePressed.value ? '' : boardBtnTip.value ? 'pointer' : chromeCursor.value);
+const isTransforming = ref(false);
 let moveCopy = false;
 const needSave = ref(false);
 const canvasReady = ref(false);
@@ -1456,6 +1457,136 @@ function handleAt(e: MouseEvent | TouchEvent): '' | 'e' | 's' | 'se' {
   return '';
 }
 
+/* Handles on the selection, with the select tool: eight to stretch it, a
+   round one to turn it. They sit just outside its outline so that a small
+   selection can still be dragged, and never leave the board, whose own grip
+   and title band stay free. */
+type SelHandle = { id: string; x: number; y: number };
+const coarseSel = typeof window !== 'undefined' && window.matchMedia?.('(pointer: coarse)').matches;
+const SEL_OUT = coarseSel ? 9 : 5, SEL_HIT = coarseSel ? 16 : 8, SEL_TURN = coarseSel ? 34 : 24;
+const SEL_CURSORS: Record<string, string> = {
+  nw: 'nwse-resize', se: 'nwse-resize', ne: 'nesw-resize', sw: 'nesw-resize', n: 'ns-resize', s: 'ns-resize', e: 'ew-resize', w: 'ew-resize', turn: 'grab',
+};
+
+function selHandles(): SelHandle[] {
+  const {active, minX, minY, maxX, maxY} = store.selectionState.bounds;
+  if (!active || store.selectionState.selecting || store.currentTool !== 'select' || store.nothingSelected) return [];
+  const z = zoom.value, {x: ox, y: oy} = artOffset.value;
+  const right = ox + editorData.value.width * z, bottom = oy + editorData.value.height * z;
+  const keepX = (x: number) => Math.max(ox + 6, Math.min(right - 6, x));
+  const keepY = (y: number) => Math.max(oy + 6, Math.min(bottom - 6, y));
+  const l = keepX(ox + minX * z - SEL_OUT), r = keepX(ox + (maxX + 1) * z + SEL_OUT);
+  const t = keepY(oy + minY * z - SEL_OUT), b = keepY(oy + (maxY + 1) * z + SEL_OUT);
+  const mx = (l + r) / 2, my = (t + b) / 2;
+  const out: SelHandle[] = [{id: 'nw', x: l, y: t}, {id: 'ne', x: r, y: t}, {id: 'sw', x: l, y: b}, {id: 'se', x: r, y: b}];
+  if (r - l >= SEL_HIT * 5) out.push({id: 'n', x: mx, y: t}, {id: 's', x: mx, y: b});
+  if (b - t >= SEL_HIT * 5) out.push({id: 'w', x: l, y: my}, {id: 'e', x: r, y: my});
+  out.push({id: 'turn', x: mx, y: t - SEL_TURN >= oy + 6 ? t - SEL_TURN : b + SEL_TURN <= bottom - 6 ? b + SEL_TURN : t + SEL_TURN});
+  return out;
+}
+
+function selHandleAt(e: MouseEvent | TouchEvent): SelHandle | null {
+  const all = selHandles();
+  if (!all.length || (e as MouseEvent).altKey || boardAt(e)?.id !== store.activeBoardId || k3GripAt(e)) return null;
+  const {x, y} = getClientPos(e);
+  const rect = canvas.value!.getBoundingClientRect();
+  let best: SelHandle | null = null, near = SEL_HIT;
+  for (const h of all) {
+    const d = Math.max(Math.abs(x - rect.left - h.x), Math.abs(y - rect.top - h.y));
+    if (d <= near) { near = d; best = h; }
+  }
+  return best;
+}
+
+let selGrab = {id: '', x: 0, y: 0, cx: 0, cy: 0, box: {x: 0, y: 0, w: 1, h: 1}, done: ''};
+let selLabel = '';
+
+function startTransform(h: SelHandle, e: MouseEvent | TouchEvent) {
+  const {minX, minY, maxX, maxY} = store.selectionState.bounds;
+  const p = worldPos(e), b = activeBoard.value!;
+  const box = {x: minX, y: minY, w: maxX - minX + 1, h: maxY - minY + 1};
+  selGrab = {id: h.id, x: p.x, y: p.y, cx: b.x + box.x + box.w / 2, cy: b.y + box.y + box.h / 2, box, done: ''};
+  selLabel = '';
+  chromeCursor.value = SEL_CURSORS[h.id]!;
+  store.liftSelection();
+  isTransforming.value = true;
+  isStarted.value = true;
+}
+
+/** Shift keeps the proportions at a corner, and turns by steps of 15°. */
+function doTransform(e: MouseEvent | TouchEvent) {
+  const p = worldPos(e), {id, box} = selGrab, shift = !!e.shiftKey;
+  let step: string;
+  if (id === 'turn') {
+    const angle = (x: number, y: number) => Math.atan2(y - selGrab.cy, x - selGrab.cx) * 180 / Math.PI;
+    let deg = Math.round(angle(p.x, p.y) - angle(selGrab.x, selGrab.y));
+    if (shift) deg = Math.round(deg / 15) * 15;
+    deg = ((deg + 540) % 360) - 180;
+    step = `${deg}°`;
+    if (step === (selGrab.done || '0°')) return;
+    store.spinLifted(deg);
+    needSave.value = deg !== 0;
+  } else {
+    const dx = Math.round(p.x - selGrab.x), dy = Math.round(p.y - selGrab.y);
+    const cap = (v: number, room: number, was: number) => Math.max(1, Math.min(Math.max(room * 2, was), v));
+    let w = cap(box.w + (id.includes('e') ? dx : id.includes('w') ? -dx : 0), editorData.value.width, box.w);
+    let h = cap(box.h + (id.includes('s') ? dy : id.includes('n') ? -dy : 0), editorData.value.height, box.h);
+    if (shift && id.length === 2) {
+      const f = Math.min(Math.max(w / box.w, h / box.h), Math.max(editorData.value.width * 2, box.w) / box.w, Math.max(editorData.value.height * 2, box.h) / box.h);
+      w = Math.max(1, Math.round(box.w * f));
+      h = Math.max(1, Math.round(box.h * f));
+    }
+    step = `${w}×${h}`;
+    if (step === (selGrab.done || `${box.w}×${box.h}`)) return;
+    store.stretchLifted({x: id.includes('w') ? box.x + box.w - w : box.x, y: id.includes('n') ? box.y + box.h - h : box.y, w, h});
+    needSave.value = w !== box.w || h !== box.h;
+  }
+  selGrab.done = selLabel = step;
+}
+
+/** Esc, or a second finger: the selection goes back to what it was. */
+function cancelTransform() {
+  if (!isTransforming.value) return;
+  isTransforming.value = false;
+  store.dropLifted(true);
+  needSave.value = false;
+  isStarted.value = false;
+  endOutsideDrag();
+  scheduleDraw();
+}
+
+function drawSelHandles() {
+  if (!ctx || !store.selectionState.bounds.active) return;
+  ctx.save();
+  if (isTransforming.value) {
+    if (selLabel) {
+      const {minX, minY} = store.selectionState.bounds;
+      const x = Math.max(4, artOffset.value.x + minX * zoom.value), y = Math.max(20, artOffset.value.y + minY * zoom.value - 8);
+      ctx.font = '600 12px system-ui, sans-serif';
+      ctx.textBaseline = 'alphabetic';
+      ctx.textAlign = 'left';
+      ctx.fillStyle = 'rgba(0,0,0,0.75)';
+      ctx.fillRect(x, y - 13, ctx.measureText(selLabel).width + 10, 18);
+      ctx.fillStyle = '#fff';
+      ctx.fillText(selLabel, x + 5, y);
+    }
+    ctx.restore();
+    return;
+  }
+  const all = selHandles(), size = coarseSel ? 12 : 8;
+  ctx.fillStyle = '#fff';
+  ctx.strokeStyle = 'red';
+  ctx.lineWidth = 2;
+  for (const h of all) {
+    ctx.beginPath();
+    if (h.id === 'turn') ctx.arc(h.x, h.y, size / 2 + 1, 0, Math.PI * 2);
+    else ctx.rect(Math.round(h.x - size / 2), Math.round(h.y - size / 2), size, size);
+    ctx.fill();
+    ctx.stroke();
+  }
+  ctx.restore();
+}
+
 function doResizeBoard(e: MouseEvent | TouchEvent) {
   const b = activeBoard.value;
   if (!b) return;
@@ -2234,6 +2365,12 @@ function startDraw(e: any) {
     if ('preventDefault' in e) e.preventDefault();
     return;
   }
+  const sh = selHandleAt(e);
+  if (sh) {
+    if ('preventDefault' in e) e.preventDefault();
+    if (!blockedByLock()) startTransform(sh, e);
+    return;
+  }
   const hmode = handleAt(e);
   if (hmode) {
     const gb = k3GripAt(e);
@@ -2437,8 +2574,9 @@ function draw(e: any) {
     if (tip !== boardBtnTip.value) boardBtnTip.value = tip;
   }
   if (!isStarted.value && !isResizingBoard.value && !('touches' in e)) {
-    const grip = handleAt(e);
-    chromeCursor.value = grip ? {e: 'ew-resize', s: 'ns-resize', se: 'nwse-resize'}[grip]
+    const sh = selHandleAt(e);
+    const grip = sh ? '' : handleAt(e);
+    chromeCursor.value = sh ? SEL_CURSORS[sh.id]! : grip ? {e: 'ew-resize', s: 'ns-resize', se: 'nwse-resize'}[grip]
         : !guideAt(e) && !boardAt(e) && boardChromeAt(e) ? 'grab' : '';
   }
   if (isResizingBoard.value) {
@@ -2504,6 +2642,8 @@ function draw(e: any) {
       const last = lassoPath.value[lassoPath.value.length - 1]!;
       if (p.x !== last.x || p.y !== last.y) lassoPath.value = [...lassoPath.value, p];
     }
+  } else if (isTransforming.value) {
+    doTransform(e);
   } else if (isMovingLayers.value) {
     const {x: clientX, y: clientY} = getClientPos(e);
     const dx = Math.round((clientX - moveStart.value.x) / zoom.value);
@@ -2682,6 +2822,9 @@ function stopDraw() {
       minX, minY, maxX, maxY
     };
     }
+  } else if (isTransforming.value) {
+    isTransforming.value = false;
+    store.dropLifted();
   } else if (isMovingLayers.value) {
     isMovingLayers.value = false;
     movingLayerIdx = [];
@@ -2728,7 +2871,7 @@ function stopDraw() {
    Painting strokes still end at the edge, as before. */
 let outsideDrag = false;
 function dragKeepsGoing(): boolean {
-  return isMovingBoard.value || isMarquee.value || isMoving.value || isMovingLayers.value || isShaping.value || !!store.selectionState.selecting;
+  return isMovingBoard.value || isMarquee.value || isMoving.value || isTransforming.value || isMovingLayers.value || isShaping.value || !!store.selectionState.selecting;
 }
 function onOutsideMove(e: MouseEvent) {
   if (e.target === canvas.value) return;
@@ -2889,6 +3032,8 @@ function handleTouchStart(e: TouchEvent) {
       isStarted.value = false;
       needSave.value = false;
       lastPaint = null;
+    } else if (isTransforming.value) {
+      cancelTransform();
     } else if (isStarted.value) {
       stopDraw();
     }
@@ -2942,6 +3087,12 @@ function handleKeyDown(e: any) {
       activeElement?.hasAttribute('contenteditable');
 
   if (isInputActive) return;
+
+  if (e.key === 'Escape' && isTransforming.value) {
+    cancelTransform();
+    e.preventDefault();
+    return;
+  }
 
   if (e.key === 'Escape' && fsMode.value === 'window') {
     fsMode.value = 'off';
@@ -4227,6 +4378,7 @@ function drawEditor() {
   drawStampPreview();
   drawSelection();
   drawBoardChrome();
+  drawSelHandles();
   drawMarquee();
 
 
@@ -4835,7 +4987,7 @@ const shortcuts = computed(() => {
       [alt + t('c_PXEditor.kClick'), p('kPick')], [s + t('c_PXEditor.kClick'), p('kLine')], ['X', p('kSwap')], ['1–5, [ ]', name('common.brushSize')],
     ]},
     {title: name('common.select'), rows: [
-      ['M', p('selectRect')], ['Q', p('selectLasso')], ['W', p('selectColor')], [s + t('c_PXEditor.kDrag'), p('kAdd')], [alt + t('c_PXEditor.kDrag'), p('kSub')],
+      ['M', p('selectRect')], ['Q', p('selectLasso')], ['W', p('selectColor')], [s + t('c_PXEditor.kDrag'), p('kAdd')], [alt + t('c_PXEditor.kDrag'), p('kSub')], [s + t('c_PXEditor.kHandle'), p('kKeep')],
       [m + 'A', p('kAll')], [m + 'I', p('selectInvert')], [m + 'D', p('deselect')], [m + s + 'D', p('kReselect')], ['← ↑ ↓ →', p('kNudge')],
     ]},
     {title: p('kEdit'), rows: [

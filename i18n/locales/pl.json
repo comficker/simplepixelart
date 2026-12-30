@@ -645,6 +645,8 @@
     "kSwap": "Zamień kolory",
     "kAdd": "Dodaj do zaznaczenia",
     "kSub": "Odejmij od zaznaczenia",
+    "kHandle": "przeciągnij uchwyt",
+    "kKeep": "Zachowaj proporcje, obracaj co 15°",
     "kAll": "Zaznacz wszystko",
     "kReselect": "Zaznacz ponownie",
     "kNudge": "Przesuń o piksel",

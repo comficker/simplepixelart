@@ -645,6 +645,8 @@
     "kSwap": "Swap colors",
     "kAdd": "Add to selection",
     "kSub": "Take out of selection",
+    "kHandle": "drag a handle",
+    "kKeep": "Keep proportions, turn by 15°",
     "kAll": "Select all",
     "kReselect": "Reselect",
     "kNudge": "Nudge",

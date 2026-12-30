@@ -645,6 +645,8 @@
     "kSwap": "Tukar warna",
     "kAdd": "Tambah ke seleksi",
     "kSub": "Kurangi dari seleksi",
+    "kHandle": "seret pegangan",
+    "kKeep": "Jaga proporsi, putar per 15°",
     "kAll": "Pilih semua",
     "kReselect": "Pilih lagi",
     "kNudge": "Geser sedikit",
