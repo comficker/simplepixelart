@@ -4,7 +4,7 @@ import type {SharedPage} from '~/types'
 // A gallery of pieces to copy, each with a "Draw this" link into the editor.
 // `grid` draws the cell lines over each piece (one per pixel), for pages
 // whose readers want to copy a piece square by square.
-const props = defineProps<{ items: SharedPage[], grid?: boolean }>()
+const props = withDefaults(defineProps<{ items: SharedPage[], grid?: boolean, placement?: string }>(), {placement: 'ideas'})
 const artAlt = useArtAlt()
 const artImage = useArtImage()
 </script>
@@ -25,7 +25,7 @@ const artImage = useArtImage()
           >
         </span>
       </NuxtLinkLocale>
-      <ItemDrawLink :value="a" placement="ideas"/>
+      <ItemDrawLink :value="a" :placement="placement"/>
     </li>
   </ul>
 </template>

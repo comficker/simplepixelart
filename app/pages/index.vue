@@ -69,7 +69,6 @@ const sizes = ["8x8", "10x10", "12x12", "13x13", "15x15", "16x16", "18x18", "20x
 
 const faq = computed(() => [
   {q: t('p_index.faq0q'), a: t('p_index.faq0a')},
-  {q: t('p_index.faq1q'), a: t('p_index.faq1a')},
   {q: t('p_index.faq2q'), a: t('p_index.faq2a')},
   {q: t('p_index.faq3q'), a: t('p_index.faq3a')},
   {q: t('p_index.faq4q'), a: t('p_index.faq4a')},
@@ -329,6 +328,8 @@ useCustomSeoMeta({
         </section>
       </div>
 
+      <HomeEasyArt class="home-library home-well"/>
+
       <Widget :title="$t('p_index.whatSNew')" class="home-library home-well">
         <template #ctl>
           <NuxtLinkLocale to="/arts/new" class="widget-ctl-btn" :aria-label="`${$t('p_index.viewAll')}: ${$t('p_index.whatSNew')}`">
@@ -409,6 +410,9 @@ useCustomSeoMeta({
       <h2>{{ $t('common.simplePixelArt') }}</h2>
 
       <p v-html="$t('p_index.strongSimplePixelArtStrongIs')"/>
+
+      <h2>{{ $t('p_index.faq1q') }}</h2>
+      <div v-html="localHtml($t('p_index.faq1a'))"/>
 
       <h2>{{ $t('p_index.whatYouCanDo') }}</h2>
       <ul>

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+const easyArtLink = useEasyArtLink()
 const localePath = useLocalePath()
 const {t} = useI18n()
 import {toast} from 'vue-sonner'
@@ -440,7 +441,7 @@ watch([outputSize, maxColors, brightness, contrast, saturation, bgCut, dither], 
         <li><NuxtLinkLocale to="/editor">{{ $t('p_converter.lEditor') }}</NuxtLinkLocale></li>
         <li><NuxtLink to="/sprite-maker">{{ $t('p_converter.lSprite') }}</NuxtLink></li>
         <li><NuxtLink to="/color-by-number">{{ $t('p_converter.lCbn') }}</NuxtLink></li>
-        <li><NuxtLinkLocale to="/easy-pixel-art">{{ $t('p_converter.lEasy') }}</NuxtLinkLocale></li>
+        <li><NuxtLinkLocale :to="easyArtLink">{{ $t('p_converter.lEasy') }}</NuxtLinkLocale></li>
         <li><NuxtLink to="/pixel-art-resizer">{{ $t('p_converter.lResizer') }}</NuxtLink></li>
         <li><NuxtLink to="/mcp">{{ $t('p_converter.lMcp') }}</NuxtLink></li>
       </ul>

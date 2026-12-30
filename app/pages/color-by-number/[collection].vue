@@ -1,4 +1,5 @@
 <script setup lang="ts">
+const easyArtLink = useEasyArtLink()
 import {CBN_COLLECTIONS, CBN_MIN_PICTURES, cbnPlayable, type CbnCollection} from '~/helper/cbn-collections'
 
 const route = useRoute()
@@ -108,7 +109,7 @@ useCustomSeoMeta({
       <ul>
         <li><NuxtLinkLocale to="/converter">{{ k('linkConverter') }}</NuxtLinkLocale></li>
         <li><NuxtLinkLocale to="/editor">{{ k('linkEditor') }}</NuxtLinkLocale></li>
-        <li><NuxtLinkLocale to="/easy-pixel-art">{{ k('linkEasy') }}</NuxtLinkLocale></li>
+        <li><NuxtLinkLocale :to="easyArtLink">{{ k('linkEasy') }}</NuxtLinkLocale></li>
         <li><NuxtLinkLocale to="/palettes">{{ k('linkPalettes') }}</NuxtLinkLocale></li>
       </ul>
     </template>

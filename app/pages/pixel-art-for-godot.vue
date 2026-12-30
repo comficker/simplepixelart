@@ -105,7 +105,7 @@ useCustomSeoMeta({
 
       <h2>Tools for each step</h2>
       <ul>
-        <li><NuxtLinkLocale to="/editor">Pixel art editor</NuxtLinkLocale> — tiles, sprites and animation</li>
+        <li><NuxtLinkLocale to="/editor">Pixel art maker</NuxtLinkLocale> — tiles, sprites and animation</li>
         <li><NuxtLinkLocale to="/tilesets/slicer">Tileset slicer</NuxtLinkLocale> — cut an existing sheet into tiles</li>
         <li><NuxtLink to="/gif-to-sprite-sheet">GIF to sprite sheet</NuxtLink> — turn an animated GIF into a sheet for an AnimatedSprite2D</li>
         <li><NuxtLinkLocale to="/tilesets/editor">Tileset editor</NuxtLinkLocale> — terrains and the Godot 4 TileSet export</li>

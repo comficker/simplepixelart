@@ -1361,7 +1361,7 @@
     "faq6a": "<p>Yes. Open it in the editor to touch it up, then export a PNG sprite, a spritesheet or an animated GIF. To cut a whole sheet into tiles, use the tileset slicer.</p>",
     "moreTools": "More pixel art tools",
     "lPalette": "Color palette from image",
-    "lEditor": "Pixel art editor",
+    "lEditor": "Pixel art maker",
     "lSprite": "Sprite maker",
     "lCbn": "Color by number",
     "lEasy": "Easy pixel art ideas",
@@ -1487,8 +1487,8 @@
     "step3p": "One darker tone on the side away from your light source is enough. Mirror mode helps for faces and symmetric objects: draw half, get the other half free.",
     "theEasiestCanvasSizes": "The easiest canvas sizes",
     "whereToGoNext": "Where to go next",
-    "seoTitle": "Easy Pixel Art: Simple Ideas for Beginners",
-    "seoDescription": "Easy pixel art for beginners: mini 8×8 to 16×16 ideas with three colors to copy, a step-by-step method and a free online editor.",
+    "seoTitle": "How to Draw Easy Pixel Art: Steps for Beginners",
+    "seoDescription": "Draw easy pixel art step by step: a heart on an 8×8 grid, which colors to pick, common beginner mistakes and a one-week practice plan.",
     "ideasH": "Easy pixel art ideas to copy",
     "ideasP": "Hand-pixelled pieces on grids from 8×8 to 16×16, most liked first. Open one to see it pixel by pixel, or press Draw this to start from it in the editor and change whatever you like.",
     "drawThis": "Draw this",
@@ -1672,7 +1672,7 @@
     "seoTitle": "Pixel Art Ideas: {count}+ Easy & Cute Ideas to Draw",
     "startDrawing": "Start drawing",
     "themeIdeas": "{theme} pixel art ideas",
-    "tip1": "<strong>Start small.</strong> A 16×16 grid is enough for a cat, a fruit or an emoji — see <a href=\"/easy-pixel-art\">easy pixel art</a>.",
+    "tip1": "<strong>Start small.</strong> A 16×16 grid is enough for a cat, a fruit or an emoji — see <a href=\"/#easy-pixel-art\">easy pixel art</a>.",
     "tip2": "<strong>Copy, then change one thing.</strong> Open an idea, swap the colors or the pose, and it is yours.",
     "tip3": "<strong>Pick a theme you can finish today.</strong> Cute animals and food read well with three or four colors.",
     "theme_cute": "Cute",
@@ -1694,7 +1694,7 @@
     "export": "export",
     "faq0a": "<p>Make pixel art in seconds — no installation, no account. Remix a template, convert a photo, or draw with layers, mirror drawing and a palette manager. Your work saves in the browser and syncs when you sign in.</p>",
     "faq0q": "Why use Simple Pixel Art?",
-    "faq1a": "<p>Pixel art is digital art made pixel by pixel. Born in the video games of the 1970s–80s, it is still loved for its clarity and charm: every pixel is placed on purpose.</p>",
+    "faq1a": "<p>Pixel art is digital art made pixel by pixel. Born in the video games of the 1970s–80s, it is still loved for its clarity and charm: every pixel is placed on purpose.</p><p>Most pieces sit on a small grid, from an 8×8 icon to a 64×64 scene, and use 4 to 16 colors. That is what makes it easy to start: a 16×16 piece has only 256 squares to fill.</p>",
     "faq1q": "What is pixel art?",
     "faq2a": "<ul><li><strong>Remix a template</strong> from the gallery.</li><li><strong>Convert a photo</strong> with the <a href=\"/converter\">converter</a>.</li><li><strong>Draw from scratch</strong> in the <a href=\"/editor\">editor</a>, 8×8 to 128×128.</li></ul>",
     "faq2q": "How do I get started?",
@@ -1718,7 +1718,7 @@
     "can4": "<strong>Animate</strong> frame by frame and export GIFs or sprite sheets.",
     "can5": "<strong>Build game assets</strong> — <a href=\"/tilesets/editor\">tilesets</a> and <a href=\"/tilemaps/editor\">tilemaps</a> for Godot, Unity and Phaser.",
     "can6": "<strong>Join the <a href=\"/challenges\">weekly challenge</a></strong> and share what you make.",
-    "newToPixelArtLine": "Start with these <a href=\"/easy-pixel-art\">easy pixel art</a> or a <a href=\"/pixel-art-grid\">pixel art grid</a> to copy square by square, follow the <a href=\"/learn/how-to-make-pixel-art\">pixel art tutorial</a>, or browse more <a href=\"/ideas\">pixel art ideas</a>, then open the <a href=\"/editor\">pixel art maker</a> and make pixel art online for free, or unwind with <a href=\"/color-by-number\">pixel art color by number</a>.",
+    "newToPixelArtLine": "Follow the <a href=\"/easy-pixel-art\">step-by-step guide for beginners</a>, copy a <a href=\"/pixel-art-grid\">pixel art grid</a> square by square, read the <a href=\"/learn/how-to-make-pixel-art\">pixel art tutorial</a>, or browse more <a href=\"/ideas\">pixel art ideas</a>, then open the <a href=\"/editor\">pixel art maker</a> and make pixel art online for free, or unwind with <a href=\"/color-by-number\">pixel art color by number</a>.",
     "homeFacts": "Free · Easy pixel art ideas and an online maker",
     "newBlankCanvas": "New blank canvas",
     "newCreators": "New creators",
@@ -2699,11 +2699,11 @@
       },
       "size-16x16": {
         "h2": "What 16×16 pixel art is good for",
-        "body": "<p>16×16 is the classic sprite size. Item icons, tiles and characters in many 8-bit and 16-bit era games were built on 16-pixel grids, and so are most Minecraft textures and a lot of modern indie game assets. With 256 pixels you can draw a full character with a head, body and legs, a sword with a hilt and shine, or a fruit with a highlight and shadow.</p><p>The usual approach: block the silhouette in one flat color, add a darker tone for shadow, one lighter tone for highlight, and a dark outline. Keep the palette to four to eight colors so the piece stays crisp when scaled up. Because 16 is even, symmetric sprites are drawn as two mirrored halves of eight columns each.</p><p>Every piece above opens in the editor so you can see how it is built and remix it. To start from scratch, open a blank 16×16 canvas in the <a href=\"/editor\">online pixel art maker</a>, then export a PNG or a sprite sheet for your game.</p>"
+        "body": "<p>16×16 is the classic sprite size. Item icons, tiles and characters in many 8-bit and 16-bit era games were built on 16-pixel grids, and so are most Minecraft textures and a lot of modern indie game assets. With 256 pixels you can draw a full character with a head, body and legs, a sword with a hilt and shine, or a fruit with a highlight and shadow.</p><p>The usual approach: block the silhouette in one flat color, add a darker tone for shadow, one lighter tone for highlight, and a dark outline. Keep the palette to four to eight colors so the piece stays crisp when scaled up. Because 16 is even, symmetric sprites are drawn as two mirrored halves of eight columns each.</p><p>A 16×16 pixel art character usually gives the head six to eight rows, the body four or five and the legs the rest. A big head leaves room for two-pixel eyes, which is what makes a small sprite read as a face.</p><p>16×16 is not the same as 16-bit. 16×16 counts the squares on the grid; 16-bit names the console generation of the SNES and Genesis, whose characters were often larger, about 32 pixels tall or more, built from small tiles.</p><p>Every piece above opens in the editor so you can see how it is built and remix it. To start from scratch, open a blank 16×16 canvas in the <a href=\"/editor\">online pixel art maker</a>, then export a PNG or a sprite sheet for your game.</p>"
       },
       "size-24x24": {
         "h2": "What 24×24 pixel art is good for",
-        "body": "<p>A 24×24 grid holds 576 pixels, more than twice the room of 16×16. That extra space is where expression appears: a character's eyes can show a mood, armor can have trim, a pet can have fur texture. It is a popular size for avatars, emotes and RPG character portraits.</p><p>With more room comes more temptation to add detail. Keep the silhouette strong first, then spend your extra pixels on the face and hands, where the eye goes. Six to twelve colors is a good range, with two or three shades per material.</p><p>Remix any 24×24 piece above, or open a blank 24×24 canvas in the <a href=\"/editor\">online pixel art maker</a>. Smaller grids are on the <a href=\"/easy-pixel-art\">easy pixel art</a> page if you want a warm-up.</p>"
+        "body": "<p>A 24×24 grid holds 576 pixels, more than twice the room of 16×16. That extra space is where expression appears: a character's eyes can show a mood, armor can have trim, a pet can have fur texture. It is a popular size for avatars, emotes and RPG character portraits.</p><p>With more room comes more temptation to add detail. Keep the silhouette strong first, then spend your extra pixels on the face and hands, where the eye goes. Six to twelve colors is a good range, with two or three shades per material.</p><p>Remix any 24×24 piece above, or open a blank 24×24 canvas in the <a href=\"/editor\">online pixel art maker</a>. For a warm-up, copy some <a href=\"/#easy-pixel-art\">easy pixel art</a> on a smaller grid.</p>"
       },
       "size-32x32": {
         "h2": "What 32×32 pixel art is good for",
@@ -3514,7 +3514,7 @@
     "tip2": "<strong>Shade from one light source.</strong> Pick where the light comes from, put highlights on that side and shadow on the other. Shading that follows the outline from every side (pillow shading) flattens the shape.",
     "tip3": "<strong>Shift the hue, not just the brightness.</strong> Shadows a little cooler (towards blue or purple) and highlights a little warmer (towards yellow) look richer than plain darker and lighter versions of one color.",
     "tip4": "<strong>Check at 1×.</strong> Zoom out often. If the sprite does not read at its real size, more detail will not save it; simplify the silhouette instead.",
-    "tipsMore": "For more practice, pick one of the <a href=\"/easy-pixel-art\">easy pixel art ideas</a>; each fits on a small grid.",
+    "tipsMore": "For more practice, pick one of the <a href=\"/#easy-pixel-art\">easy pixel art ideas</a>; each fits on a small grid.",
     "relatedH": "Related pixel art tools",
     "rConverter": "Image to pixel art converter: turn a photo into a pixel grid",
     "rSprite": "Sprite maker: game sprites and sprite sheets",

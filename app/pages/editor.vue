@@ -1,4 +1,5 @@
 <script setup lang="ts">
+const easyArtLink = useEasyArtLink()
 // The K3 skin, imported rather than <style src>: three pages sharing one
 // <style src> file made the build scope it to one of them, so its rules
 // matched nothing on the other two.
@@ -125,7 +126,7 @@ useCustomSeoMeta({
         <span class="badge"><span>{{ $t('p_editor.canvas') }}</span><span class="v">8×8–128×128</span></span>
       </div>
       <p>
-        {{ $t('p_editor.simplepixelartIsAFreeBrowserBased') }} <strong>{{ $t('p_editor.pixelArtMaker2') }}</strong> {{ $t('p_editor.noInstallationAndNoAccountRequired') }} <NuxtLinkLocale to="/easy-pixel-art">{{ $t('p_editor.easyPixelArt') }}</NuxtLinkLocale> {{ $t('p_editor.onASmallGrid') }} </p>
+        {{ $t('p_editor.simplepixelartIsAFreeBrowserBased') }} <strong>{{ $t('p_editor.pixelArtMaker2') }}</strong> {{ $t('p_editor.noInstallationAndNoAccountRequired') }} <NuxtLinkLocale :to="easyArtLink">{{ $t('p_editor.easyPixelArt') }}</NuxtLinkLocale> {{ $t('p_editor.onASmallGrid') }} </p>
 
       <blockquote class="gh-alert gh-tip">
         <p class="gh-alert-title"><span class="icon icon-rocket"/>{{ $t('common.tip') }}</p>

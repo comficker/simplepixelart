@@ -313,7 +313,7 @@ useCustomSeoMeta({
         <li><NuxtLink to="/converter">Image to pixel art converter</NuxtLink></li>
         <li><NuxtLink to="/pixel-art-resizer">Pixel art resizer</NuxtLink></li>
         <li><NuxtLink to="/arts/minecraft">Minecraft pixel art gallery</NuxtLink></li>
-        <li><NuxtLink to="/editor">Pixel art editor</NuxtLink></li>
+        <li><NuxtLink to="/editor">Pixel art maker</NuxtLink></li>
       </ul>
     </template>
   </ToolLayout>
