@@ -2,6 +2,7 @@
 const year = new Date().getFullYear()
 const {t} = useI18n()
 const route = useRoute()
+const {openFeedback} = useFeedback()
 
 // "Ask AI": open an assistant primed with llms.txt (what the site is and
 // where everything lives) and the page the visitor is on, in their language,
@@ -26,6 +27,7 @@ const askAi = computed(() => {
       <NuxtLink to="/learn/how-to-make-pixel-art">{{ $t('c_FooterBar.tutorial') }}</NuxtLink>
       <NuxtLinkLocale to="/compare">{{ $t('c_FooterBar.compare') }}</NuxtLinkLocale>
       <NuxtLinkLocale to="/contact" target="_blank" rel="noopener">{{ $t('c_FooterBar.contact') }}</NuxtLinkLocale>
+      <button type="button" @click="openFeedback('footer')">{{ $t('c_Feedback.title') }}</button>
       <span class="footer-sep" aria-hidden="true"/>
       <NuxtLinkLocale to="/guidelines" target="_blank" rel="noopener">{{ $t('common.guidelines') }}</NuxtLinkLocale>
       <NuxtLinkLocale to="/privacy" target="_blank" rel="noopener">{{ $t('c_FooterBar.privacy') }}</NuxtLinkLocale>
@@ -91,7 +93,7 @@ const askAi = computed(() => {
   gap: var(--space-2) var(--space-3);
 }
 
-.footer-links a {
+.footer-links :is(a, button) {
   display: inline-flex;
   align-items: center;
   color: var(--muted);
@@ -145,13 +147,13 @@ const askAi = computed(() => {
 }
 
 @media (pointer: coarse) {
-  .footer-links a {
+  .footer-links :is(a, button) {
     min-height: 32px;
   }
 }
 
 @media (hover: hover) and (pointer: fine) {
-  .footer-links a:hover {
+  .footer-links :is(a, button):hover {
     color: var(--primary);
   }
 }

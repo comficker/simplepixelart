@@ -220,6 +220,9 @@
     "hard_mobile": "在手机上",
     "hard_finding": "找不到工具",
     "hard_other": "其他",
+    "email": "邮箱（可选）",
+    "emailNote": "仅用于向你致谢，或在问题修复后通知你。",
+    "emailInvalid": "请检查邮箱地址，或留空。",
     "sendFailed": "反馈发送失败，请稍后再试。",
     "promptHint": "想让我们帮你画吗？生成器可以把文字描述变成像素画。",
     "openGenerator": "用生成器创建",
@@ -3469,6 +3472,7 @@
     "rightsDelete": "删除：要求我们删除你的账号及相关数据。",
     "rightsWithdraw": "撤回同意：使用上方的“Cookie 设置”按钮。选择“拒绝”还会删除本网站已设置的 Google Analytics 和 Google Ads Cookie。",
     "rightsObject": "反对或投诉：反对我们使用你数据的方式，或向当地数据保护机构投诉。",
+    "feedbackEmail": "发送反馈时可自愿留下邮箱。我们只用它回复该反馈，不会用于广告或订阅邮件。如需删除，请发送邮件至",
     "rightsHow": "如需行使上述任何权利，请发送邮件至"
   }
 }

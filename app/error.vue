@@ -10,6 +10,7 @@ const props = defineProps<{
 // this the page fell back to :root, which is the Game Boy palette.
 useTheme()
 const {t} = useI18n()
+const {openFeedback} = useFeedback()
 
 const is404 = computed(() => props.error.statusCode === 404)
 const heading = computed(() => is404.value ? t('c_error.heading404') : t('c_error.headingError'))
@@ -49,8 +50,13 @@ const handleError = () => clearError({ redirect: '/' })
           <span class="icon icon-search"/>
           <span>{{ $t('common.browseGallery') }}</span>
         </NuxtLinkLocale>
+        <button type="button" class="btn" @click="openFeedback('footer')">
+          <span class="icon icon-chat"/>
+          <span>{{ $t('c_Feedback.title') }}</span>
+        </button>
       </div>
     </section>
+    <PartialFeedbackCard/>
   </div>
 </template>
 

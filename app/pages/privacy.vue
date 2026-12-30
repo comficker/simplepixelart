@@ -55,6 +55,7 @@ const {openSettings} = useConsent()
       <li>{{ $t('p_privacy.rightsObject') }}</li>
     </ul>
     <p>{{ $t('p_privacy.rightsHow') }} <a href="mailto:comficker@gmail.com?subject=Privacy%20Request">comficker@gmail.com</a></p>
+    <p>{{ $t('p_privacy.feedbackEmail') }} <a href="mailto:hello@simplepixelart.com?subject=Privacy%20Request">hello@simplepixelart.com</a></p>
 
     <h2>Third-Party Services</h2>
     <ul>

@@ -231,6 +231,9 @@
     "hard_mobile": "Di ponselku",
     "hard_finding": "Mencari tool",
     "hard_other": "Lainnya",
+    "email": "Email (opsional)",
+    "emailNote": "Hanya untuk berterima kasih atau memberi tahu saat sudah diperbaiki.",
+    "emailInvalid": "Periksa alamat emailnya, atau kosongkan.",
     "sendFailed": "Tidak bisa mengirim masukanmu. Coba lagi sebentar lagi.",
     "promptHint": "Ingin digambarkan? Generator mengubah deskripsi menjadi pixel art.",
     "openGenerator": "Buat dengan Generator",
@@ -3503,6 +3506,7 @@
     "rightsDelete": "Menghapus: meminta kami menghapus akunmu dan data yang terkait dengannya.",
     "rightsWithdraw": "Menarik persetujuan: pakai tombol Pengaturan cookie di atas. Memilih Tolak juga menghapus cookie Google Analytics dan Google Ads yang sudah dibuat situs ini.",
     "rightsObject": "Menolak atau mengadu: menolak cara kami memakai datamu, atau mengadu ke otoritas perlindungan data setempat.",
+    "feedbackEmail": "Mencantumkan email saat mengirim masukan bersifat opsional. Kami hanya memakainya untuk membalas masukan itu, bukan untuk iklan atau newsletter. Untuk menghapusnya, kirim email ke",
     "rightsHow": "Untuk memakai hak-hak ini, kirim email ke"
   }
 }

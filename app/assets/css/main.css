@@ -2594,6 +2594,26 @@ html.editor-fullscreen .editor .canvas-col > .widget:not(:first-child) {
     border-top: 1px solid var(--border);
 }
 
+/* Only where the page footer is hidden (1280+), and not beside the footer
+   links, which already have it. */
+.foot-feedback {
+    display: none;
+    margin-left: auto;
+    font-size: var(--text-xs);
+    color: var(--muted);
+    transition: color var(--transition);
+}
+
+.foot-feedback:hover {
+    color: var(--primary);
+}
+
+@media (min-width: 1280px) {
+    .editor-foot:not(:has(> .footer-left)) > .foot-feedback {
+        display: inline-flex;
+    }
+}
+
 .editor-foot-hint {
     flex: 1 1 auto;
     min-width: 0;

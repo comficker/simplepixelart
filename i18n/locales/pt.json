@@ -220,6 +220,9 @@
     "hard_mobile": "No celular",
     "hard_finding": "Encontrar uma ferramenta",
     "hard_other": "Outra coisa",
+    "email": "E-mail (opcional)",
+    "emailNote": "Só para agradecer ou avisar quando for corrigido.",
+    "emailInvalid": "Confira o e-mail ou deixe em branco.",
     "sendFailed": "Não foi possível enviar seu feedback. Tente de novo em instantes.",
     "promptHint": "Quer que desenhemos para você? O Gerador transforma uma descrição em pixel art.",
     "openGenerator": "Criar com o Gerador",
@@ -3511,6 +3514,7 @@
     "rightsDelete": "Excluir: pedir que excluamos sua conta e os dados ligados a ela.",
     "rightsWithdraw": "Retirar o consentimento: use o botão Configurações de cookies acima. Escolher Rejeitar também remove os cookies do Google Analytics e do Google Ads já criados por este site.",
     "rightsObject": "Opor-se ou reclamar: opor-se ao uso que fazemos dos seus dados ou reclamar à autoridade de proteção de dados do seu país.",
+    "feedbackEmail": "Deixar seu e-mail ao enviar feedback é opcional. Só o usamos para responder a esse feedback, nunca para anúncios ou newsletters. Para apagá-lo, escreva para",
     "rightsHow": "Para exercer qualquer um desses direitos, escreva para"
   }
 }

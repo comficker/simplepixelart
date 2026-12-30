@@ -231,6 +231,9 @@
     "hard_mobile": "On my phone",
     "hard_finding": "Finding a tool",
     "hard_other": "Something else",
+    "email": "Email (optional)",
+    "emailNote": "Only to thank you or tell you when it's fixed.",
+    "emailInvalid": "Check the email address, or leave it empty.",
     "sendFailed": "Couldn't send your feedback. Try again in a moment.",
     "promptHint": "Want it drawn for you? The Generator turns a description into pixel art.",
     "openGenerator": "Create it with the Generator",
@@ -3555,6 +3558,7 @@
     "rightsDelete": "Delete: ask us to delete your account and the data tied to it.",
     "rightsWithdraw": "Withdraw consent: use the Cookie settings button above. Choosing Reject also removes the Google Analytics and Google Ads cookies already set by this site.",
     "rightsObject": "Object or complain: object to how we use your data, or complain to your local data protection authority.",
+    "feedbackEmail": "Leaving your email when you send feedback is optional. We only use it to reply to that feedback, never for ads or newsletters. To have it deleted, write to",
     "rightsHow": "To use any of these rights, email"
   }
 }

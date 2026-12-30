@@ -5049,6 +5049,10 @@ watch(
                   <span class="icon icon-download"/><span>{{ $t('c_PXEditor.exportForGameSheetJson') }}</span>
                 </button>
               </template>
+              <div class="file-menu-sep"/>
+              <button class="file-menu-item" @click="openFeedback('menu')">
+                <span class="icon icon-chat"/><span>{{ $t('c_Feedback.title') }}</span>
+              </button>
             </div>
           </template>
         </ui-dropdown-menu>

@@ -231,6 +231,9 @@
     "hard_mobile": "Na telefonie",
     "hard_finding": "Znalezienie narzędzia",
     "hard_other": "Coś innego",
+    "email": "E-mail (opcjonalnie)",
+    "emailNote": "Tylko po to, by podziękować lub dać znać, że to naprawione.",
+    "emailInvalid": "Sprawdź adres e-mail lub zostaw puste pole.",
     "sendFailed": "Nie udało się wysłać opinii. Spróbuj za chwilę.",
     "promptHint": "Chcesz, żeby ktoś to narysował? Generator zamienia opis w pixel art.",
     "openGenerator": "Utwórz w Generatorze",
@@ -3503,6 +3506,7 @@
     "rightsDelete": "Usunięcie: poproś nas o usunięcie konta i powiązanych z nim danych.",
     "rightsWithdraw": "Wycofanie zgody: użyj przycisku Ustawienia plików cookie powyżej. Wybranie Odrzuć usuwa też pliki cookie Google Analytics i Google Ads zapisane wcześniej przez tę stronę.",
     "rightsObject": "Sprzeciw lub skarga: sprzeciw się temu, jak używamy Twoich danych, albo złóż skargę do krajowego organu ochrony danych.",
+    "feedbackEmail": "Podanie adresu e-mail przy wysyłaniu opinii jest dobrowolne. Używamy go tylko do odpowiedzi na tę opinię, nigdy do reklam ani newsletterów. Aby go usunąć, napisz na adres",
     "rightsHow": "Aby skorzystać z tych praw, napisz na adres"
   }
 }
