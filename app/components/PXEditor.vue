@@ -1430,7 +1430,27 @@ function activeBoardRect(): { sx: number; sy: number; bw: number; bh: number } |
   return {sx, sy, bw: b.data.width * z, bh: b.data.height * z};
 }
 
+/** The board whose K3 corner grip is under the pointer. Every board wears
+ *  one, so it works on every board, selected or not. */
+function k3GripAt(e: MouseEvent | TouchEvent): any {
+  if (!props.k3) return null;
+  const {x: clientX, y: clientY} = getClientPos(e);
+  const rect = canvas.value!.getBoundingClientRect();
+  const px = clientX - rect.left, py = clientY - rect.top;
+  for (let i = store.boards.length - 1; i >= 0; i--) {
+    const b = store.boards[i]!;
+    const bw = b.data.width * zoom.value, bh = b.data.height * zoom.value;
+    if (bw < K3_BAR_MIN_W || bh < 36) continue;
+    const {x: sx, y: sy} = boardScreen(b.x, b.y);
+    if (px < sx + bw - 16 || px > sx + bw + 4 || py < sy + bh - 2 || py > sy + bh + 14) continue;
+    const over = boardAt(e);
+    if (!over || over.id === b.id) return b;
+  }
+  return null;
+}
+
 function handleAt(e: MouseEvent | TouchEvent): '' | 'e' | 's' | 'se' {
+  if (k3GripAt(e)) return 'se';
   if (store.nothingSelected) return '';
   const r = activeBoardRect();
   if (!r || r.bw < 36 || r.bh < 36) return '';
@@ -1438,9 +1458,6 @@ function handleAt(e: MouseEvent | TouchEvent): '' | 'e' | 's' | 'se' {
   const rect = canvas.value!.getBoundingClientRect();
   const px = clientX - rect.left, py = clientY - rect.top;
   const near = (hx: number, hy: number) => Math.abs(px - hx) <= HANDLE_HIT && Math.abs(py - hy) <= HANDLE_HIT;
-  // K3: the grip lives in the 12px strip under the pixels.
-  if (props.k3 && r.bw >= K3_BAR_MIN_W && px >= r.sx + r.bw - 16 && px <= r.sx + r.bw + 4
-      && py >= r.sy + r.bh - 2 && py <= r.sy + r.bh + 14) return 'se';
   if (near(r.sx + r.bw, r.sy + r.bh)) return 'se';
   if (near(r.sx + r.bw, r.sy + r.bh / 2)) return 'e';
   if (near(r.sx + r.bw / 2, r.sy + r.bh)) return 's';
@@ -1524,6 +1541,7 @@ const isMovingBoard = ref(false);
 const moveBoardId = ref('');
 const boardMoveStart = ref({mx: 0, my: 0, bx: 0, by: 0});
 let boardDidMove = false;
+let pickOnUp = ''; // Ctrl + press on a board's band: picked if it wasn't a drag
 const BOARD_TAP = 4; // px of travel below which a press on a board is a click
 /** Like the panels: a dragged board keeps its whole title band on the stage,
  *  and 64px of it across, or there is nothing left to take it back by. A
@@ -2189,15 +2207,22 @@ function startDraw(e: any) {
     if ('preventDefault' in e) e.preventDefault();
     return;
   }
+  pickOnUp = '';
   if (e.ctrlKey || e.metaKey) {
-    const pb = boardAt(e) || boardChromeAt(e);
-    if (pb) {
-      toggleBoardPick(pb.id);
-      if ('preventDefault' in e) e.preventDefault();
-      return;
+    const over = boardAt(e);
+    const pb = over || boardChromeAt(e);
+    if (pb && !k3GripAt(e)) {
+      // On its title band or frame a drag still moves the board (a stuck
+      // Ctrl key left boards that nothing could move): a click picks it.
+      if (props.k3 && !over) pickOnUp = pb.id;
+      else {
+        toggleBoardPick(pb.id);
+        if ('preventDefault' in e) e.preventDefault();
+        return;
+      }
     }
   }
-  clearBoardPick();
+  if (!pickOnUp) clearBoardPick();
   const dotBoard = boardDotAt(e);
   if (dotBoard) {
     const {x, y} = getClientPos(e);
@@ -2207,6 +2232,9 @@ function startDraw(e: any) {
   }
   const hmode = handleAt(e);
   if (hmode) {
+    const gb = k3GripAt(e);
+    if (gb && gb.id !== store.activeBoardId) store.setActiveBoard(gb.id);
+    store.nothingSelected = false;
     isResizingBoard.value = true;
     resizeMode.value = hmode;
     {
@@ -2607,6 +2635,8 @@ function stopDraw() {
       fitted = null;
       try { saveCamera(); } catch {  }
       store.saveWorkspaceLayout();
+    } else if (pickOnUp) {
+      toggleBoardPick(pickOnUp);
     } else if (id !== store.activeBoardId) {
       store.setActiveBoard(id);
     } else {
