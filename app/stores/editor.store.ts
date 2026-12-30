@@ -3249,18 +3249,6 @@ export const useEditor = defineStore('editor', () => {
         remap.map(lifted).forEach((v, key) => { next[key] = v })
         layer.pixels = markRaw(next)
         if (b.active) {
-            const {x, y, w, h} = remap.box
-            let mask: Set<string> | undefined
-            if (b.mask) {
-                const at = new Map([...b.mask].map(key => {
-                    const p = key2Point(key)
-                    return [`${p.x + b.minX}_${p.y + b.minY}`, true] as const
-                }))
-                mask = markRaw(new Set([...remap.map(at).keys()].map(key => {
-                    const p = key2Point(key)
-                    return `${p.x - x}_${p.y - y}`
-                })))
-            }
             selectionState.value.bounds = {minX: x, minY: y, maxX: x + w - 1, maxY: y + h - 1, active: true, mask}
         }
         saveState()
@@ -3279,7 +3267,6 @@ export const useEditor = defineStore('editor', () => {
     }
 
     function immigrateVirtualLayer() {
-        noteSelection()
         virtualLayer.value.pixels = markRaw(getContentInBound(true));
         editorData.value.layers.splice(currentLayerIndex.value + 1, 0, virtualLayer.value);
         markFullRedraw()
@@ -3312,6 +3299,21 @@ export const useEditor = defineStore('editor', () => {
     function mergeVirtualLayer() {
         if (selFrom && sameBounds(selFrom, selectionState.value.bounds)) selFrom = null
         const vi = editorData.value.layers.indexOf(virtualLayer.value)
+        const {x, y, w, h} = remap.box
+        let mask: Set<string> | undefined
+        if (b.active && b.mask) {
+            const at = new Map([...b.mask].map(key => {
+                const p = key2Point(key)
+                return [`${p.x + b.minX}_${p.y + b.minY}`, true] as const
+            }))
+            mask = markRaw(new Set([...remap.map(at).keys()].map(key => {
+                const p = key2Point(key)
+                return `${p.x - x}_${p.y - y}`
+            })))
+            // Halving a few scattered cells can miss every one of them.
+            if (!mask.size) return
+        }
+        noteSelection()
         if (vi <= 0) {
             virtualLayer.value.pixels = markRaw({})
             virtualLayer.value.x = 0
@@ -3679,6 +3681,9 @@ export const useEditor = defineStore('editor', () => {
         setActiveFrame,
         setFrameDuration,
         setFps,
+        tint,
+        tintColors,
+        endTint,
         toggleLoop,
         tags,
         activeTagId,
