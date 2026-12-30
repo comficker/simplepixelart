@@ -7190,7 +7190,9 @@ canvas.guide-h:not(.panning) { cursor: row-resize; }
   border-radius: var(--radius-sm);
 }
 
-.settings-chev { margin-left: auto; width: var(--icon-sm); height: var(--icon-sm); opacity: 0.45; }
+.settings-chev { margin-left: auto; flex-shrink: 0; opacity: 0.45; }
+.settings-chev.icon { width: var(--icon-sm); height: var(--icon-sm); }
+.settings-chev:not(.icon) { opacity: 0.75; }
 
 .settings-sub {
   width: 290px;
