@@ -2563,6 +2563,12 @@ function startDraw(e: any) {
 }
 
 function draw(e: any) {
+  // Let go where the page could not see it (another window came to the front).
+  if ((isTransforming.value || isMoving.value) && e.type === 'mousemove' && !e.buttons) {
+    endOutsideDrag();
+    stopDraw();
+    return;
+  }
   // The page transition unmounts this component (canvas ref -> null) while its
   // DOM stays on screen for the leave animation, and the canvas's own
   // listeners still fire there.
@@ -3091,6 +3097,11 @@ function handleKeyDown(e: any) {
   if (e.key === 'Escape' && isTransforming.value) {
     cancelTransform();
     e.preventDefault();
+    return;
+  }
+  // Pixels in the air: an undo or a delete now would lose them.
+  if (isTransforming.value || isMoving.value) {
+    if (!['Shift', 'Alt', 'Control', 'Meta'].includes(e.key)) e.preventDefault();
     return;
   }
 
@@ -4043,23 +4054,36 @@ function drawPixels(): void {
 /** The outline of a selection that is not a rectangle, along its cells' edges. */
 let maskPath: { mask: Set<string>; z: number; path: Path2D } | null = null;
 function maskOutline(mask: Set<string>): Path2D {
-  const z = zoom.value;
-  if (maskPath?.mask === mask && maskPath.z === z) return maskPath.path;
-  const path = new Path2D();
+  if (maskPath?.mask === mask && maskPath.z === zoom.value) return maskPath.path;
+  const at: [number, number][] = [];
+  let w = 0, h = 0;
   mask.forEach(key => {
-    const i = key.indexOf('_');
-    const x = +key.slice(0, i), y = +key.slice(i + 1);
-    const edge = (nx: number, ny: number, x0: number, y0: number, x1: number, y1: number) => {
-      if (mask.has(`${nx}_${ny}`)) return;
-      path.moveTo(x0 * z, y0 * z);
-      path.lineTo(x1 * z, y1 * z);
-    };
-    edge(x, y - 1, x, y, x + 1, y);
-    edge(x, y + 1, x, y + 1, x + 1, y + 1);
-    edge(x - 1, y, x, y, x, y + 1);
-    edge(x + 1, y, x + 1, y, x + 1, y + 1);
+    const i = key.indexOf('_'), x = +key.slice(0, i), y = +key.slice(i + 1);
+    at.push([x, y]);
+    w = Math.max(w, x + 1);
+    h = Math.max(h, y + 1);
   });
-  maskPath = {mask, z, path};
+  const cells = new Uint8Array(w * h);
+  for (const [x, y] of at) cells[y * w + x] = 1;
+  const path = cellsOutline(cells, w, h);
+  maskPath = {mask, z: zoom.value, path};
+  return path;
+}
+
+/** The edge round the cells that aren't 0, each straight run as one line. */
+function cellsOutline(cells: ArrayLike<number>, w: number, h: number): Path2D {
+  const z = zoom.value, path = new Path2D();
+  const on = (x: number, y: number) => x >= 0 && y >= 0 && x < w && y < h && !!cells[y * w + x];
+  for (let y = 0; y <= h; y++) for (let x = 0, from = -1; x <= w; x++) {
+    const edge = x < w && on(x, y) !== on(x, y - 1);
+    if (edge && from < 0) from = x;
+    if (!edge && from >= 0) { path.moveTo(from * z, y * z); path.lineTo(x * z, y * z); from = -1; }
+  }
+  for (let x = 0; x <= w; x++) for (let y = 0, from = -1; y <= h; y++) {
+    const edge = y < h && on(x, y) !== on(x - 1, y);
+    if (edge && from < 0) from = y;
+    if (!edge && from >= 0) { path.moveTo(x * z, from * z); path.lineTo(x * z, y * z); from = -1; }
+  }
   return path;
 }
 
@@ -4090,6 +4114,15 @@ function drawSelection(): void {
       else ctx!.moveTo(x, y);
     });
     ctx.stroke();
+  } else if (store.liftedShape && active) {
+    const {box, at} = store.liftedShape;
+    ctx.save();
+    ctx.strokeStyle = 'red';
+    ctx.lineWidth = 2;
+    ctx.lineCap = 'square';
+    ctx.translate(ox + box.x * zoom.value, oy + box.y * zoom.value);
+    ctx.stroke(cellsOutline(at, box.w, box.h));
+    ctx.restore();
   } else if (!store.selectionState.selecting && active && mask) {
     ctx.save();
     ctx.strokeStyle = 'red';

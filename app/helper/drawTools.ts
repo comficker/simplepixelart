@@ -199,53 +199,61 @@ export function turnBox(box: Box): Remap {
 export function scaleBox(box: Box, factor: number, width: number, height: number): Remap {
     const w = Math.max(1, Math.round(box.w * factor)), h = Math.max(1, Math.round(box.h * factor))
     const keep = (at: number, size: number, room: number) => size > room ? at : Math.min(room - size, Math.max(0, at))
-    return fitBox(box, {
+    const {box: to, at} = fitBox(box, {
         x: keep(Math.round(box.x + (box.w - w) / 2), w, width),
         y: keep(Math.round(box.y + (box.h - h) / 2), h, height),
         w, h,
     })
-}
-
-/** Stretched or squeezed to fill `to`; every new pixel takes the nearest old one. */
-export function fitBox(box: Box, to: Box): Remap {
     return {
         box: to,
         map: cells => {
             const out: Map<string, any> = new Map()
-            for (let y = 0; y < to.h; y++) for (let x = 0; x < to.w; x++) {
-                const from = `${box.x + Math.floor((x + 0.5) * box.w / to.w)}_${box.y + Math.floor((y + 0.5) * box.h / to.h)}`
-                if (cells.has(from)) out.set(`${to.x + x}_${to.y + y}`, cells.get(from))
+            for (let y = to.y; y < to.y + h; y++) for (let x = to.x; x < to.x + w; x++) {
+                const i = at(x, y), from = `${box.x + i % box.w}_${box.y + Math.floor(i / box.w)}`
+                if (cells.has(from)) out.set(`${x}_${y}`, cells.get(from))
             }
             return out
         },
     }
 }
 
+/** What a box becomes, and for every new pixel the old one it takes: its place
+ *  in `box`, row by row, or -1 for none. */
+export type Pull = { box: Box; at: (x: number, y: number) => number }
+
+/** Stretched or squeezed to fill `to`; every new pixel takes the nearest old one. */
+export function fitBox(box: Box, to: Box): Pull {
+    return {
+        box: to,
+        at: (x, y) => Math.floor((y - to.y + 0.5) * box.h / to.h) * box.w + Math.floor((x - to.x + 0.5) * box.w / to.w),
+    }
+}
+
 /** Turned clockwise by any angle about the middle of `box`. Quarter turns are
  *  exact; in between every new pixel takes the old one its middle falls in. */
-export function spinBox(box: Box, degrees: number): Remap {
-    const deg = ((degrees % 360) + 360) % 360
+export function spinBox(box: Box, degrees: number): Pull {
+    const deg = ((degrees % 360) + 360) % 360, {w, h} = box
+    if (deg === 0) return fitBox(box, box)
+    if (deg === 180) return {box, at: (x, y) => w * h - 1 - ((y - box.y) * w + x - box.x)}
     if (deg % 90 === 0) {
-        const turns: Remap[] = []
-        for (let k = 0; k < deg / 90; k++) turns.push(turnBox(turns[k - 1]?.box ?? box))
-        return {box: turns[turns.length - 1]?.box ?? box, map: cells => turns.reduce((c, t) => t.map(c), cells)}
+        const to = turnBox(box).box
+        return {
+            box: to,
+            at: deg === 90
+                ? (x, y) => (h - 1 - (x - to.x)) * w + y - to.y
+                : (x, y) => (x - to.x) * w + w - 1 - (y - to.y),
+        }
     }
     const a = deg * Math.PI / 180, cos = Math.cos(a), sin = Math.sin(a)
-    const cx = box.x + box.w / 2, cy = box.y + box.h / 2
-    const hw = (Math.abs(cos) * box.w + Math.abs(sin) * box.h) / 2, hh = (Math.abs(sin) * box.w + Math.abs(cos) * box.h) / 2
-    const x0 = Math.floor(cx - hw), y0 = Math.floor(cy - hh), x1 = Math.ceil(cx + hw), y1 = Math.ceil(cy + hh)
+    const cx = box.x + w / 2, cy = box.y + h / 2
+    const hw = (Math.abs(cos) * w + Math.abs(sin) * h) / 2, hh = (Math.abs(sin) * w + Math.abs(cos) * h) / 2
+    const x0 = Math.floor(cx - hw), y0 = Math.floor(cy - hh)
     return {
-        box: {x: x0, y: y0, w: x1 - x0, h: y1 - y0},
-        map: cells => {
-            const out: Map<string, any> = new Map()
-            for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) {
-                const dx = x + 0.5 - cx, dy = y + 0.5 - cy
-                const sx = Math.floor(cx + dx * cos + dy * sin), sy = Math.floor(cy - dx * sin + dy * cos)
-                if (sx < box.x || sy < box.y || sx >= box.x + box.w || sy >= box.y + box.h) continue
-                const v = cells.get(`${sx}_${sy}`)
-                if (v !== undefined) out.set(`${x}_${y}`, v)
-            }
-            return out
+        box: {x: x0, y: y0, w: Math.ceil(cx + hw) - x0, h: Math.ceil(cy + hh) - y0},
+        at: (x, y) => {
+            const dx = x + 0.5 - cx, dy = y + 0.5 - cy
+            const sx = Math.floor(w / 2 + dx * cos + dy * sin), sy = Math.floor(h / 2 - dx * sin + dy * cos)
+            return sx < 0 || sy < 0 || sx >= w || sy >= h ? -1 : sy * w + sx
         },
     }
 }

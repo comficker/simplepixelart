@@ -13,7 +13,7 @@ import {fpsFromDurations, gifToFrames} from "~/helper/pixel/gif";
 import {loadWorkspaceFull, saveWorkspaceFull, clearWorkspaceFull} from "~/helper/workspaceSnapshot";
 import {autoErase, autoPaint, autoReflow, cellOf, gridOf, originOf, type AutoLayer, type BrushGrid, type BrushSet} from "~/helper/tileBrush";
 import {
-    colorCells, flipBox, type Pt, type Remap, scaleBox, shadeStep, type ShapeKind, turnBox, fitBox, spinBox, type Box,
+    colorCells, flipBox, type Pt, type Remap, scaleBox, shadeStep, type ShapeKind, turnBox, fitBox, spinBox, type Box, type Pull,
     ditherPast,
     growCells,
     outlineCells,
@@ -1090,22 +1090,27 @@ export const useEditor = defineStore('editor', () => {
     function getContentInBound(isClear: boolean = false) {
         let output: { [key: string]: number } = {};
         if (isClear && layerLocked.value) return output;
+        const layer = editorData.value.layers[currentLayerIndex.value]!
         if (selectionState.value.bounds.active) {
-            Object.keys(editorData.value.layers[currentLayerIndex.value]!.pixels).forEach((key) => {
-                if (checkKeyInSelection(key)) {
-                    output[key] = editorData.value.layers[currentLayerIndex.value]!.pixels[key] ?? -1;
-                    if (isClear) {
-                        delete editorData.value.layers[currentLayerIndex.value]!.pixels[key]
-                    }
-                }
-            })
+            const [inside, rest] = splitPixels(layer.pixels, selectionState.value.bounds)
+            output = inside
+            if (isClear) layer.pixels = markRaw(rest)
         } else {
-            output = cloneDeep(editorData.value.layers[currentLayerIndex.value]!.pixels);
-            if (isClear) {
-                editorData.value.layers[currentLayerIndex.value]!.pixels = markRaw({})
-            }
+            output = {...layer.pixels}
+            if (isClear) layer.pixels = markRaw({})
         }
         return output;
+    }
+
+    /** A layer's pixels in a selection, and the rest of them. */
+    function splitPixels(pixels: { [key: string]: number }, {minX, minY, maxX, maxY, mask}: Bounds) {
+        const inside: { [key: string]: number } = {}, rest: { [key: string]: number } = {}
+        for (const key of Object.keys(pixels)) {
+            const {x, y} = key2Point(key)
+            const into = x >= minX && x <= maxX && y >= minY && y <= maxY && (!mask || mask.has(`${x - minX}_${y - minY}`))
+            ;(into ? inside : rest)[key] = pixels[key]!
+        }
+        return [inside, rest] as const
     }
 
     function resetEditorData() {
@@ -3290,7 +3295,10 @@ export const useEditor = defineStore('editor', () => {
     }
 
     function clearCurrentLayer() {
-        getContentInBound(true)
+        const {bounds} = selectionState.value
+        if (allFrames.value && bounds.active && !layerLocked.value) {
+            onEveryFrame(currentLayerIndex.value, layer => { layer.pixels = markRaw(splitPixels(layer.pixels, bounds)[1]) })
+        } else getContentInBound(true)
         saveState();
     }
 
@@ -3317,59 +3325,112 @@ export const useEditor = defineStore('editor', () => {
 
     /* Dragging a handle of the selection: its pixels float in the virtual
        layer, as when it is moved, and every step starts again from what was
-       lifted, so a drag back and forth loses nothing. */
-    let lifted: {from: Bounds; box: Box; pixels: Map<string, number>; cells: Map<string, true>} | null = null
+       lifted, so a drag back and forth loses nothing. A step can touch every
+       pixel of a big board, so it works on plain numbers, row by row: 0 is
+       outside the selection, 1 an empty pixel in it, else the color + 2. */
+    type Cells = {box: Box; at: Int32Array}
+    let lifted: {from: Bounds; pixels: { [key: string]: number }; cells: Cells; pull: Pull | null} | null = null
+    /** The shape being dragged, when it isn't a plain rectangle. */
+    const liftedShape = shallowRef<Cells | null>(null)
+
+    function cellsOf(pixels: { [key: string]: number }, b: Bounds): Cells {
+        const w = b.maxX - b.minX + 1, h = b.maxY - b.minY + 1, at = new Int32Array(w * h)
+        if (b.mask) b.mask.forEach(key => { const {x, y} = key2Point(key); at[y * w + x] = 1 })
+        else at.fill(1)
+        for (const key of Object.keys(pixels)) {
+            const {x, y} = key2Point(key)
+            if (pixels[key]! >= 0) at[(y - b.minY) * w + x - b.minX] = pixels[key]! + 2
+        }
+        return {box: {x: b.minX, y: b.minY, w, h}, at}
+    }
+    function pullCells(cells: Cells, {box, at}: Pull): Cells {
+        const out = new Int32Array(box.w * box.h)
+        for (let y = 0, i = 0; y < box.h; y++) for (let x = 0; x < box.w; x++, i++) {
+            const from = at(box.x + x, box.y + y)
+            if (from >= 0) out[i] = cells.at[from]!
+        }
+        return {box, at: out}
+    }
+    /** Its pixels, or only those on the board. */
+    function cellPixels({box, at}: Cells, onBoard = false): { [key: string]: number } {
+        const {width, height} = editorData.value, out: { [key: string]: number } = {}
+        for (let y = 0, i = 0; y < box.h; y++) for (let x = 0; x < box.w; x++, i++) {
+            if (at[i]! < 2) continue
+            const px = box.x + x, py = box.y + y
+            if (!onBoard || (px >= 0 && py >= 0 && px < width && py < height)) out[`${px}_${py}`] = at[i]! - 2
+        }
+        return out
+    }
+
     function liftSelection() {
         const b = {...selectionState.value.bounds}
         immigrateVirtualLayer()
-        lifted = {
-            from: b, box: {x: b.minX, y: b.minY, w: b.maxX - b.minX + 1, h: b.maxY - b.minY + 1},
-            pixels: new Map(Object.entries(virtualLayer.value.pixels)), cells: boundsCells(b),
-        }
+        const pixels = virtualLayer.value.pixels
+        lifted = {from: b, pixels, cells: cellsOf(pixels, b), pull: null}
     }
-    function showLifted(remap: Remap, bounds: Bounds) {
-        virtualLayer.value.pixels = markRaw(Object.fromEntries(remap.map(lifted!.pixels)))
-        selectionState.value.bounds = bounds
+    function showLifted(pull: Pull, crop: boolean) {
+        const cells = pullCells(lifted!.cells, pull), {x: x0, y: y0, w, h} = cells.box
+        let minX = w, minY = h, maxX = -1, maxY = -1, count = 0
+        for (let y = 0, i = 0; y < h; y++) for (let x = 0; x < w; x++, i++) {
+            if (!cells.at[i]) continue
+            count++
+            if (x < minX) minX = x
+            if (x > maxX) maxX = x
+            if (y < minY) minY = y
+            maxY = y
+        }
+        // Squeezing a few scattered cells can miss every one of them.
+        if (!count) return
+        if (!crop) { minX = minY = 0; maxX = w - 1; maxY = h - 1 }
+        lifted!.pull = pull
+        virtualLayer.value.pixels = markRaw(cellPixels(cells, true))
+        liftedShape.value = count === (maxX - minX + 1) * (maxY - minY + 1) ? null : cells
+        selectionState.value.bounds = {minX: x0 + minX, minY: y0 + minY, maxX: x0 + maxX, maxY: y0 + maxY, active: true}
         markFullRedraw()
         drawTurn.value++
     }
     function stretchLifted(to: Box) {
-        if (!lifted) return
-        const remap = fitBox(lifted.box, to)
-        const mask = lifted.from.mask && maskIn(remap.map(lifted.cells), to.x, to.y)
-        if (mask && !mask.size) return
-        showLifted(remap, {minX: to.x, minY: to.y, maxX: to.x + to.w - 1, maxY: to.y + to.h - 1, active: true, mask})
+        if (lifted) showLifted(fitBox(lifted.cells.box, to), false)
     }
     function spinLifted(degrees: number) {
-        if (!lifted) return
-        const remap = spinBox(lifted.box, degrees)
-        const cells = remap.map(lifted.cells)
-        let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity
-        cells.forEach((_, key) => {
-            const {x, y} = key2Point(key)
-            minX = Math.min(minX, x); maxX = Math.max(maxX, x)
-            minY = Math.min(minY, y); maxY = Math.max(maxY, y)
-        })
-        if (!cells.size) return
-        const full = cells.size === (maxX - minX + 1) * (maxY - minY + 1)
-        showLifted(remap, {minX, minY, maxX, maxY, active: true, mask: full ? undefined : maskIn(cells, minX, minY)})
+        if (lifted) showLifted(spinBox(lifted.cells.box, degrees), true)
     }
     /** Lays it down where it is, or with `back` as it was. The caller saves. */
     function dropLifted(back = false) {
         if (!lifted) return
-        if (back) {
-            virtualLayer.value.pixels = markRaw(Object.fromEntries(lifted.pixels))
-            selectionState.value.bounds = lifted.from
+        const {from, pixels, cells, pull} = lifted
+        const shape = liftedShape.value
+        lifted = liftedShape.value = null
+        if (back || !pull) {
+            virtualLayer.value.pixels = markRaw(pixels)
+            selectionState.value.bounds = from
+            mergeVirtualLayer()
+            return
         }
-        lifted = null
+        virtualLayer.value.pixels = markRaw(cellPixels(pullCells(cells, pull)))
+        if (shape) {
+            const {minX, minY} = selectionState.value.bounds, {box, at} = shape, mask = new Set<string>()
+            for (let y = 0, i = 0; y < box.h; y++) for (let x = 0; x < box.w; x++, i++) {
+                if (at[i]) mask.add(`${box.x + x - minX}_${box.y + y - minY}`)
+            }
+            selectionState.value.bounds.mask = markRaw(mask)
+        }
         mergeVirtualLayer()
+        onOtherFrames(layer => {
+            const [inside, rest] = splitPixels(layer.pixels, from)
+            layer.pixels = markRaw(Object.assign(rest, cellPixels(pullCells(cellsOf(inside, from), pull))))
+        })
+    }
+    /** With the all-frames mode on: the current layer in the other frames. */
+    function onOtherFrames(fn: (layer: Layer) => void) {
+        const layer = editorData.value.layers[currentLayerIndex.value]!
+        if (allFrames.value) onEveryFrame(currentLayerIndex.value, l => { if (l !== layer) fn(l) })
     }
 
     /** Turns, flips or scales the selection -- the whole layer without one --
      *  and takes the selection's outline along. */
     function remapPixels(make: (box: { x: number; y: number; w: number; h: number }) => Remap): void {
         if (layerLocked.value) return
-        const layer = editorData.value.layers[currentLayerIndex.value]!
         const b = selectionState.value.bounds
         const remap = make(b.active
             ? {x: b.minX, y: b.minY, w: b.maxX - b.minX + 1, h: b.maxY - b.minY + 1}
@@ -3382,14 +3443,13 @@ export const useEditor = defineStore('editor', () => {
             if (!mask.size) return
         }
         noteSelection()
-        const lifted = new Map<string, number>()
-        const next: { [key: string]: number } = {}
-        for (const key of Object.keys(layer.pixels)) {
-            if (!b.active || checkKeyInSelection(key)) lifted.set(key, layer.pixels[key]!)
-            else next[key] = layer.pixels[key]!
+        const turn = (layer: Layer) => {
+            const [inside, next] = b.active ? splitPixels(layer.pixels, b) : [layer.pixels, {} as { [key: string]: number }]
+            remap.map(new Map(Object.entries(inside))).forEach((v, key) => { next[key] = v })
+            layer.pixels = markRaw(next)
         }
-        remap.map(lifted).forEach((v, key) => { next[key] = v })
-        layer.pixels = markRaw(next)
+        turn(editorData.value.layers[currentLayerIndex.value]!)
+        onOtherFrames(turn)
         if (b.active) {
             selectionState.value.bounds = {minX: x, minY: y, maxX: x + w - 1, maxY: y + h - 1, active: true, mask}
         }
@@ -3408,8 +3468,10 @@ export const useEditor = defineStore('editor', () => {
         remapPixels(box => scaleBox(box, factor, width, height))
     }
 
+    let cutFrom: Bounds | null = null
     function immigrateVirtualLayer() {
         noteSelection()
+        cutFrom = selFrom
         virtualLayer.value.pixels = markRaw(getContentInBound(true));
         editorData.value.layers.splice(currentLayerIndex.value + 1, 0, virtualLayer.value);
         markFullRedraw()
@@ -3452,14 +3514,24 @@ export const useEditor = defineStore('editor', () => {
         }
 
         const host = editorData.value.layers[vi - 1]!
-        const dx = virtualLayer.value.x
-        const dy = virtualLayer.value.y
-        Object.keys(virtualLayer.value.pixels).forEach((key) => {
+        const {x: dx, y: dy, pixels: moved} = virtualLayer.value
+        const under = host.pixels
+        for (const key of Object.keys(moved)) {
             const {x, y} = key2Point(key)
-            const newKey = `${x + dx}_${y + dy}`;
-            host.pixels[newKey] = virtualLayer.value.pixels[key] ?? -1;
-        })
+            under[`${x + dx}_${y + dy}`] = moved[key] ?? -1
+        }
         editorData.value.layers.splice(vi, 1);
+
+        const cut = cutFrom
+        cutFrom = null
+        if (cut && (dx || dy)) onOtherFrames(layer => {
+            const [inside, rest] = splitPixels(layer.pixels, cut)
+            for (const key of Object.keys(inside)) {
+                const {x, y} = key2Point(key)
+                rest[`${x + dx}_${y + dy}`] = inside[key]!
+            }
+            layer.pixels = markRaw(rest)
+        })
 
         if (allFrames.value && (dx || dy) && !selectionState.value.bounds.active) {
             const anim = editorData.value.meta?.animation
@@ -3728,6 +3800,7 @@ export const useEditor = defineStore('editor', () => {
         stretchLifted,
         spinLifted,
         dropLifted,
+        liftedShape,
         selectCells,
         selectAll,
         invertSelection,
