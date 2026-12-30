@@ -18,6 +18,8 @@ import {buildIsoPath, compositeFrame, drawThumbnail, editorDataToJSON, editorDat
 import {hexToRgb} from "~/helper/color";
 import {downloadBlob, generateUUID, sharedPage2EditorData} from "~/helper/utils";
 import {cellsBetween} from "~/helper/tileBrush";
+import {constrainShape, isCorner, isoLineCells, lassoCells, type Pt, shapeCells, type ShapeKind} from "~/helper/drawTools";
+import {isAsepriteFile} from "~/helper/aseprite";
 import {LICENSES} from "~/helper/constants";
 import {saveWorkspaceFull} from "~/helper/workspaceSnapshot";
 import {isWindowsApp} from "~/helper/windows-app";
@@ -619,8 +621,9 @@ let movingLayerIdx: number[] = [];
 // K3: Tab hides every window for a clear canvas, Tab again brings them back.
 const panelsHidden = ref(false);
 const isDrawing = ref(false);
-const isIsoLining = ref(false);
-const isoLineStart = ref<{ x: number; y: number } | null>(null);
+const isShaping = ref(false);
+let shapeStart: Pt = {x: 0, y: 0};
+const lassoPath = shallowRef<Pt[]>([]);
 const isStarted = ref(false);
 const isPanning = ref(false);
 const linkResize = ref(false);
@@ -717,10 +720,13 @@ function applyResize() {
   const width = clampDim(newSize.value.width);
   const height = clampDim(newSize.value.height);
   if (width !== editorData.value.width || height !== editorData.value.height) {
-    store.resize({width, height});
+    store.resize({width, height, anchor: {x: resizeAnchor.value % 3, y: Math.floor(resizeAnchor.value / 3)}});
   }
   settingsView.value = 'main';
 }
+
+// Which part of the art stays put, 0-8 from the top left.
+const resizeAnchor = ref(0);
 
 const resizeShrinks = computed(() =>
     clampDim(newSize.value.width) < editorData.value.width ||
@@ -1325,6 +1331,7 @@ function closeBoardMenu() { boardMenu.value = null; }
 
 function onContextMenu(e: MouseEvent) {
   if (!canvas.value) return;
+  if (rightPaints(e)) { e.preventDefault(); return; }
   // Ctrl + click on a Mac also fires contextmenu: that click picks a board.
   if (e.ctrlKey && e.button === 0) { e.preventDefault(); return; }
   const b = boardAt(e) || boardChromeAt(e);
@@ -1726,7 +1733,7 @@ const importBusy = ref(false);
 function onImportFiles() {
   const input = document.createElement('input');
   input.type = 'file';
-  input.accept = '.json,image/*';
+  input.accept = '.json,.aseprite,.ase,image/*';
   input.multiple = true;
   input.onchange = (e) => {
     const files = Array.from((e.target as HTMLInputElement).files || []);
@@ -1950,7 +1957,7 @@ function drawPreviewChip() {
 
 // The chip of a folded Tools window shows the tool in hand.
 const TOOL_ICONS: Record<string, string> = {
-  brush: 'pencil', 'iso-line': 'rhombus', bucket: 'bucket', stamp: 'stamp',
+  brush: 'pencil', 'iso-line': 'rhombus', bucket: 'bucket', stamp: 'stamp', shape: 'crop-square', shade: 'contrast',
   move: 'move', select: 'select', eraser: 'eraser', picker: 'eyedropper',
 }
 const toolChipIcon = computed(() => `icon-${TOOL_ICONS[store.currentTool] || 'square'}`)
@@ -2017,6 +2024,7 @@ watch(fsMode, (m) => {
 function nudge(dx: number, dy: number): boolean {
   if (store.nothingSelected || isStarted.value) return false;
   const scope = store.activeScope;
+  if (scope !== 'board' && blockedByLock()) return true;
   if (scope === 'board') {
     const b = activeBoard.value;
     if (!b) return false;
@@ -2100,13 +2108,62 @@ function onDblClick(e: any) {
   store.activateLayer(0);
 }
 
-const FIRST_PRESS_PAINTS = new Set(['brush', 'eraser', 'bucket', 'picker', 'stamp', 'iso-line']);
-const ALT_PICKS = new Set(['brush', 'eraser', 'bucket', 'iso-line']);
+const FIRST_PRESS_PAINTS = new Set(['brush', 'eraser', 'bucket', 'picker', 'stamp', 'iso-line', 'shape', 'shade']);
+const ALT_PICKS = new Set(['brush', 'eraser', 'bucket', 'iso-line', 'shape']);
+// The tools the right button works with: it erases (Shade: goes the other
+// way). The board's menu stays on its name and with every other tool.
+const RIGHT_PAINTS = new Set(['brush', 'eraser', 'bucket', 'iso-line', 'shape', 'shade']);
+const EDITS_LAYER = new Set([...RIGHT_PAINTS, 'stamp', 'move']);
+
+/** Pointing at one of the copies round the board that seamless drawing shows. */
+function onSeamlessCopy(e: MouseEvent | TouchEvent): boolean {
+  if (!store.seamless || !RIGHT_PAINTS.has(store.currentTool) || boardAt(e) || boardChromeAt(e)) return false;
+  const {x, y} = getPixelPos(e);
+  const {width: w, height: h} = editorData.value;
+  return x >= -w && x < 2 * w && y >= -h && y < 2 * h;
+}
+
+function rightPaints(e: MouseEvent): boolean {
+  if (spacePressed.value || e.ctrlKey || e.metaKey || !RIGHT_PAINTS.has(store.currentTool)) return false;
+  if (boardBtnAt(e) || boardDotAt(e) || handleAt(e)) return false;
+  return boardAt(e)?.id === store.activeBoardId || onSeamlessCopy(e);
+}
+
+/* The menu event comes when the button goes up (on a Mac, down), wherever
+   the pointer is by then: after a right stroke it opens nothing. */
+function swallowMenu(e: Event) {
+  e.preventDefault();
+  e.stopPropagation();
+}
+function expectMenu(on: boolean) {
+  window.removeEventListener('contextmenu', swallowMenu, true);
+  if (on) window.addEventListener('contextmenu', swallowMenu, {capture: true, once: true});
+}
+
+function blockedByLock(): boolean {
+  if (!store.layerLocked) return false;
+  toast.info(t('c_PXEditor.layerIsLocked'), {id: 'layer-locked'});
+  return true;
+}
+
+function drawShapeTo(pos: Pt, shift: boolean) {
+  if (store.currentTool === 'iso-line') {
+    store.drawShape(isoLineCells(shapeStart, pos), 1);
+    return;
+  }
+  const kind = store.shapeKind;
+  const filled = store.shapeFilled && kind !== 'line';
+  const end = shift ? constrainShape(kind, shapeStart, pos) : pos;
+  store.drawShape(shapeCells(kind, shapeStart, end, filled), filled ? 1 : store.brushSize);
+}
 
 function startDraw(e: any) {
   if (!canvas.value) return;
   if (spacePressed.value) return;
-  if ('button' in e && e.button !== 0) return;
+  const right = 'button' in e && e.button === 2 && !isStarted.value && rightPaints(e);
+  if ('button' in e && e.button !== 0 && !right) return;
+  expectMenu(right);
+  store.erasing = right && store.currentTool !== 'shade';
   const btn = boardBtnAt(e);
   if (btn) {
     if (btn.kind === 'close') hideBoard(btn.b.id);
@@ -2156,7 +2213,7 @@ function startDraw(e: any) {
     if ('preventDefault' in e) e.preventDefault();
     return;
   }
-  const hit = boardAt(e);
+  const hit = boardAt(e) || (onSeamlessCopy(e) ? activeBoard.value : null);
   if (!hit) {
     const chrome = boardChromeAt(e);
     if (chrome) {
@@ -2189,8 +2246,8 @@ function startDraw(e: any) {
     // as the pen not working. Move and select still just pick it first.
     if (!FIRST_PRESS_PAINTS.has(store.currentTool)) return;
   }
-  const {x, y} = getPixelPos(e);
-  noteStroke(store.currentTool);
+  const {x, y} = store.wrapPt(getPixelPos(e));
+  noteStroke(store.erasing ? 'eraser' : store.currentTool);
   // Alt + click with a painting tool picks the colour under the pointer and
   // keeps the tool, as in most pixel editors: no trip to the eyedropper.
   if (store.currentTool === 'picker' || (e.altKey && ALT_PICKS.has(store.currentTool))) {
@@ -2198,9 +2255,11 @@ function startDraw(e: any) {
     if (ci >= 0) store.pickColorAt(ci);
     return;
   }
+  if (EDITS_LAYER.has(store.currentTool) && store.activeScope !== 'board' && blockedByLock()) return;
   let resetSelection = false
   if (store.selectionState.bounds.active && store.currentTool == 'select') {
     if (store.checkKeyInSelection(`${x}_${y}`)) {
+      if (blockedByLock()) return;
       isMoving.value = true;
       store.immigrateVirtualLayer();
       const cp = getClientPos(e);
@@ -2214,7 +2273,10 @@ function startDraw(e: any) {
   }
   switch (store.currentTool) {
     case "select":
-      if (!resetSelection) {
+      if (store.selectMode === 'color') {
+        store.selectColorAt({x, y}, !!e.shiftKey);
+      } else if (!resetSelection) {
+        lassoPath.value = store.selectMode === 'lasso' ? [{x, y}] : [];
         store.selectionState.selecting = true;
         store.selectionState.start = {x, y};
         store.selectionState.current = {x, y};
@@ -2265,23 +2327,23 @@ function startDraw(e: any) {
       }
       break;
     case "iso-line":
-      isIsoLining.value = true;
-      isoLineStart.value = getPixelPos(e);
-      store.beginVirtualOverlay();
-      {
-        const cell = editorData.value.meta?.iso?.cell ?? { width: 2, height: 1 };
-        store.paintIsoLine(
-            isoLineStart.value,
-            isoLineStart.value,
-            cell.width,
-            cell.height,
-            store.currentColorIndex,
-        );
-      }
+    case "shape":
+      isShaping.value = true;
+      shapeStart = getPixelPos(e);
+      drawShapeTo(shapeStart, false);
       break;
     default:
       isDrawing.value = true;
       if (isPanning.value) break;
+      if (store.currentTool === 'shade') {
+        store.beginShade(right !== !!e.shiftKey ? (store.shadeDir === 1 ? -1 : 1) : store.shadeDir);
+        lastPaint = getPixelPos(e);
+        store.paint(lastPaint);
+        break;
+      }
+      cleanStroke = pixelPerfect.value && store.brushSize === 1;
+      cleanFrom = null;
+      cleanNext = null;
       // Shift + click draws a straight line on from where the last stroke
       // ended (on this board), as in most pixel editors.
       if (e.shiftKey && lastStrokeEnd && lastStrokeEnd.board === store.activeBoardId) {
@@ -2291,6 +2353,7 @@ function startDraw(e: any) {
         lastPaint = getPixelPos(e);
         store.paint(lastPaint);
       }
+      cleanFrom = lastPaint;
       break;
   }
   if (store.currentTool !== 'select') {
@@ -2355,6 +2418,9 @@ function draw(e: any) {
       hoverPos.value = pos;
       scheduleDraw();
     }
+  } else if (onSeamlessCopy(e)) {
+    hoverPos.value = store.wrapPt(pos);
+    scheduleDraw();
   } else if (hoverPos.value) {
     hoverPos.value = null;
     scheduleDraw();
@@ -2366,6 +2432,14 @@ function draw(e: any) {
     const {x, y} = pos;
     if (x >= 0 && x < editorData.value.width && y >= 0 && y < editorData.value.height) {
       store.selectionState.current = {x, y};
+    }
+    if (lassoPath.value.length) {
+      const p = {
+        x: Math.max(0, Math.min(editorData.value.width - 1, x)),
+        y: Math.max(0, Math.min(editorData.value.height - 1, y)),
+      };
+      const last = lassoPath.value[lassoPath.value.length - 1]!;
+      if (p.x !== last.x || p.y !== last.y) lassoPath.value = [...lassoPath.value, p];
     }
   } else if (isMovingLayers.value) {
     const {x: clientX, y: clientY} = getClientPos(e);
@@ -2401,15 +2475,8 @@ function draw(e: any) {
       // drifted (half-pixel steps all rounded up).
       moveStart.value = {x: moveStart.value.x + dx * zoom.value, y: moveStart.value.y + dy * zoom.value};
     }
-  } else if (isIsoLining.value && isoLineStart.value) {
-    const cell = editorData.value.meta?.iso?.cell ?? { width: 2, height: 1 };
-    store.paintIsoLine(
-        isoLineStart.value,
-        pos,
-        cell.width,
-        cell.height,
-        store.currentColorIndex,
-    );
+  } else if (isShaping.value) {
+    drawShapeTo(pos, !!e.shiftKey);
   } else if (isDrawing.value) {
     if (!isPanning.value) {
       if (store.currentTool === 'stamp') {
@@ -2433,7 +2500,32 @@ function paintStroke(pos: { x: number; y: number }) {
   lastPaint = pos;
   if (!from) { store.paint(pos); return; }
   if (from.x === pos.x && from.y === pos.y) return;
-  for (const c of cellsBetween(from.x, from.y, pos.x, pos.y).slice(1)) store.paint({x: c.c, y: c.r});
+  for (const c of cellsBetween(from.x, from.y, pos.x, pos.y).slice(1)) {
+    const p = {x: c.c, y: c.r};
+    if (cleanStroke && store.currentTool !== 'shade') cleanPaint(p);
+    else store.paint(p);
+  }
+}
+
+/* A clean (pixel-perfect) line: a hand-drawn curve turns corners in little
+   L steps, two pixels thick there. Each pixel waits for the next one, and is
+   left out when it turns out to be the corner of an L. */
+const pixelPerfect = ref(false);
+const CLEAN_KEY = 'spa_clean_line';
+onMounted(() => { try { pixelPerfect.value = localStorage.getItem(CLEAN_KEY) === '1' } catch {} });
+function toggleCleanLine() {
+  pixelPerfect.value = !pixelPerfect.value;
+  try { localStorage.setItem(CLEAN_KEY, pixelPerfect.value ? '1' : '0') } catch {}
+}
+let cleanStroke = false;
+let cleanFrom: Pt | null = null;
+let cleanNext: Pt | null = null;
+function cleanPaint(p: Pt) {
+  if (cleanNext && !(cleanFrom && isCorner(cleanFrom, cleanNext, p))) {
+    store.paint(cleanNext);
+    cleanFrom = cleanNext;
+  }
+  cleanNext = p;
 }
 
 let lastStamp = {x: 0, y: 0};
@@ -2505,6 +2597,10 @@ function stopDraw() {
   }
   if (store.selectionState.selecting) {
     store.selectionState.selecting = false;
+    if (lassoPath.value.length) {
+      store.selectCells(lassoCells(lassoPath.value, editorData.value.width, editorData.value.height));
+      lassoPath.value = [];
+    } else {
     const minX = Math.min(store.selectionState.start.x, store.selectionState.current.x);
     const maxX = Math.max(store.selectionState.start.x, store.selectionState.current.x);
     const minY = Math.min(store.selectionState.start.y, store.selectionState.current.y);
@@ -2513,6 +2609,7 @@ function stopDraw() {
       active: true,
       minX, minY, maxX, maxY
     };
+    }
   } else if (isMovingLayers.value) {
     isMovingLayers.value = false;
     movingLayerIdx = [];
@@ -2531,12 +2628,13 @@ function stopDraw() {
     } else {
       store.mergeVirtualLayer()
     }
-  } else if (isIsoLining.value) {
-    isIsoLining.value = false;
-    isoLineStart.value = null;
-    store.mergeVirtualLayer();
+  } else if (isShaping.value) {
+    isShaping.value = false;
+    store.endShape();
   } else {
     isDrawing.value = false;
+    if (cleanNext) store.paint(cleanNext);
+    cleanFrom = cleanNext = null;
     if (lastPaint) lastStrokeEnd = {...lastPaint, board: store.activeBoardId};
     lastPaint = null;
   }
@@ -2546,6 +2644,7 @@ function stopDraw() {
   drawEditor();
   drawMiniMap();
   isStarted.value = false;
+  store.erasing = false;
 }
 
 /* A drag that moves something (a board, the move tool, a selection, the
@@ -2557,7 +2656,7 @@ function stopDraw() {
    Painting strokes still end at the edge, as before. */
 let outsideDrag = false;
 function dragKeepsGoing(): boolean {
-  return isMovingBoard.value || isMarquee.value || isMoving.value || isMovingLayers.value || !!store.selectionState.selecting;
+  return isMovingBoard.value || isMarquee.value || isMoving.value || isMovingLayers.value || isShaping.value || !!store.selectionState.selecting;
 }
 function onOutsideMove(e: MouseEvent) {
   if (e.target === canvas.value) return;
@@ -2701,15 +2800,18 @@ function stopPinch() {
    brush, eraser or fill leaves no stray dot behind the zoom); any other
    gesture the first finger began is ended where it was. */
 let touchUndo: { board: string; layer: number; pixels: Record<string, number> } | null = null;
-const TOUCH_UNDOABLE = new Set(['brush', 'eraser', 'bucket']);
+const TOUCH_UNDOABLE = new Set(['brush', 'eraser', 'bucket', 'iso-line', 'shape', 'shade']);
 
 function handleTouchStart(e: TouchEvent) {
   if (!canvas.value) return;
   if (e.touches.length === 2) {
-    if (touchUndo && isDrawing.value && touchUndo.board === store.activeBoardId) {
+    if (touchUndo && (isDrawing.value || isShaping.value) && touchUndo.board === store.activeBoardId) {
       const layer = editorData.value.layers[touchUndo.layer];
       if (layer) layer.pixels = markRaw(touchUndo.pixels);
+      store.dropShape();
       store.markFullRedraw();
+      isShaping.value = false;
+      cleanFrom = cleanNext = null;
       isDrawing.value = false;
       isStarted.value = false;
       needSave.value = false;
@@ -2757,7 +2859,7 @@ function handleKeyUp(e: any) {
 }
 
 const TOOL_KEYS: Record<string, string> = {
-  b: 'brush', l: 'iso-line', g: 'bucket', v: 'move', m: 'select', a: 'stamp', i: 'picker',
+  b: 'brush', u: 'shape', d: 'shade', l: 'iso-line', g: 'bucket', v: 'move', m: 'select', a: 'stamp', i: 'picker',
 };
 
 function handleKeyDown(e: any) {
@@ -2823,6 +2925,19 @@ function handleKeyDown(e: any) {
   } else if (mod && key === 'c' && !e.shiftKey && !e.altKey) {
     onCopy();
     e.preventDefault();
+  } else if (mod && key === 'x' && !e.shiftKey && !e.altKey) {
+    onCut();
+    e.preventDefault();
+  } else if (mod && key === 'a' && !e.shiftKey && !e.altKey) {
+    store.setTool('select');
+    store.selectAll();
+    scheduleDraw();
+    e.preventDefault();
+  } else if (mod && key === 'i' && !e.shiftKey && !e.altKey) {
+    store.setTool('select');
+    store.invertSelection();
+    scheduleDraw();
+    e.preventDefault();
   } else if (mod && key === 'v' && !e.shiftKey && !e.altKey) {
     onPaste();
     e.preventDefault();
@@ -2845,15 +2960,18 @@ function handleKeyDown(e: any) {
     if (key === 'm') toggleSelect();
     else store.setTool(TOOL_KEYS[key]!);
     e.preventDefault();
+  } else if (!mod && !e.altKey && (key === 'q' || key === 'w') && !e.repeat) {
+    pickSelectMode(key === 'q' ? 'lasso' : 'color');
+    e.preventDefault();
   } else if (!mod && !e.altKey && key === 'e' && !e.repeat) {
     store.currentColorIndex = -1;
     e.preventDefault();
   } else if (!mod && !e.altKey && key >= '1' && key <= '5'
-      && (store.currentTool === 'brush' || store.currentTool === 'eraser')) {
+      && SIZED_TOOLS.has(store.currentTool)) {
     store.setBrushSize(Number(key));
     e.preventDefault();
   } else if (!mod && !e.altKey && (e.key === '[' || e.key === ']')
-      && (store.currentTool === 'brush' || store.currentTool === 'eraser')) {
+      && SIZED_TOOLS.has(store.currentTool)) {
     // Smaller / bigger brush, the usual keys in drawing apps.
     store.setBrushSize(store.brushSize + (e.key === ']' ? 1 : -1));
     scheduleDraw();
@@ -2867,7 +2985,7 @@ function handleKeyDown(e: any) {
       // Nothing is selected, so there is nothing for Delete to act on.
     } else if (store.activeScope === 'board' && store.boards.length > 1) {
       hideBoard(store.activeBoardId);
-    } else {
+    } else if (!blockedByLock()) {
       store.clearCurrentLayer();
     }
     e.preventDefault();
@@ -3536,9 +3654,56 @@ function drawMarquee(): void {
   ctx.restore();
 }
 
-function drawPixelsShaped(ox: number, oy: number, z: number): void {
-  if (!ctx || !artImg) return;
-  const data = artImg.data;
+/* Dimmed layers (Layer.dim) let the ones under them show through while
+   drawing. Only on the board: the preview, the saved image and exports use
+   the art buffer, at full colour. */
+let dimCanvas: HTMLCanvasElement | null = null;
+let dimPart: HTMLCanvasElement | null = null;
+let dimTurn = -1;
+function dimmedArt(): HTMLCanvasElement | null {
+  const ed = toRaw(editorData.value);
+  const layers = toRaw(ed.layers).map((l: any) => toRaw(l)).filter((l: any) => !l.hidden);
+  if (!layers.some((l: any) => l.dim)) return null;
+  dimCanvas ??= document.createElement('canvas');
+  dimPart ??= document.createElement('canvas');
+  const c = dimCanvas.getContext('2d', {willReadFrequently: true});
+  if (!c) return null;
+  if (dimTurn === artTurn && dimCanvas.width === ed.width && dimCanvas.height === ed.height) return dimCanvas;
+  dimTurn = artTurn;
+  dimCanvas.width = ed.width;
+  dimCanvas.height = ed.height;
+  for (let i = 0; i < layers.length;) {
+    let n = i + 1;
+    while (n < layers.length && layers[n].dim === layers[i].dim) n++;
+    compositeFrame(dimPart, layers.slice(i, n), ed.width, ed.height, toRaw(ed.colors));
+    c.globalAlpha = (layers[i].dim ?? 100) / 100;
+    c.drawImage(dimPart, 0, 0);
+    i = n;
+  }
+  return dimCanvas;
+}
+
+function drawSeamlessCopies(): void {
+  if (!ctx || !store.seamless) return;
+  const art = getArtCanvas();
+  if (!art) return;
+  const w = artW * zoom.value, h = artH * zoom.value;
+  const ox = Math.round(artOffset.value.x), oy = Math.round(artOffset.value.y);
+  ctx.save();
+  ctx.imageSmoothingEnabled = false;
+  for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) {
+    if (!i && !j) continue;
+    ctx.globalAlpha = 0.12;
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(ox + i * w, oy + j * h, w, h);
+    ctx.globalAlpha = 0.5;
+    ctx.drawImage(art, 0, 0, artW, artH, ox + i * w, oy + j * h, w, h);
+  }
+  ctx.restore();
+}
+
+function drawPixelsShaped(ox: number, oy: number, z: number, data: Uint8ClampedArray): void {
+  if (!ctx) return;
   const sw = stageW.value, sh = stageH.value;
   // Only the cells that land on screen. Without this the loop would run over
   // the whole board however little of it is in view.
@@ -3556,7 +3721,7 @@ function drawPixelsShaped(ox: number, oy: number, z: number): void {
     for (let x = x0; x < x1; x++) {
       const off = (y * artW + x) * 4;
       if (data[off + 3] === 0) continue;
-      const key = `${data[off]},${data[off + 1]},${data[off + 2]}`;
+      const key = `${data[off]},${data[off + 1]},${data[off + 2]},${data[off + 3]! / 255}`;
       let path = paths.get(key);
       if (!path) { path = new Path2D(); paths.set(key, path); }
       const px = ox + x * z, py = oy + y * z;
@@ -3578,18 +3743,20 @@ function drawPixelsShaped(ox: number, oy: number, z: number): void {
     }
   }
   if (bead) {
-    for (const [c, path] of paths) { ctx.fillStyle = `rgb(${c})`; ctx.fill(path); }
+    for (const [c, path] of paths) { ctx.fillStyle = `rgba(${c})`; ctx.fill(path); }
   } else {
     ctx.lineWidth = Math.max(1, z * 0.17);
     ctx.lineCap = 'round';
-    for (const [c, path] of paths) { ctx.strokeStyle = `rgb(${c})`; ctx.stroke(path); }
+    for (const [c, path] of paths) { ctx.strokeStyle = `rgba(${c})`; ctx.stroke(path); }
   }
 }
 
 function drawPixels(): void {
   if (!ctx) return;
-  const art = getArtCanvas();
-  if (!art) return;
+  const full = getArtCanvas();
+  if (!full || !artImg) return;
+  const dimmed = dimmedArt();
+  const art = dimmed ?? full;
   const ox = Math.round(artOffset.value.x);
   const oy = Math.round(artOffset.value.y);
   const z = zoom.value;
@@ -3598,14 +3765,57 @@ function drawPixels(): void {
     ctx.drawImage(art, 0, 0, artW, artH, ox, oy, artW * z, artH * z);
     return;
   }
-  drawPixelsShaped(ox, oy, z);
+  drawPixelsShaped(ox, oy, z, dimmed ? dimmed.getContext('2d')!.getImageData(0, 0, artW, artH).data : artImg.data);
+}
+
+/** The outline of a selection that is not a rectangle, along its cells' edges. */
+let maskPath: { mask: Set<string>; z: number; path: Path2D } | null = null;
+function maskOutline(mask: Set<string>): Path2D {
+  const z = zoom.value;
+  if (maskPath?.mask === mask && maskPath.z === z) return maskPath.path;
+  const path = new Path2D();
+  mask.forEach(key => {
+    const i = key.indexOf('_');
+    const x = +key.slice(0, i), y = +key.slice(i + 1);
+    const edge = (nx: number, ny: number, x0: number, y0: number, x1: number, y1: number) => {
+      if (mask.has(`${nx}_${ny}`)) return;
+      path.moveTo(x0 * z, y0 * z);
+      path.lineTo(x1 * z, y1 * z);
+    };
+    edge(x, y - 1, x, y, x + 1, y);
+    edge(x, y + 1, x, y + 1, x + 1, y + 1);
+    edge(x - 1, y, x, y, x, y + 1);
+    edge(x + 1, y, x + 1, y, x + 1, y + 1);
+  });
+  maskPath = {mask, z, path};
+  return path;
 }
 
 function drawSelection(): void {
   if (!ctx) return;
   const ox = artOffset.value.x;
   const oy = artOffset.value.y;
-  if (store.selectionState.selecting) {
+  const {active, mask, minX: maskX, minY: maskY} = store.selectionState.bounds;
+  if (store.selectionState.selecting && lassoPath.value.length) {
+    const z = zoom.value;
+    ctx.strokeStyle = 'red';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    lassoPath.value.forEach((p, i) => {
+      const x = ox + (p.x + 0.5) * z, y = oy + (p.y + 0.5) * z;
+      if (i) ctx!.lineTo(x, y);
+      else ctx!.moveTo(x, y);
+    });
+    ctx.stroke();
+  } else if (!store.selectionState.selecting && active && mask) {
+    ctx.save();
+    ctx.strokeStyle = 'red';
+    ctx.lineWidth = 2;
+    ctx.lineCap = 'square';
+    ctx.translate(ox + maskX * zoom.value, oy + maskY * zoom.value);
+    ctx.stroke(maskOutline(mask));
+    ctx.restore();
+  } else if (store.selectionState.selecting) {
     const minX = Math.min(store.selectionState.start.x, store.selectionState.current.x);
     const maxX = Math.max(store.selectionState.start.x, store.selectionState.current.x);
     const minY = Math.min(store.selectionState.start.y, store.selectionState.current.y);
@@ -3712,10 +3922,10 @@ function drawIsoOverlay(): void {
 function drawBrushPreview(): void {
   if (!ctx || !hoverPos.value) return;
   const tool = store.currentTool;
-  if (tool !== 'brush' && tool !== 'eraser') return;
-  if (isPanning.value) return;
+  if (!SIZED_TOOLS.has(tool) && tool !== 'iso-line') return;
+  if (isPanning.value || isShaping.value) return;
 
-  const size = store.brushSize;
+  const size = tool === 'iso-line' || (tool === 'shape' && store.shapeFilled && store.shapeKind !== 'line') ? 1 : store.brushSize;
   const offset = Math.floor((size - 1) / 2);
   const z = zoom.value;
   const ox = artOffset.value.x;
@@ -3732,8 +3942,8 @@ function drawBrushPreview(): void {
   const w = (endX - startX) * z;
   const h = (endY - startY) * z;
 
-  const isEraser = tool === 'eraser';
-  const currentColor = editorData.value.colors[store.currentColorIndex];
+  const isEraser = tool === 'eraser' || store.erasing;
+  const currentColor = tool === 'shade' ? undefined : editorData.value.colors[store.currentColorIndex];
 
   ctx.save();
   if (isEraser) {
@@ -3746,7 +3956,7 @@ function drawBrushPreview(): void {
   }
   // Shift held: the straight line a Shift + click would paint, from the end
   // of the last stroke (one fill, so overlapping squares don't darken).
-  const end = shiftHeld.value && !isStarted.value && lastStrokeEnd?.board === store.activeBoardId ? lastStrokeEnd : null;
+  const end = shiftHeld.value && (tool === 'brush' || tool === 'eraser') && !isStarted.value && lastStrokeEnd?.board === store.activeBoardId ? lastStrokeEnd : null;
   if (end) {
     const W = editorData.value.width, H = editorData.value.height;
     ctx.beginPath();
@@ -3873,6 +4083,7 @@ function drawOnion(): void {
 
 function drawEditor() {
   drawDesk();
+  drawSeamlessCopies();
   drawInactiveBoards();
   drawBackground();
   drawReference();
@@ -4354,6 +4565,76 @@ function onCopy() {
   else toast.info(t('c_PXEditor.nothingToCopy'))
 }
 
+function onCut() {
+  if (store.nothingSelected || store.activeScope === 'board') { onCopy(); return }
+  if (blockedByLock() || !store.copyActiveScope()) return
+  store.clearCurrentLayer()
+  scheduleDraw()
+}
+
+/* Tools with a size, and what the strip under the tools (and the phone's
+   "More") offers for the tool in hand. */
+const SIZED_TOOLS = new Set(['brush', 'eraser', 'shape', 'shade'])
+const showsSizes = computed(() => SIZED_TOOLS.has(store.currentTool)
+    && !(store.currentTool === 'shape' && store.shapeFilled && store.shapeKind !== 'line'))
+
+function pickShape(kind: ShapeKind) {
+  store.shapeKind = kind
+  store.setTool('shape')
+}
+function pickSelectMode(mode: 'rect' | 'lasso' | 'color') {
+  store.selectMode = mode
+  store.setTool('select')
+}
+function editSelection(fn: () => void) {
+  if (blockedByLock()) return
+  fn()
+  scheduleDraw()
+}
+
+type ToolOption = { id: string; icon: string; label: string; active?: boolean; run: () => void }
+const toolOptions = computed<ToolOption[]>(() => {
+  const tool = store.currentTool
+  const opt = (id: string, icon: string, key: string, active: boolean | undefined, run: () => void) =>
+      ({id, icon, label: t(`c_PXEditor.${key}`), active, run})
+  if (tool === 'brush' || tool === 'eraser') {
+    return [opt('clean', 'icon-stairs', 'cleanLine', pixelPerfect.value, toggleCleanLine)]
+  }
+  if (tool === 'shape' || tool === 'iso-line') {
+    const on = (k: string) => tool === 'shape' && store.shapeKind === k
+    return [
+      opt('line', 'icon-line', 'shapeLine', on('line'), () => pickShape('line')),
+      opt('iso', 'icon-rhombus', 'isoLineL', tool === 'iso-line', () => store.setTool('iso-line')),
+      opt('rect', 'icon-crop-square', 'shapeRect', on('rect'), () => pickShape('rect')),
+      opt('ellipse', 'icon-circle-outline', 'shapeEllipse', on('ellipse'), () => pickShape('ellipse')),
+      opt('fill', 'icon-bucket', 'shapeFilled', store.shapeFilled, () => { store.shapeFilled = !store.shapeFilled }),
+    ]
+  }
+  if (tool === 'shade') {
+    return [
+      opt('darker', 'icon-minus', 'shadeDarker', store.shadeDir === -1, () => { store.shadeDir = -1 }),
+      opt('lighter', 'icon-plus', 'shadeLighter', store.shadeDir === 1, () => { store.shadeDir = 1 }),
+    ]
+  }
+  if (tool === 'select') {
+    const list = [
+      opt('rect', 'icon-select', 'selectRect', store.selectMode === 'rect', () => pickSelectMode('rect')),
+      opt('lasso', 'icon-lasso', 'selectLasso', store.selectMode === 'lasso', () => pickSelectMode('lasso')),
+      opt('color', 'icon-auto-fix', 'selectColor', store.selectMode === 'color', () => pickSelectMode('color')),
+      opt('invert', 'icon-swap', 'selectInvert', undefined, () => { store.invertSelection(); scheduleDraw() }),
+    ]
+    if (store.selectionState.bounds.active) {
+      list.push(
+          opt('bigger', 'icon-fullscreen', 'scaleUp', undefined, () => editSelection(() => store.scaleSelection(2))),
+          opt('smaller', 'icon-fullscreen-exit', 'scaleDown', undefined, () => editSelection(() => store.scaleSelection(0.5))),
+      )
+    }
+    return list
+  }
+  return []
+})
+const dimLabel = computed(() => t('c_PXEditor.dimLayer', {n: editorData.value.layers[store.currentLayerIndex]?.dim ?? 100}))
+
 // Copy / move the active scope (selection, layer or board) into another
 // board as a new layer at the same spot; the target becomes active.
 const otherBoards = computed(() => store.boards.filter(b => b.id !== store.activeBoardId))
@@ -4468,7 +4749,7 @@ onBeforeUnmount(() => {
 // but never drew" is countable (new_canvas only covers the 10% who made one).
 // Tool use is tallied locally and sent as one `tool_usage` when the visit
 // ends or the work goes out (export, publish), never per stroke.
-const PLACES_PIXELS = new Set(['brush', 'bucket', 'stamp', 'iso-line']);
+const PLACES_PIXELS = new Set(['brush', 'bucket', 'stamp', 'iso-line', 'shape']);
 const importedBoards = new Set<string>();
 let firstDrawSent = false;
 let toolCounts: Record<string, number> = {};
@@ -4926,7 +5207,7 @@ function doRedo() {
    swatch (as the E key), so Brush brings back the colour it replaced. */
 const dockMore = ref(false)
 let dockLastColor = 0
-const PAINT_TOOLS = ['brush', 'iso-line', 'bucket', 'stamp']
+const PAINT_TOOLS = ['brush', 'iso-line', 'shape', 'bucket', 'stamp']
 // Pixels are markRaw, so isBlank() alone is not reactive: read it again on
 // every step saved (history is a new array each time), undo/redo and board
 // switch.
@@ -4938,13 +5219,14 @@ function openGenerator() {
   track('generator_open', {placement: 'editor', blank: boardBlank.value})
   navigateTo(localePath({path: '/generator', query: {from: 'editor'}}))
 }
+const DRAWS_LINES = new Set(['brush', 'iso-line', 'shape'])
 function dockBrush() {
   if (store.currentColorIndex < 0) store.useColor(Math.min(dockLastColor, Math.max(0, editorData.value.colors.length - 1)))
   store.setTool('brush')
 }
 function dockEraser() {
   if (store.currentColorIndex >= 0) dockLastColor = store.currentColorIndex
-  if (store.currentTool !== 'brush' && store.currentTool !== 'iso-line') store.setTool('brush')
+  if (!DRAWS_LINES.has(store.currentTool)) store.setTool('brush')
   store.useColor(-1)
 }
 function dockPickColor(i: number) {
@@ -5008,13 +5290,13 @@ const dockTools = computed(() => {
   const tool = store.currentTool
   const erasing = store.currentColorIndex < 0
   return [
-    {id: 'brush', icon: 'icon-tool-pencil', label: 'c_PXEditor.brush', active: (tool === 'brush' || tool === 'iso-line') && !erasing, run: dockBrush},
-    {id: 'eraser', icon: 'icon-tool-eraser', label: 'c_Palette.eraser', active: (tool === 'brush' || tool === 'iso-line') && erasing, run: dockEraser},
+    {id: 'brush', icon: 'icon-tool-pencil', label: 'c_PXEditor.brush', active: tool === 'brush' && !erasing, run: dockBrush},
+    {id: 'eraser', icon: 'icon-tool-eraser', label: 'c_Palette.eraser', active: DRAWS_LINES.has(tool) && erasing, run: dockEraser},
     {id: 'fill', icon: 'icon-tool-fill', label: 'common.fill', active: tool === 'bucket', run: () => store.setTool('bucket')},
     {id: 'pick', icon: 'icon-tool-picker', label: 'c_PXEditor.mdockPick', active: tool === 'picker', run: () => store.setTool(tool === 'picker' ? 'brush' : 'picker')},
     {id: 'undo', icon: 'icon-tool-undo', label: 'common.undo', disabled: !store.canUndo, run: doUndo},
     {id: 'redo', icon: 'icon-tool-redo', label: 'c_PXEditor.redo', disabled: !store.canRedo, run: doRedo},
-    {id: 'more', icon: 'icon-tool-more', label: 'c_PXEditor.mdockMore', active: dockMore.value || ['move', 'select', 'stamp'].includes(tool), run: () => { dockMore.value = !dockMore.value }},
+    {id: 'more', icon: 'icon-tool-more', label: 'c_PXEditor.mdockMore', active: dockMore.value || ['move', 'select', 'stamp', 'shape', 'iso-line', 'shade'].includes(tool), run: () => { dockMore.value = !dockMore.value }},
   ]
 })
 // Keep the colour in hand in view on the strip (eyedropper, keyboard).
@@ -5192,7 +5474,7 @@ watch(
                 </button>
               </template>
               <div class="file-menu-sep"/>
-              <button class="file-menu-item" @click="store.clearCurrentLayer">
+              <button class="file-menu-item" @click="blockedByLock() || store.clearCurrentLayer()">
                 <span class="icon icon-broom"/>
                 <span>{{ $t('c_PXEditor.clearCurrentLayer') }}</span>
               </button>
@@ -5253,6 +5535,22 @@ watch(
                       <span class="resize-field-label">{{ $t('common.height') }}</span>
                       <input class="resize-input wide" type="number" min="1" max="128" :value="newSize.height" @input="onResizeHeight(($event.target as HTMLInputElement).value)" @keydown.enter="applyResize">
                     </label>
+                  </div>
+                </div>
+                <div class="onb-field">
+                  <label class="onb-label">{{ $t('c_PXEditor.anchor') }}</label>
+                  <div class="anchor-grid" role="radiogroup" :aria-label="$t('c_PXEditor.anchor')">
+                    <button
+                        v-for="i in 9"
+                        :key="i"
+                        type="button"
+                        role="radio"
+                        class="onb-chip"
+                        :class="{ active: resizeAnchor === i - 1 }"
+                        :aria-checked="resizeAnchor === i - 1"
+                        :aria-label="$t('c_PXEditor.anchorCell', {col: (i - 1) % 3 + 1, row: Math.ceil(i / 3)})"
+                        @click="resizeAnchor = i - 1"
+                    />
                   </div>
                 </div>
                 <p v-if="resizeShrinks" class="resize-warn">{{ $t('c_PXEditor.resizeShrinkWarn', {w: editorData.width, h: editorData.height}) }}</p>
@@ -5603,13 +5901,13 @@ watch(
             </Square>
           </ui-tooltip>
           <ui-tooltip :text="$t('c_PXEditor.eraserE')">
-            <Square :aria-label="$t('c_Palette.eraser')" @click="dockEraser" :class="{ active: (store.currentTool === 'brush' || store.currentTool === 'iso-line') && store.currentColorIndex < 0 }">
+            <Square :aria-label="$t('c_Palette.eraser')" @click="dockEraser" :class="{ active: DRAWS_LINES.has(store.currentTool) && store.currentColorIndex < 0 }">
               <span class="icon icon-eraser"/>
             </Square>
           </ui-tooltip>
-          <ui-tooltip :text="$t('c_PXEditor.isoLineL')">
-            <Square :aria-label="$t('c_PXEditor.isoLine')" @click="store.setTool('iso-line')" :class="{ active: store.currentTool === 'iso-line' }">
-              <span class="icon icon-rhombus"/>
+          <ui-tooltip :text="$t('c_PXEditor.shapesU')">
+            <Square :aria-label="$t('c_PXEditor.shapes')" @click="store.setTool('shape')" :class="{ active: store.currentTool === 'shape' || store.currentTool === 'iso-line' }">
+              <span class="icon icon-crop-square"/>
             </Square>
           </ui-tooltip>
           <ui-tooltip :text="$t('c_PXEditor.fillG')">
@@ -5622,8 +5920,13 @@ watch(
               <span class="icon icon-stamp"/>
             </Square>
           </ui-tooltip>
+          <ui-tooltip :text="$t('c_PXEditor.shadeD')">
+            <Square :aria-label="$t('c_PXEditor.shade')" @click="store.setTool('shade')" :class="{ active: store.currentTool === 'shade' }">
+              <span class="icon icon-contrast"/>
+            </Square>
+          </ui-tooltip>
           <div
-              v-if="store.currentTool === 'brush' || store.currentTool === 'eraser'"
+              v-if="showsSizes"
               class="brush-sizes"
               role="group"
               :aria-label="$t('common.brushSize')"
@@ -5643,6 +5946,22 @@ watch(
                   class="brush-size-dot"
                   :style="{ width: `${4 + n * 2}px`, height: `${4 + n * 2}px` }"
               />
+            </button>
+          </div>
+
+          <div v-if="toolOptions.length" class="brush-sizes" role="group" :aria-label="$t('c_PXEditor.toolOptions')">
+            <button
+                v-for="o in toolOptions"
+                :key="o.id"
+                type="button"
+                class="brush-size"
+                :class="{ active: o.active }"
+                :title="o.label"
+                :aria-label="o.label"
+                :aria-pressed="o.active"
+                @click="o.run"
+            >
+              <span class="icon" :class="o.icon"/>
             </button>
           </div>
 
@@ -5672,13 +5991,23 @@ watch(
           <div class="tools-sep"/>
 
           <ui-tooltip :text="$t('c_PXEditor.flipHorizontallyLayerOrSelectionIf')">
-            <Square :aria-label="$t('c_PXEditor.flipHorizontally')" @click="store.flipSelectionHorizontal">
+            <Square :aria-label="$t('c_PXEditor.flipHorizontally')" @click="editSelection(store.flipSelectionHorizontal)">
               <span class="icon icon-flip-h"/>
             </Square>
           </ui-tooltip>
           <ui-tooltip :text="$t('c_PXEditor.flipVerticallyLayerOrSelectionIf')">
-            <Square :aria-label="$t('c_PXEditor.flipVertically')" @click="store.flipSelectionVertical">
+            <Square :aria-label="$t('c_PXEditor.flipVertically')" @click="editSelection(store.flipSelectionVertical)">
               <span class="icon icon-flip-v"/>
+            </Square>
+          </ui-tooltip>
+          <ui-tooltip :text="$t('c_PXEditor.rotateTip')">
+            <Square :aria-label="$t('c_PXEditor.rotate')" @click="editSelection(store.rotateSelection)">
+              <span class="icon icon-rotate-right"/>
+            </Square>
+          </ui-tooltip>
+          <ui-tooltip :text="$t('c_PXEditor.seamlessTip')">
+            <Square :aria-label="$t('c_PXEditor.seamless')" @click="store.seamless = !store.seamless; scheduleDraw()" :class="{ active: store.seamless }">
+              <span class="icon icon-repeat"/>
             </Square>
           </ui-tooltip>
           <ui-tooltip v-if="store.selectionState.bounds.active" :text="$t('c_PXEditor.mergePixelsTheSelectionBecomes1')">
@@ -5909,6 +6238,12 @@ watch(
                   >
                     <span class="icon icon-check"/>
                   </button>
+                  <button class="widget-ctl-btn" :class="{ active: !!editorData.layers[store.currentLayerIndex]?.dim }" :title="dimLabel" :aria-label="dimLabel" @click="store.cycleLayerDim(); scheduleDraw()">
+                    <span class="icon icon-adjust"/>
+                  </button>
+                  <button class="widget-ctl-btn" :class="{ active: store.layerLocked }" :title="store.layerLocked ? $t('c_PXEditor.unlockLayer') : $t('c_PXEditor.lockLayer')" :aria-label="store.layerLocked ? $t('c_PXEditor.unlockLayer') : $t('c_PXEditor.lockLayer')" :aria-pressed="store.layerLocked" @click="store.toggleLayerLock()">
+                    <span class="icon icon-lock"/>
+                  </button>
                   <button class="widget-ctl-btn" @click="store.addLayer" :title="$t('c_PXEditor.addNewLayer')" :aria-label="$t('c_PXEditor.addNewLayer')">
                     <span class="icon icon-plus"/>
                   </button>
@@ -5963,6 +6298,16 @@ watch(
                   @changed="store.saveState()"
               />
               <span class="layer-actions">
+              <span v-if="row.layer.dim" class="layer-dim">{{ row.layer.dim }}%</span>
+              <button
+                  v-if="row.layer.locked"
+                  @click.stop="store.toggleLayerLock(row.index)"
+                  class="layer-del layer-eye"
+                  :title="$t('c_PXEditor.unlockLayer')"
+                  :aria-label="$t('c_PXEditor.unlockLayer')"
+              >
+                <span class="icon icon-lock"/>
+              </button>
               <button
                   @click.stop="toggleLayerHidden(row.index)"
                   class="layer-del layer-eye"
@@ -6004,7 +6349,21 @@ watch(
 
     <div v-if="k3" class="k3-mdock">
       <div v-if="dockMore" class="mdock-more">
-        <div v-if="store.currentTool === 'brush' || store.currentTool === 'eraser' || store.currentTool === 'iso-line'" class="mdock-sizes" role="group" :aria-label="$t('common.brushSize')">
+        <div v-if="toolOptions.length" class="mdock-sizes" role="group" :aria-label="$t('c_PXEditor.toolOptions')">
+          <button
+              v-for="o in toolOptions"
+              :key="o.id"
+              type="button"
+              class="mdock-size"
+              :class="{active: o.active}"
+              :aria-label="o.label"
+              :aria-pressed="o.active"
+              @click="o.run"
+          >
+            <span class="icon" :class="o.icon"/>
+          </button>
+        </div>
+        <div v-if="showsSizes" class="mdock-sizes" role="group" :aria-label="$t('common.brushSize')">
           <span class="mdock-more-label">{{ $t('common.brushSize') }}</span>
           <button
               v-for="n in [1, 2, 3, 4, 5]"
@@ -6029,16 +6388,28 @@ watch(
           <button type="button" class="mdock-tool" :class="{active: store.currentTool === 'move'}" @click="dockRun(() => store.setTool('move'))">
             <span class="icon icon-tool-move"/><span class="mdock-label">{{ $t('c_PXEditor.move') }}</span>
           </button>
-          <button type="button" class="mdock-tool" :class="{active: store.currentTool === 'select'}" @click="dockRun(toggleSelect)">
+          <button type="button" class="mdock-tool" :class="{active: store.currentTool === 'select'}" @click="toggleSelect">
             <span class="icon icon-tool-select"/><span class="mdock-label">{{ $t('common.select') }}</span>
+          </button>
+          <button type="button" class="mdock-tool" :class="{active: store.currentTool === 'shape' || store.currentTool === 'iso-line'}" @click="store.setTool('shape')">
+            <span class="icon icon-crop-square"/><span class="mdock-label">{{ $t('c_PXEditor.shapes') }}</span>
+          </button>
+          <button type="button" class="mdock-tool" :class="{active: store.currentTool === 'shade'}" @click="store.setTool('shade')">
+            <span class="icon icon-contrast"/><span class="mdock-label">{{ $t('c_PXEditor.shade') }}</span>
+          </button>
+          <button type="button" class="mdock-tool" :class="{active: store.seamless}" @click="store.seamless = !store.seamless; scheduleDraw()">
+            <span class="icon icon-repeat"/><span class="mdock-label">{{ $t('c_PXEditor.seamless') }}</span>
+          </button>
+          <button type="button" class="mdock-tool" @click="editSelection(store.rotateSelection)">
+            <span class="icon icon-rotate-right"/><span class="mdock-label">{{ $t('c_PXEditor.rotate') }}</span>
           </button>
           <button type="button" class="mdock-tool" :class="{active: store.currentTool === 'stamp'}" @click="dockRun(() => store.setTool('stamp'))">
             <span class="icon icon-tool-stamp"/><span class="mdock-label">{{ $t('c_PXEditor.artBrush') }}</span>
           </button>
-          <button type="button" class="mdock-tool" @click="dockRun(store.flipSelectionHorizontal)">
+          <button type="button" class="mdock-tool" @click="dockRun(() => editSelection(store.flipSelectionHorizontal))">
             <span class="icon icon-tool-flip-x"/><span class="mdock-label">{{ $t('c_PXEditor.mdockFlipX') }}</span>
           </button>
-          <button type="button" class="mdock-tool" @click="dockRun(store.flipSelectionVertical)">
+          <button type="button" class="mdock-tool" @click="dockRun(() => editSelection(store.flipSelectionVertical))">
             <span class="icon icon-tool-flip-y"/><span class="mdock-label">{{ $t('c_PXEditor.mdockFlipY') }}</span>
           </button>
           <button type="button" class="mdock-tool" @click="dockRun(() => { showPalettePicker = true })">
@@ -6348,7 +6719,7 @@ watch(
     <UiModal v-if="showImportModal" class="png-modal" :title="$t('c_PXEditor.importNFiles', {count: importPicked.length}, importPicked.length)" @close="showImportModal = false">
       <template #sub><p class="publish-sub" v-html="$t('c_PXEditor.chooseHowToReadThePixels')"/></template>
 
-      <div class="onb-field">
+      <div v-if="!importPicked.every(isAsepriteFile)" class="onb-field">
         <label class="onb-label">{{ $t('common.pixels') }}</label>
         <div class="onb-chips">
           <button class="onb-chip" :class="{ active: importProcess === 'filter' }" @click="importProcess = 'filter'">

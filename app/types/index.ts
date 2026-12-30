@@ -210,6 +210,11 @@ export interface Layer {
     // Hidden layers stay in the data but are left out of the canvas, exports
     // and the saved image.
     hidden?: boolean
+    // Locked layers can't be painted on, moved or cleared.
+    locked?: boolean
+    // How strongly the layer shows while drawing, in percent (absent = 100).
+    // Editor view only: the saved image and exports stay at full colour.
+    dim?: number
 }
 
 export interface EditorBg {

@@ -1522,6 +1522,10 @@ html.windows-app .k3-skin .k3-desk .brush-size.active .brush-size-dot {
     background: var(--k3-cream);
 }
 
+html.windows-app .k3-skin .k3-desk .brush-size.active .icon {
+    color: var(--k3-cream);
+}
+
 /* Animation: controls on one row, shorter head, fewer rows before it scrolls. */
 html.windows-app .k3-skin .k3-desk .timeline > .widget-body {
     padding: 8px 0 0;

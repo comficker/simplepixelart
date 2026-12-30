@@ -12,6 +12,10 @@ import {capColors, type Cell, importFileGrid, importOriginalGrid, MAX_IMPORT_COL
 import {fpsFromDurations, gifToFrames} from "~/helper/pixel/gif";
 import {loadWorkspaceFull, saveWorkspaceFull, clearWorkspaceFull} from "~/helper/workspaceSnapshot";
 import {autoErase, autoPaint, autoReflow, cellOf, gridOf, originOf, type AutoLayer, type BrushGrid, type BrushSet} from "~/helper/tileBrush";
+import {
+    colorCells, flipBox, type Pt, type Remap, scaleBox, shadeStep, type ShapeKind, turnBox,
+} from "~/helper/drawTools";
+import {type AseSprite, isAsepriteFile, readAseprite} from "~/helper/aseprite";
 import {toast} from "vue-sonner";
 
 /** What the server answered to a save, and the id the piece had before it. */
@@ -306,6 +310,14 @@ export const useEditor = defineStore('editor', () => {
     const brushSize = ref(1);
     const mirrorHorizontal = ref(false);
     const mirrorVertical = ref(false);
+    // The right button is held: the tool in hand erases (see inkIndex).
+    const erasing = ref(false);
+    // Drawing over one edge goes on at the opposite one.
+    const seamless = ref(false);
+    const shapeKind = ref<ShapeKind>('line');
+    const shapeFilled = ref(false);
+    const selectMode = ref<'rect' | 'lasso' | 'color'>('rect');
+    const shadeDir = ref<1 | -1>(-1);
 
     const stampData = shallowRef<{
         key: string
@@ -854,7 +866,11 @@ export const useEditor = defineStore('editor', () => {
         selecting: false,
         start: {x: 0, y: 0},
         current: {x: 0, y: 0},
-        bounds: {minX: 0, minY: 0, maxX: 0, maxY: 0, active: false}
+        // `mask` holds the cells of a selection that is not a plain rectangle,
+        // counted from minX / minY so that it moves with them.
+        bounds: {minX: 0, minY: 0, maxX: 0, maxY: 0, active: false} as {
+            minX: number; minY: number; maxX: number; maxY: number; active: boolean; mask?: Set<string>
+        }
     });
 
     const layerActive = ref(true)
@@ -921,11 +937,66 @@ export const useEditor = defineStore('editor', () => {
         const startY = validBounds.value.y
         const endX = validBounds.value.x + validBounds.value.width
         const endY = validBounds.value.y + validBounds.value.height
-        return x >= startX && x <= endX && y >= startY && y <= endY
+        if (!(x >= startX && x <= endX && y >= startY && y <= endY)) return false
+        const {active, mask} = selectionState.value.bounds
+        return !active || !mask || mask.has(`${x - startX}_${y - startY}`)
     }
+
+    /** Selects exactly these cells; none clears the selection. */
+    function selectCells(cells: Set<string>) {
+        const {width, height} = editorData.value
+        let minX = Infinity, minY = Infinity, maxX = -1, maxY = -1, count = 0
+        const inside: Pt[] = []
+        cells.forEach(key => {
+            const p = key2Point(key)
+            if (p.x < 0 || p.y < 0 || p.x >= width || p.y >= height) return
+            inside.push(p)
+            count++
+            minX = Math.min(minX, p.x); maxX = Math.max(maxX, p.x)
+            minY = Math.min(minY, p.y); maxY = Math.max(maxY, p.y)
+        })
+        selectionState.value.selecting = false
+        if (!count) {
+            selectionState.value.bounds = {minX: 0, minY: 0, maxX: 0, maxY: 0, active: false}
+            return
+        }
+        const full = count === (maxX - minX + 1) * (maxY - minY + 1)
+        selectionState.value.bounds = {
+            minX, minY, maxX, maxY, active: true,
+            mask: full ? undefined : markRaw(new Set(inside.map(p => `${p.x - minX}_${p.y - minY}`))),
+        }
+    }
+
+    function selectAll() {
+        const {width, height} = editorData.value
+        nothingSelected.value = false
+        layerActive.value = true
+        selectionState.value.selecting = false
+        selectionState.value.bounds = {minX: 0, minY: 0, maxX: width - 1, maxY: height - 1, active: true}
+    }
+
+    function invertSelection() {
+        if (!selectionState.value.bounds.active) return selectAll()
+        const {width, height} = editorData.value
+        const rest = new Set<string>()
+        for (let y = 0; y < height; y++) for (let x = 0; x < width; x++) {
+            if (!checkKeyInSelection(`${x}_${y}`)) rest.add(`${x}_${y}`)
+        }
+        selectCells(rest)
+    }
+
+    /** Everything of the colour at `p` on the current layer: the patch it is
+     *  in, or `everywhere` on the canvas. */
+    function selectColorAt(p: Pt, everywhere: boolean) {
+        const {width, height, layers} = editorData.value
+        selectCells(colorCells(layers[currentLayerIndex.value]!.pixels, p, width, height, !everywhere))
+    }
+
+    const layerLocked = computed(() => !!editorData.value.layers[currentLayerIndex.value]?.locked)
 
     function getContentInBound(isClear: boolean = false) {
         let output: { [key: string]: number } = {};
+        if (isClear && layerLocked.value) return output;
         if (selectionState.value.bounds.active) {
             Object.keys(editorData.value.layers[currentLayerIndex.value]!.pixels).forEach((key) => {
                 if (checkKeyInSelection(key)) {
@@ -1086,6 +1157,79 @@ export const useEditor = defineStore('editor', () => {
         return converted
     }
 
+    /** An .aseprite file as a board: its layers, frames, tags and palette. */
+    function aseToEditorData(sprite: AseSprite, name: string): EditorData {
+        const colors: string[] = sprite.palette.length <= MAX_IMPORT_COLORS ? [...sprite.palette] : []
+        const index = new Map<string, number>()
+        colors.forEach((c, i) => { if (!index.has(c)) index.set(c, i) })
+        // More colours than a board holds: the same reduction images get.
+        const near = new Map<string, string>()
+        const uses = sprite.frames.flatMap(f => f.cels.flatMap(cel => Object.values(cel)))
+        if (new Set([...colors, ...uses]).size > MAX_IMPORT_COLORS) {
+            colors.length = 0
+            index.clear()
+            const rgb = (hex: string): [number, number, number] => {
+                const n = parseInt(hex.slice(1), 16)
+                return [n >> 16, (n >> 8) & 255, n & 255]
+            }
+            const out = capColors([uses.map(rgb)]).grid[0]!
+            uses.forEach((hex, i) => { if (!near.has(hex)) near.set(hex, rgbToHex(...out[i]!).toUpperCase()) })
+        }
+        const slot = (from: string) => {
+            const hex = near.get(from) ?? from
+            let i = index.get(hex)
+            if (i === undefined) index.set(hex, i = colors.push(hex) - 1)
+            return i
+        }
+        const layersOf = (f: AseSprite['frames'][number]): Layer[] =>
+            (f.order ?? sprite.layers.map((_, i) => i)).map(i => {
+                const {name, hidden} = sprite.layers[i]!
+                const pixels: { [key: string]: number } = {}
+                for (const key in f.cels[i]) pixels[key] = slot(f.cels[i]![key]!)
+                return {name: name || `Layer ${i + 1}`, pixels: markRaw(pixels), x: 0, y: 0, ...(hidden ? {hidden: true} : {})}
+            })
+        const frames = sprite.frames.map(f => ({id: generateUUID(), layers: layersOf(f), duration: f.duration}))
+        const data = markRawPixels({
+            ...cloneDeep(DEFAULT_EDITOR_DATA),
+            id: generateUUID(), name, width: sprite.width, height: sprite.height,
+            updated: new Date().toISOString(),
+        })
+        if (colors.length) data.colors = colors
+        if (frames.length > 1) {
+            data.meta = {
+                ...data.meta,
+                animation: {
+                    fps: fpsFromDurations(frames.map(f => f.duration)), loop: true, frames, shared: [],
+                    tags: sprite.tags.map((tag, i) => ({...tag, id: generateUUID(), color: TAG_COLORS[i % TAG_COLORS.length]!})),
+                },
+            }
+        } else if (frames[0]!.layers.length) {
+            data.layers = frames[0]!.layers
+        }
+        return data
+    }
+
+    async function readAseFile(file: File): Promise<AseSprite | null> {
+        const sprite = await readAseprite(await file.arrayBuffer(), MAX_FRAMES)
+        return sprite.width && sprite.height && Math.max(sprite.width, sprite.height) <= MAX_GIF_SIDE ? sprite : null
+    }
+
+    /** Its frames flattened, for files joined into one animation. */
+    function aseGrids(sprite: AseSprite): Cell[][][] {
+        return sprite.frames.map(f => {
+            const grid: Cell[][] = Array.from({length: sprite.height}, () => new Array<Cell>(sprite.width).fill(null))
+            for (const i of f.order ?? sprite.layers.map((_, n) => n)) {
+                if (sprite.layers[i]!.hidden) continue
+                for (const key in f.cels[i]) {
+                    const {x, y} = key2Point(key)
+                    const n = parseInt(f.cels[i]![key]!.slice(1), 16)
+                    grid[y]![x] = [n >> 16, (n >> 8) & 255, n & 255]
+                }
+            }
+            return grid
+        })
+    }
+
     // An animated GIF read as frames, or null for a still, a GIF too big to
     // be pixel art (the caller then reads it as one image), or a browser
     // without ImageDecoder.
@@ -1175,6 +1319,10 @@ export const useEditor = defineStore('editor', () => {
             }
         }
         try {
+            if (isAsepriteFile(file)) {
+                const sprite = await readAseFile(file);
+                return sprite && aseToEditorData(sprite, baseName);
+            }
             const anim = await gifFrames(file);
             if (anim) return framesToEditorData(anim.frames as (number[] | null)[][][], anim.durations, baseName);
             const grid = await fileToGrid(file, process);
@@ -1192,12 +1340,22 @@ export const useEditor = defineStore('editor', () => {
         let added = 0;
         let skipped = 0;
 
-        if (opts.dest === 'frames') {
+        // One .aseprite file is its own animation: open it with its layers.
+        const dest = opts.dest === 'frames' && files.length === 1 && isAsepriteFile(files[0]!) ? 'replace' : opts.dest;
+
+        if (dest === 'frames') {
             const frameGrids: (number[] | null)[][][] = [];
             const frameMs: number[] = [];
             for (const file of files) {
                 if (file.name.toLowerCase().endsWith('.json')) { skipped++; continue; }
                 try {
+                    if (isAsepriteFile(file)) {
+                        const sprite = await readAseFile(file);
+                        if (!sprite) { skipped++; continue; }
+                        frameGrids.push(...aseGrids(sprite));
+                        frameMs.push(...sprite.frames.map(f => f.duration));
+                        continue;
+                    }
                     const anim = await gifFrames(file);
                     if (anim) {
                         frameGrids.push(...anim.frames as (number[] | null)[][][]);
@@ -1217,7 +1375,7 @@ export const useEditor = defineStore('editor', () => {
             return {added, skipped};
         }
 
-        if (opts.dest === 'replace') {
+        if (dest === 'replace') {
             const data = files[0] ? await fileToEditorData(files[0], opts.process) : null;
             if (!data) return {added: 0, skipped: files.length};
             replaceCanvasWith(data);
@@ -1241,6 +1399,8 @@ export const useEditor = defineStore('editor', () => {
         historyIndex.value = -1;
         currentLayerIndex.value = 0;
         currentFrameIndex.value = 0;
+        // The new art may have fewer colours than the one in hand.
+        currentColorIndex.value = Math.min(currentColorIndex.value, converted.colors.length - 1);
         if (editorData.value.meta?.animation) linkActiveFrame();
         if (idx >= 0) {
             const b = boards.value[idx]!;
@@ -1784,7 +1944,8 @@ export const useEditor = defineStore('editor', () => {
         return saveNow()
     }
 
-    function setPixelByIndex(x: number, y: number, paletteIndex: number): void {
+    function setPixelByIndex(x: number, y: number, paletteIndex: number, everyFrame = allFrames.value): void {
+        if (layerLocked.value) return
         layerActive.value = true
         const layer = editorData.value.layers[currentLayerIndex.value]!
         if (paletteIndex === -1) {
@@ -1794,13 +1955,13 @@ export const useEditor = defineStore('editor', () => {
         }
         markDirtyPixel(x + layer.x, y + layer.y)
 
-        if (allFrames.value && currentFrameIndex.value >= 0) {
+        if (everyFrame && currentFrameIndex.value >= 0) {
             const anim = editorData.value.meta?.animation
             if (anim?.frames?.length) {
                 for (let i = 0; i < anim.frames.length; i++) {
                     if (i === currentFrameIndex.value) continue
                     const l = anim.frames[i]!.layers?.[currentLayerIndex.value] ?? anim.frames[i]!.layers?.[0]
-                    if (!l || l === layer) continue
+                    if (!l || l === layer || l.locked) continue
                     if (paletteIndex === -1) {
                         delete l.pixels[`${x}_${y}`]
                     } else {
@@ -1901,6 +2062,24 @@ export const useEditor = defineStore('editor', () => {
         else layer.hidden = true
         markFullRedraw()
         drawTurn.value++
+        saveState()
+    }
+
+    function toggleLayerLock(index = currentLayerIndex.value) {
+        const layer = editorData.value.layers[index]
+        if (!layer) return
+        if (layer.locked) delete layer.locked
+        else layer.locked = true
+        saveState()
+    }
+
+    /** Full colour, half, a quarter, and round again: see Layer.dim. */
+    function cycleLayerDim(index = currentLayerIndex.value) {
+        const layer = editorData.value.layers[index]
+        if (!layer) return
+        if (!layer.dim) layer.dim = 50
+        else if (layer.dim === 50) layer.dim = 25
+        else delete layer.dim
         saveState()
     }
 
@@ -2018,142 +2197,121 @@ export const useEditor = defineStore('editor', () => {
         saveState();
     }
 
-    function paint({x, y}: { x: number; y: number }) {
-        const color = currentTool.value === 'eraser' ? -1 : currentColorIndex.value;
-        const size = brushSize.value;
-        const offset = Math.floor((size - 1) / 2);
+    /** The colour the tool in hand puts down; -1 erases. */
+    function inkIndex(): number {
+        return erasing.value || currentTool.value === 'eraser' ? -1 : currentColorIndex.value
+    }
 
-        const inBounds = (px: number, py: number) =>
-            px >= 0 && px < editorData.value.width &&
-            py >= 0 && py < editorData.value.height;
+    /** `p` itself, or with seamless drawing the cell it wraps round to. */
+    function wrapPt({x, y}: Pt): Pt {
+        if (!seamless.value) return {x, y}
+        const {width: w, height: h} = editorData.value
+        return {x: ((x % w) + w) % w, y: ((y % h) + h) % h}
+    }
 
-        const inSelection = (px: number, py: number) =>
-            !selectionState.value.bounds.active || checkKeyInSelection(`${px}_${py}`);
-
-        const paintAt = (px: number, py: number) => {
-            if (!inBounds(px, py) || !inSelection(px, py)) return;
-            setPixelByIndex(px, py, color);
-        };
-
+    /** Every cell a dab at `p` covers: the brush's size, its mirror images,
+     *  inside the canvas and the selection. */
+    function inkCells(p: Pt, size: number): Pt[] {
+        const {width: w, height: h} = editorData.value
+        const offset = Math.floor((size - 1) / 2)
+        const out: Pt[] = []
+        const put = (x: number, y: number) => {
+            if (x < 0 || x >= w || y < 0 || y >= h) return
+            if (selectionState.value.bounds.active && !checkKeyInSelection(`${x}_${y}`)) return
+            out.push({x, y})
+        }
         for (let dx = -offset; dx < size - offset; dx++) {
             for (let dy = -offset; dy < size - offset; dy++) {
-                const px = x + dx;
-                const py = y + dy;
-                paintAt(px, py);
-                if (mirrorHorizontal.value) {
-                    paintAt(editorData.value.width - 1 - px, py);
-                }
-                if (mirrorVertical.value) {
-                    paintAt(px, editorData.value.height - 1 - py);
-                }
-                if (mirrorHorizontal.value && mirrorVertical.value) {
-                    paintAt(editorData.value.width - 1 - px, editorData.value.height - 1 - py);
-                }
+                const {x, y} = wrapPt({x: p.x + dx, y: p.y + dy})
+                put(x, y)
+                if (mirrorHorizontal.value) put(w - 1 - x, y)
+                if (mirrorVertical.value) put(x, h - 1 - y)
+                if (mirrorHorizontal.value && mirrorVertical.value) put(w - 1 - x, h - 1 - y)
             }
         }
+        return out
+    }
+
+    function paint(p: Pt) {
+        const cells = inkCells(p, brushSize.value)
+        if (currentTool.value === 'shade') cells.forEach(shadePixel)
+        else cells.forEach(c => setPixelByIndex(c.x, c.y, inkIndex()))
         drawTurn.value++;
     }
 
-    function clearVirtualLayer() {
-        virtualLayer.value.pixels = markRaw({});
-        virtualLayer.value.x = 0;
-        virtualLayer.value.y = 0;
+    /* Light and shade: a stroke moves each pixel it touches one step along
+       its colour's ramp, once, however often it is crossed. */
+    let shadeBy: 1 | -1 = -1
+    const shaded = new Set<string>()
+    const shadeTo = new Map<number, number>()
+    function beginShade(dir: 1 | -1) {
+        shadeBy = dir
+        shaded.clear()
+        shadeTo.clear()
+    }
+    function shadePixel({x, y}: Pt) {
+        const key = `${x}_${y}`
+        if (shaded.has(key) || layerLocked.value) return
+        shaded.add(key)
+        const {colors, layers} = editorData.value
+        const from = layers[currentLayerIndex.value]!.pixels[key] ?? -1
+        if (from < 0 || !colors[from]) return
+        let to = shadeTo.get(from)
+        if (to === undefined) {
+            const step = shadeStep(colors, colors[from]!, shadeBy)
+            to = !step ? from : 'index' in step ? step.index : colors.push(step.add) - 1
+            shadeTo.set(from, to)
+        }
+        // Another frame has other colours here: this one only.
+        if (to !== from) setPixelByIndex(x, y, to, false)
     }
 
-    function writeVirtualPixel(x: number, y: number, colorIndex: number) {
-        if (x < 0 || x >= editorData.value.width || y < 0 || y >= editorData.value.height) return;
-        if (selectionState.value.bounds.active && !checkKeyInSelection(`${x}_${y}`)) return;
-        if (colorIndex === -1) {
-            delete virtualLayer.value.pixels[`${x}_${y}`];
-        } else {
-            virtualLayer.value.pixels[`${x}_${y}`] = colorIndex;
-        }
-        if (mirrorHorizontal.value) {
-            const mx = editorData.value.width - 1 - x;
-            if (mx >= 0 && mx < editorData.value.width &&
-                !(selectionState.value.bounds.active && !checkKeyInSelection(`${mx}_${y}`))) {
-                if (colorIndex === -1) {
-                    delete virtualLayer.value.pixels[`${mx}_${y}`];
-                } else {
-                    virtualLayer.value.pixels[`${mx}_${y}`] = colorIndex;
-                }
-            }
-        }
-        if (mirrorVertical.value) {
-            const my = editorData.value.height - 1 - y;
-            if (my >= 0 && my < editorData.value.height &&
-                !(selectionState.value.bounds.active && !checkKeyInSelection(`${x}_${my}`))) {
-                if (colorIndex === -1) {
-                    delete virtualLayer.value.pixels[`${x}_${my}`];
-                } else {
-                    virtualLayer.value.pixels[`${x}_${my}`] = colorIndex;
-                }
-            }
-        }
-        if (mirrorHorizontal.value && mirrorVertical.value) {
-            const mx = editorData.value.width - 1 - x;
-            const my = editorData.value.height - 1 - y;
-            if (mx >= 0 && mx < editorData.value.width &&
-                my >= 0 && my < editorData.value.height &&
-                !(selectionState.value.bounds.active && !checkKeyInSelection(`${mx}_${my}`))) {
-                if (colorIndex === -1) {
-                    delete virtualLayer.value.pixels[`${mx}_${my}`];
-                } else {
-                    virtualLayer.value.pixels[`${mx}_${my}`] = colorIndex;
-                }
-            }
-        }
+    /* A shape being dragged sits on the layer itself, over a note of what
+       was there, so each move can put that back and draw the new shape. */
+    const shapeOver = new Map<string, number>()
+    function undrawShape() {
+        const layer = editorData.value.layers[currentLayerIndex.value]!
+        shapeOver.forEach((v, key) => {
+            if (v < 0) delete layer.pixels[key]
+            else layer.pixels[key] = v
+            const p = key2Point(key)
+            markDirtyPixel(p.x + layer.x, p.y + layer.y)
+        })
+        shapeOver.clear()
     }
-
-    function paintIsoLine(
-        start: { x: number; y: number },
-        end: { x: number; y: number },
-        _cellW: number,
-        _cellH: number,
-        colorIndex: number,
-    ) {
-        clearVirtualLayer();
-        const dx = end.x - start.x;
-        const dy = end.y - start.y;
-        const sx = dx >= 0 ? 1 : -1;
-        const sy = dy >= 0 ? 1 : -1;
-        const adx = Math.abs(dx);
-        const ady = Math.abs(dy);
-
-        const steep = ady > adx;
-        const aU = steep ? ady : adx;
-        const aV = steep ? adx : ady;
-        const put = steep
-            ? (u: number, v: number) => writeVirtualPixel(start.x + sx * v, start.y + sy * u, colorIndex)
-            : (u: number, v: number) => writeVirtualPixel(start.x + sx * u, start.y + sy * v, colorIndex);
-
-        if (aU === aV) {
-            for (let i = 0; i <= aU; i++) put(i, i);
-        } else {
-            const runs = aV + 1;
-            const total = (aU + 1) + (runs - 1);
-            const base = Math.floor(total / runs);
-            const extra = total % runs;
-            let u = 0;
-            for (let i = 0; i < runs; i++) {
-                const len = base + (i >= runs - extra ? 1 : 0);
-                for (let j = 0; j < len; j++) put(u + j, i);
-                u += len - 1;
-            }
+    function drawShape(cells: Pt[], size: number) {
+        undrawShape()
+        if (layerLocked.value) return
+        const layer = editorData.value.layers[currentLayerIndex.value]!
+        const ink = inkIndex()
+        for (const cell of cells) for (const p of inkCells(cell, size)) {
+            const key = `${p.x}_${p.y}`
+            if (!shapeOver.has(key)) shapeOver.set(key, layer.pixels[key] ?? -1)
+            setPixelByIndex(p.x, p.y, ink, false)
         }
-        markFullRedraw()
-        drawTurn.value++;
+        drawTurn.value++
     }
+    /** The shape stays: on every frame too, when that mode is on. */
+    function endShape() {
+        if (allFrames.value) for (const key of shapeOver.keys()) {
+            const p = key2Point(key)
+            setPixelByIndex(p.x, p.y, inkIndex())
+        }
+        shapeOver.clear()
+    }
+    /** The layer was put back by other means (a pinch): forget the shape. */
+    const dropShape = () => shapeOver.clear()
 
     function bucketFill(x: number, y: number, rootColorIndex: number): void {
-        const target = currentColorIndex.value;
-        if (target === rootColorIndex) return;
+        const target = inkIndex();
+        if (target === rootColorIndex || layerLocked.value) return;
         const W = editorData.value.width;
         const H = editorData.value.height;
         const pixels = editorData.value.layers[currentLayerIndex.value]!.pixels;
         const stack: Array<[number, number]> = [[x, y]];
         while (stack.length) {
-            const [cx, cy] = stack.pop()!;
+            const next = stack.pop()!;
+            const {x: cx, y: cy} = wrapPt({x: next[0], y: next[1]});
             if (cx < 0 || cx >= W || cy < 0 || cy >= H) continue;
             if (!checkKeyInSelection(`${cx}_${cy}`)) continue;
             const cur = pixels[`${cx}_${cy}`] ?? -1;
@@ -2404,7 +2562,7 @@ export const useEditor = defineStore('editor', () => {
             for (const key of Object.keys(layer.pixels)) {
                 const {x, y} = key2Point(key)
                 const ax = x + lx, ay = y + ly
-                if (ax < minX || ax > maxX || ay < minY || ay > maxY) continue
+                if (ax < minX || ax > maxX || ay < minY || ay > maxY || !checkKeyInSelection(`${ax}_${ay}`)) continue
                 pixels[`${ax - minX}_${ay - minY}`] = layer.pixels[key]!
             }
             if (Object.keys(pixels).length) layers.push({name: layer.name, pixels, x: 0, y: 0})
@@ -2870,42 +3028,48 @@ export const useEditor = defineStore('editor', () => {
         }
     }
 
-    function flipSpan(size: number): number {
-        return selectionState.value.bounds.active ? size : size - 1
+    /** Turns, flips or scales the selection -- the whole layer without one --
+     *  and takes the selection's outline along. */
+    function remapPixels(make: (box: { x: number; y: number; w: number; h: number }) => Remap): void {
+        if (layerLocked.value) return
+        const layer = editorData.value.layers[currentLayerIndex.value]!
+        const b = selectionState.value.bounds
+        const remap = make(b.active
+            ? {x: b.minX, y: b.minY, w: b.maxX - b.minX + 1, h: b.maxY - b.minY + 1}
+            : {x: 0, y: 0, w: editorData.value.width, h: editorData.value.height})
+        const lifted = new Map<string, number>()
+        const next: { [key: string]: number } = {}
+        for (const key of Object.keys(layer.pixels)) {
+            if (!b.active || checkKeyInSelection(key)) lifted.set(key, layer.pixels[key]!)
+            else next[key] = layer.pixels[key]!
+        }
+        remap.map(lifted).forEach((v, key) => { next[key] = v })
+        layer.pixels = markRaw(next)
+        if (b.active) {
+            const {x, y, w, h} = remap.box
+            let mask: Set<string> | undefined
+            if (b.mask) {
+                const at = new Map([...b.mask].map(key => {
+                    const p = key2Point(key)
+                    return [`${p.x + b.minX}_${p.y + b.minY}`, true] as const
+                }))
+                mask = markRaw(new Set([...remap.map(at).keys()].map(key => {
+                    const p = key2Point(key)
+                    return `${p.x - x}_${p.y - y}`
+                })))
+            }
+            selectionState.value.bounds = {minX: x, minY: y, maxX: x + w - 1, maxY: y + h - 1, active: true, mask}
+        }
+        saveState()
     }
 
-    function flipSelectionHorizontal(): void {
-        const temp: { [key: string]: number } = {};
-        const pixels = editorData.value.layers[currentLayerIndex.value]!.pixels
-        const vb = validBounds.value
-        const span = flipSpan(vb.width)
-        Object.keys(pixels).forEach(key => {
-            if (checkKeyInSelection(key)) {
-                const {x, y} = key2Point(key)
-                temp[`${vb.x + span - (x - vb.x)}_${y}`] = pixels[key] ?? 0
-            } else {
-                temp[key] = pixels[key] ?? 0
-            }
-        })
-        editorData.value.layers[currentLayerIndex.value]!.pixels = markRaw(temp)
-        saveState();
-    }
-
-    function flipSelectionVertical(): void {
-        const temp: { [key: string]: number } = {};
-        const pixels = editorData.value.layers[currentLayerIndex.value]!.pixels
-        const vb = validBounds.value
-        const span = flipSpan(vb.height)
-        Object.keys(pixels).forEach(key => {
-            if (checkKeyInSelection(key)) {
-                const {x, y} = key2Point(key)
-                temp[`${x}_${vb.y + span - (y - vb.y)}`] = pixels[key] ?? 0
-            } else {
-                temp[key] = pixels[key] ?? 0
-            }
-        })
-        editorData.value.layers[currentLayerIndex.value]!.pixels = markRaw(temp)
-        saveState();
+    const flipSelectionHorizontal = () => remapPixels(box => flipBox(box, 'x'))
+    const flipSelectionVertical = () => remapPixels(box => flipBox(box, 'y'))
+    const rotateSelection = () => remapPixels(turnBox)
+    const scaleSelection = (factor: number) => {
+        if (!selectionState.value.bounds.active) return
+        const {width, height} = editorData.value
+        remapPixels(box => scaleBox(box, factor, width, height))
     }
 
     function immigrateVirtualLayer() {
@@ -2913,13 +3077,6 @@ export const useEditor = defineStore('editor', () => {
         editorData.value.layers.splice(currentLayerIndex.value + 1, 0, virtualLayer.value);
         markFullRedraw()
         drawTurn.value++;
-    }
-
-    function beginVirtualOverlay() {
-        clearVirtualLayer()
-        editorData.value.layers.splice(currentLayerIndex.value + 1, 0, virtualLayer.value)
-        markFullRedraw()
-        drawTurn.value++
     }
 
     const allFrames = ref(false)
@@ -2939,7 +3096,7 @@ export const useEditor = defineStore('editor', () => {
         if (!dx && !dy) return
         for (const i of indices) {
             const layer = editorData.value.layers[i]
-            if (layer && !layer._virtual) translateLayer(layer, dx, dy)
+            if (layer && !layer._virtual && !layer.locked) translateLayer(layer, dx, dy)
         }
         markFullRedraw()
         drawTurn.value++
@@ -3044,12 +3201,25 @@ export const useEditor = defineStore('editor', () => {
         drawTurn.value++;
     }
 
-    function resize({width, height}: { width: number; height: number }): void {
+    /** `anchor` is the part of the art that stays put: 0 left / top, 1 middle,
+     *  2 right / bottom. The canvas grows or shrinks on the other sides. */
+    function resize({width, height, anchor = {x: 0, y: 0}}: { width: number; height: number; anchor?: Pt }): void {
+        const dx = Math.floor((width - editorData.value.width) * anchor.x / 2)
+        const dy = Math.floor((height - editorData.value.height) * anchor.y / 2)
+        if (dx || dy) {
+            forEachLayer(layer => translateLayer(layer, dx, dy))
+            const guides: any = editorData.value.meta?.guides
+            if (guides?.v) guides.v = guides.v.map((v: number) => v + dx).filter((v: number) => v >= 0 && v <= width)
+            if (guides?.h) guides.h = guides.h.map((v: number) => v + dy).filter((v: number) => v >= 0 && v <= height)
+            const s = selectionState.value.bounds
+            s.minX += dx; s.maxX += dx; s.minY += dy; s.maxY += dy
+            sharedRev.value++
+        }
         editorData.value.width = width
         editorData.value.height = height
         const b = selectionState.value.bounds
         if (b.active) {
-            if (b.minX > width - 1 || b.minY > height - 1) {
+            if (b.minX > width - 1 || b.minY > height - 1 || b.maxX < 0 || b.maxY < 0) {
                 b.active = false
                 selectionState.value.selecting = false
             } else {
@@ -3200,7 +3370,6 @@ export const useEditor = defineStore('editor', () => {
         toggleLayerVisibility,
         moveLayer,
         immigrateVirtualLayer,
-        beginVirtualOverlay,
         layerCount,
         applyAgentOps,
         applyAgentArt,
@@ -3217,6 +3386,26 @@ export const useEditor = defineStore('editor', () => {
         toggleMirror,
         saveState,
         checkKeyInSelection,
+        selectCells,
+        selectAll,
+        invertSelection,
+        selectColorAt,
+        selectMode,
+        rotateSelection,
+        scaleSelection,
+        erasing,
+        seamless,
+        wrapPt,
+        shapeKind,
+        shapeFilled,
+        drawShape,
+        endShape,
+        dropShape,
+        shadeDir,
+        beginShade,
+        layerLocked,
+        toggleLayerLock,
+        cycleLayerDim,
         bucketFill,
         removeColor,
         cleanupUnusedColors,
@@ -3249,8 +3438,6 @@ export const useEditor = defineStore('editor', () => {
         cycleGridMode,
         setGridMode,
         setGridCell,
-        paintIsoLine,
-        clearVirtualLayer,
         currentFrameIndex,
         onionSkin,
         isPlaying,

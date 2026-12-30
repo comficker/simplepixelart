@@ -3214,6 +3214,11 @@ canvas.iso-line { cursor: crosshair; }
     transition: background 140ms ease;
 }
 
+.brush-size .icon {
+    width: var(--icon-sm);
+    height: var(--icon-sm);
+}
+
 /* The tinted cell already marks the choice; a blue dot on it was too faint
    at size 1 and read as an empty slot. */
 .brush-size.active .brush-size-dot {
@@ -3747,6 +3752,12 @@ canvas.iso-line { cursor: crosshair; }
 }
 
 /* The row's buttons sit side by side as one group, no gap between them. */
+.layers .layer-dim {
+    align-self: center;
+    font-size: var(--text-2xs);
+    color: var(--muted);
+}
+
 .layers .layer-actions {
     display: flex;
     flex-shrink: 0;
@@ -3912,6 +3923,17 @@ html.editor-fullscreen .consent {
     font-size: var(--text-xs);
     font-weight: 700;
     color: var(--muted);
+}
+
+.anchor-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 28px);
+    gap: var(--space-1);
+}
+
+.anchor-grid .onb-chip {
+    height: 28px;
+    padding: 0;
 }
 
 .onb-chips {
