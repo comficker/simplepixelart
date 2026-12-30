@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import {toRaw} from "vue";
-import {drawThumbnail} from "~/helper/canvas";
+import {compositeFrame} from "~/helper/canvas";
 import type {AnimationFrame, AnimationTag} from "~/types";
 
 const {t} = useI18n()
@@ -60,19 +60,7 @@ function renderCel(j: number, li: number) {
   if (!canvas || !layer) return
   const w = store.editorData.width
   const h = store.editorData.height
-  if (canvas.width !== w || canvas.height !== h) {
-    canvas.width = w
-    canvas.height = h
-  }
-  const ctx = canvas.getContext('2d')
-  if (!ctx) return
-  ctx.clearRect(0, 0, w, h)
-  drawThumbnail(canvas, {
-    width: w,
-    height: h,
-    colors: toRaw(store.editorData.colors),
-    layers: [toRaw(layer)],
-  } as any, 1)
+  compositeFrame(canvas, [toRaw(layer)], w, h, toRaw(store.editorData.colors))
 }
 
 const bgThumbEl = ref<HTMLCanvasElement | null>(null)
@@ -82,19 +70,7 @@ function renderBgThumb() {
   if (!canvas) return
   const w = store.editorData.width
   const h = store.editorData.height
-  if (canvas.width !== w || canvas.height !== h) {
-    canvas.width = w
-    canvas.height = h
-  }
-  const ctx = canvas.getContext('2d')
-  if (!ctx) return
-  ctx.clearRect(0, 0, w, h)
-  drawThumbnail(canvas, {
-    width: w,
-    height: h,
-    colors: toRaw(store.editorData.colors),
-    layers: toRaw(store.sharedLayers),
-  } as any, 1)
+  compositeFrame(canvas, toRaw(store.sharedLayers), w, h, toRaw(store.editorData.colors))
 }
 
 function renderFrameCels(j: number) {
