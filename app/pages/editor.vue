@@ -41,6 +41,15 @@ const faq = computed(() => [0, 1, 2, 3, 4, 5, 6, 7, 8].map(i => ({
 const sizeRows = ['s8', 's16', 's32', 's64', 's128']
 const formatRows = ['fPng', 'fGif', 'fSheet', 'fGame', 'fSvg', 'fJson']
 const makes = ['Game', 'Emote', 'Iso', 'Craft', 'Print']
+// The status bar: the colour under the pointer, the selection's size.
+const hoverHex = computed(() => {
+  const c = store.hoverCell
+  return c ? store.editorData.colors[store.colorIndexAt(c.x, c.y)] : undefined
+})
+const selectionSize = computed(() => {
+  const b = store.selectionState.bounds
+  return b.active ? `${b.maxX - b.minX + 1}×${b.maxY - b.minY + 1}` : ''
+})
 const shortcuts = ['kBrush', 'kEraser', 'kFill', 'kLine', 'kSelect', 'kPicker', 'kStamp', 'kUndo']
 const plain = (html: string) => html.replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim()
 
@@ -113,7 +122,8 @@ useCustomSeoMeta({
         {{ $t('p_editor.nLayers', store.layerCount, {count: store.layerCount}) }} ·
         {{ $t('common.nColors', {count: store.editorData.colors.length}) }}<template v-if="store.isAnimated"> ·
           {{ $t('p_editor.nFrames', {count: store.frameCount}) }}</template><template v-if="store.hoverCell"> ·
-          {{ store.hoverCell.x }}, {{ store.hoverCell.y }}</template>
+          {{ store.hoverCell.x }}, {{ store.hoverCell.y }}<template v-if="hoverHex"> · {{ hoverHex }}</template></template><template v-if="selectionSize"> ·
+          {{ $t('common.select') }} {{ selectionSize }}</template>
       </p>
       <span class="text-xs text-muted">{{ $t('common.tool_' + store.currentTool) }}</span>
     </template>

@@ -180,6 +180,11 @@ function moveCur(dir: -1 | 1) {
   store.moveFrame(store.currentFrameIndex, store.currentFrameIndex + dir)
 }
 
+function onReverse() {
+  store.isPlaying = false
+  store.reverseFrames()
+}
+
 function step(dir: -1 | 1) {
   store.isPlaying = false
   store.setActiveFrame(Math.max(0, store.currentFrameIndex) + dir)
@@ -336,6 +341,9 @@ onUnmounted(() => { store.isPlaying = false })
                   @click="moveCur(1)"
               >
                 <span class="icon icon-angle-right"/><span>{{ $t('c_Timeline.moveFrameRight') }}</span>
+              </button>
+              <button class="file-menu-item" :disabled="store.frameCount <= 1" @click="onReverse">
+                <span class="icon icon-swap"/><span>{{ $t('c_Timeline.reverseFrames') }}</span>
               </button>
               <div class="file-menu-sep"/>
               <button class="file-menu-item tl-del" :disabled="store.frameCount <= 1" @click="onDelete">

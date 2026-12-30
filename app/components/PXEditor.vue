@@ -2175,6 +2175,10 @@ function blockedByLock(): boolean {
 }
 
 function drawShapeTo(pos: Pt, shift: boolean) {
+  if (store.currentTool === 'bucket') {
+    store.drawGradient(shapeStart, shift ? constrainShape('line', shapeStart, pos) : pos);
+    return;
+  }
   if (store.currentTool === 'iso-line') {
     store.drawShape(isoLineCells(shapeStart, pos), 1);
     return;
@@ -2187,6 +2191,8 @@ function drawShapeTo(pos: Pt, shift: boolean) {
 
 let strokeButton = 1; // the bit of `buttons` that holds the stroke
 const otherButtonUp = (e: MouseEvent) => isStarted.value && !!(e.buttons & strokeButton);
+
+let selCombine: '' | 'add' | 'sub' = '';
 
 function startDraw(e: any) {
   if (!canvas.value) return;
@@ -2301,8 +2307,10 @@ function startDraw(e: any) {
   }
   if (EDITS_LAYER.has(store.currentTool) && store.activeScope !== 'board' && blockedByLock()) return;
   let resetSelection = false
+  // Shift adds to the selection, Alt takes out of it.
+  selCombine = store.currentTool !== 'select' || !store.selectionState.bounds.active ? '' : e.shiftKey ? 'add' : e.altKey ? 'sub' : '';
   if (store.selectionState.bounds.active && store.currentTool == 'select') {
-    if (store.checkKeyInSelection(`${x}_${y}`)) {
+    if (!selCombine && store.checkKeyInSelection(`${x}_${y}`)) {
       if (blockedByLock()) return;
       isMoving.value = true;
       store.immigrateVirtualLayer();
@@ -2312,13 +2320,15 @@ function startDraw(e: any) {
       isStarted.value = true;
       return;
     }
-    store.selectionState.bounds.active = false;
-    resetSelection = true
+    if (!selCombine) {
+      store.selectionState.bounds.active = false;
+      resetSelection = true
+    }
   }
   switch (store.currentTool) {
     case "select":
       if (store.selectMode === 'color') {
-        store.selectColorAt({x, y}, !!e.shiftKey);
+        store.selectColorAt({x, y}, selCombine);
       } else if (!resetSelection) {
         lassoPath.value = store.selectMode === 'lasso' ? [{x, y}] : [];
         store.selectionState.selecting = true;
@@ -2353,6 +2363,13 @@ function startDraw(e: any) {
       break;
     }
     case "bucket":
+      if (store.fillMode === 'gradient' && !right) {
+        isShaping.value = true;
+        shapeStart = {x, y};
+        store.beginGradient(shapeStart);
+        store.drawGradient(shapeStart, shapeStart);
+        break;
+      }
       const rootColorIndex = editorData.value.layers[store.currentLayerIndex]!.pixels[`${x}_${y}`] ?? -1;
       store.bucketFill(x, y, rootColorIndex);
       break;
@@ -2649,14 +2666,18 @@ function stopDraw() {
   if (store.selectionState.selecting) {
     store.selectionState.selecting = false;
     if (lassoPath.value.length) {
-      store.selectCells(lassoCells(lassoPath.value, editorData.value.width, editorData.value.height));
+      store.combineSelection(lassoCells(lassoPath.value, editorData.value.width, editorData.value.height), selCombine);
       lassoPath.value = [];
     } else {
     const minX = Math.min(store.selectionState.start.x, store.selectionState.current.x);
     const maxX = Math.max(store.selectionState.start.x, store.selectionState.current.x);
     const minY = Math.min(store.selectionState.start.y, store.selectionState.current.y);
     const maxY = Math.max(store.selectionState.start.y, store.selectionState.current.y);
-    store.selectionState.bounds = {
+    if (selCombine) {
+      const box = new Set<string>();
+      for (let y = minY; y <= maxY; y++) for (let x = minX; x <= maxX; x++) box.add(`${x}_${y}`);
+      store.combineSelection(box, selCombine);
+    } else store.selectionState.bounds = {
       active: true,
       minX, minY, maxX, maxY
     };
@@ -2957,9 +2978,11 @@ function handleKeyDown(e: any) {
 
   const mod = e.ctrlKey || e.metaKey;
   const key = (e.key || '').toLowerCase();
+  const onControl = activeElement instanceof HTMLButtonElement || activeElement instanceof HTMLSelectElement;
 
-  if (isStarted.value && (mod || TOOL_KEYS[key] || key === 'e' || key === 'q' || key === 'w' || key === ',' || key === '.' || e.key === 'Backspace' || e.key === 'Delete')) {
-    e.preventDefault();
+  // Mid-stroke no key does anything.
+  if (isStarted.value) {
+    if (mod || key.length === 1 || key === 'backspace' || key.startsWith('arrow')) e.preventDefault();
     return;
   }
 
@@ -2977,6 +3000,13 @@ function handleKeyDown(e: any) {
   } else if (mod && key === 'c' && !e.shiftKey && !e.altKey) {
     onCopy();
     e.preventDefault();
+  } else if (mod && key === 'c' && e.shiftKey && !e.altKey) {
+    onCopy(true);
+    e.preventDefault();
+  } else if (mod && key === 'd' && !e.altKey) {
+    e.shiftKey ? store.reselect() : store.deselect();
+    scheduleDraw();
+    e.preventDefault();
   } else if (mod && key === 'x' && !e.shiftKey && !e.altKey) {
     onCut();
     e.preventDefault();
@@ -2993,7 +3023,7 @@ function handleKeyDown(e: any) {
   } else if (mod && key === 'v' && !e.shiftKey && !e.altKey) {
     onPaste();
     e.preventDefault();
-  } else if (!mod && !e.altKey && !(activeElement instanceof HTMLButtonElement || activeElement instanceof HTMLSelectElement) && (e.key === 'ArrowLeft' || e.key === 'ArrowRight' || e.key === 'ArrowUp' || e.key === 'ArrowDown')) {
+  } else if (!mod && !e.altKey && !onControl && (e.key === 'ArrowLeft' || e.key === 'ArrowRight' || e.key === 'ArrowUp' || e.key === 'ArrowDown')) {
     const step = e.shiftKey ? 8 : 1;
     const dx = e.key === 'ArrowLeft' ? -step : e.key === 'ArrowRight' ? step : 0;
     const dy = e.key === 'ArrowUp' ? -step : e.key === 'ArrowDown' ? step : 0;
@@ -3007,6 +3037,22 @@ function handleKeyDown(e: any) {
   } else if (mod && key === '0' && !e.shiftKey && !e.altKey) {
     // Fit, as most editors bind it (and not the browser's page zoom reset).
     fitAllBoards();
+    e.preventDefault();
+  } else if (!mod && !e.altKey && e.shiftKey && (key === 'h' || key === 'v' || key === 'o')) {
+    if (e.repeat || store.nothingSelected) return;
+    if (key === 'o') onOutline();
+    else editSelection(key === 'h' ? store.flipSelectionHorizontal : store.flipSelectionVertical);
+    e.preventDefault();
+  } else if (!mod && !e.altKey && key === 'x' && !e.repeat) {
+    store.swapColors();
+    e.preventDefault();
+  } else if (!mod && e.key === '?') {
+    showShortcuts.value = true;
+    e.preventDefault();
+  } else if (!mod && !e.altKey && !onControl && (e.key === 'Enter' || e.key === 'Home' || e.key === 'End') && store.isAnimated) {
+    const was = store.isPlaying;
+    store.isPlaying = e.key === 'Enter' && !was;
+    if (e.key !== 'Enter') store.setActiveFrame(e.key === 'Home' ? 0 : store.frameCount - 1);
     e.preventDefault();
   } else if (!mod && !e.altKey && TOOL_KEYS[key] && !e.repeat) {
     if (key === 'm') toggleSelect();
@@ -3870,7 +3916,18 @@ function drawSelection(): void {
   if (!ctx) return;
   const ox = artOffset.value.x;
   const oy = artOffset.value.y;
-  const {active, mask, minX: maskX, minY: maskY} = store.selectionState.bounds;
+  const {active, mask, minX: maskX, minY: maskY, maxX: maskMaxX, maxY: maskMaxY} = store.selectionState.bounds;
+  // Adding to a selection or taking out of it: that one stays in view.
+  if (store.selectionState.selecting && selCombine && active) {
+    ctx.save();
+    ctx.strokeStyle = 'red';
+    ctx.lineWidth = 2;
+    ctx.globalAlpha = 0.6;
+    ctx.translate(ox + maskX * zoom.value, oy + maskY * zoom.value);
+    if (mask) ctx.stroke(maskOutline(mask));
+    else ctx.strokeRect(0, 0, (maskMaxX - maskX + 1) * zoom.value, (maskMaxY - maskY + 1) * zoom.value);
+    ctx.restore();
+  }
   if (store.selectionState.selecting && lassoPath.value.length) {
     const z = zoom.value;
     ctx.strokeStyle = 'red';
@@ -4634,8 +4691,19 @@ function onMergeLayers() {
 watch([() => editorData.value.layers, () => editorData.value.layers.length, () => store.currentFrameIndex],
     () => { if (selectedLayers.value.size) selectedLayers.value = new Set() })
 
-function onCopy() {
-  const scope = store.copyActiveScope()
+function onOutline() {
+  if (blockedByLock()) return
+  if (store.outlineLayer()) scheduleDraw()
+  else toast.info(t('c_PXEditor.nothingToOutline'))
+}
+
+function onCrop() {
+  if (store.crop()) focusActiveBoard()
+  else toast.info(t('c_PXEditor.nothingToCrop'))
+}
+
+function onCopy(merged = false) {
+  const scope = store.copyActiveScope(merged)
   if (scope) toast.success(t('c_PXEditor.copiedScope', {scope: t('common.scope_' + scope)}))
   else toast.info(t('c_PXEditor.nothingToCopy'))
 }
@@ -4672,6 +4740,7 @@ const toolOptions = computed<ToolOption[]>(() => {
   const tool = store.currentTool
   const opt = (id: string, icon: string, key: string, active: boolean | undefined, run: () => void) =>
       ({id, icon, label: t(`c_PXEditor.${key}`), active, run})
+  const everywhere = () => opt('everywhere', 'icon-apps', 'everywhere', store.colorEverywhere, () => { store.colorEverywhere = !store.colorEverywhere })
   if (tool === 'brush' || tool === 'eraser') {
     return [opt('clean', 'icon-stairs', 'cleanLine', pixelPerfect.value, toggleCleanLine)]
   }
@@ -4684,6 +4753,15 @@ const toolOptions = computed<ToolOption[]>(() => {
       opt('ellipse', 'icon-circle-outline', 'shapeEllipse', on('ellipse'), () => pickShape('ellipse')),
       opt('fill', 'icon-bucket', 'shapeFilled', store.shapeFilled, () => { store.shapeFilled = !store.shapeFilled }),
     ]
+  }
+  if (tool === 'bucket') {
+    const gradient = store.fillMode === 'gradient'
+    const list = [
+      opt('gradient', 'icon-checkerboard', 'fillGradient', gradient, () => { store.fillMode = gradient ? 'solid' : 'gradient' }),
+      everywhere(),
+    ]
+    if (gradient) list.push(opt('swap', 'icon-swap', 'swapColors', undefined, store.swapColors))
+    return list
   }
   if (tool === 'shade') {
     return [
@@ -4698,8 +4776,11 @@ const toolOptions = computed<ToolOption[]>(() => {
       opt('color', 'icon-auto-fix', 'selectColor', store.selectMode === 'color', () => pickSelectMode('color')),
       opt('invert', 'icon-swap', 'selectInvert', undefined, () => { store.invertSelection(); scheduleDraw() }),
     ]
+    if (store.selectMode === 'color') list.push(everywhere())
     if (store.selectionState.bounds.active) {
       list.push(
+          opt('grow', 'icon-plus', 'selectGrow', undefined, () => { store.resizeSelection(1); scheduleDraw() }),
+          opt('shrink', 'icon-minus', 'selectShrink', undefined, () => { store.resizeSelection(-1); scheduleDraw() }),
           opt('bigger', 'icon-fullscreen', 'scaleUp', undefined, () => editSelection(() => store.scaleSelection(2))),
           opt('smaller', 'icon-fullscreen-exit', 'scaleDown', undefined, () => editSelection(() => store.scaleSelection(0.5))),
       )
@@ -4708,6 +4789,34 @@ const toolOptions = computed<ToolOption[]>(() => {
   }
   return []
 })
+/* The keys and what they do. Most names are the tools' own tooltips, less the
+   shortcut they end in. */
+const showShortcuts = ref(false)
+const shortcuts = computed(() => {
+  const name = (key: string) => t(key).replace(/\s*[(（].*$/, '')
+  const p = (key: string) => name(`c_PXEditor.${key}`)
+  const m = modK.value, s = shiftK.value, alt = isMacUA.value ? '⌥' : 'Alt+'
+  return [
+    {title: p('tools'), rows: [
+      ['B', p('brush')], ['E', name('c_Palette.eraser')], [t('c_PXEditor.kRightButton'), p('kErase')], ['U', p('shapes')], ['L', p('isoLineL')],
+      ['G', name('common.fill')], ['D', p('shade')], ['A', p('artBrush')], ['V', p('move')], ['I', name('c_Palette.eyedropper')],
+      [alt + t('c_PXEditor.kClick'), p('kPick')], [s + t('c_PXEditor.kClick'), p('kLine')], ['X', p('kSwap')], ['1–5, [ ]', name('common.brushSize')],
+    ]},
+    {title: name('common.select'), rows: [
+      ['M', p('selectRect')], ['Q', p('selectLasso')], ['W', p('selectColor')], [s + t('c_PXEditor.kDrag'), p('kAdd')], [alt + t('c_PXEditor.kDrag'), p('kSub')],
+      [m + 'A', p('kAll')], [m + 'I', p('selectInvert')], [m + 'D', p('deselect')], [m + s + 'D', p('kReselect')], ['← ↑ ↓ →', p('kNudge')],
+    ]},
+    {title: p('kEdit'), rows: [
+      [m + 'Z', name('common.undo')], [m + s + 'Z', p('redo')], [m + 'C', p('kCopy')], [m + s + 'C', p('kCopyAll')], [m + 'X', p('kCut')], [m + 'V', p('paste')],
+      [s + 'H', p('flipHorizontally')], [s + 'V', p('flipVertically')], [s + 'O', p('outline')],
+    ]},
+    {title: name('common.canvas'), rows: [
+      ['Space', p('kPan')], [m + '+ / −', `${name('common.zoomIn')} / ${name('common.zoomOut')}`], [m + '0', p('fitAllBoardsInView')], ['Tab', p('hideWindows')],
+      ['Enter', p('kPlay')], [', .', p('kFrames')], ['Home, End', p('kFirstLast')],
+    ]},
+  ]
+})
+
 const dimLabel = computed(() => t('c_PXEditor.dimLayer', {n: editorData.value.layers[store.currentLayerIndex]?.dim ?? 100}))
 
 // Copy / move the active scope (selection, layer or board) into another
@@ -5508,6 +5617,9 @@ watch(
                 <span>{{ panelsHidden ? $t('c_PXEditor.showWindows') : $t('c_PXEditor.hideWindows') }}</span>
                 <span class="text-2xs text-muted settings-chev">Tab</span>
               </button>
+              <button class="file-menu-item" @click="showShortcuts = true">
+                <span class="icon icon-info"/><span>{{ $t('c_PXEditor.shortcuts') }}</span><span class="text-2xs text-muted settings-chev">?</span>
+              </button>
               <button v-if="k3" class="file-menu-item" @click="k3desk?.resetLayout()">
                 <span class="icon icon-window-maximize"/><span>{{ $t('c_PXEditor.resetWindowLayout') }}</span>
               </button>
@@ -5528,7 +5640,7 @@ watch(
                 <span>{{ $t('c_PXEditor.removeReference') }}</span>
               </button>
               <div class="file-menu-sep"/>
-              <button class="file-menu-item" :title="`${$t('c_PXEditor.copiesTheScope', {scope: $t('common.scope_' + store.activeScope)})} (${modK}C)`" @click="onCopy">
+              <button class="file-menu-item" :title="`${$t('c_PXEditor.copiesTheScope', {scope: $t('common.scope_' + store.activeScope)})} (${modK}C)`" @click="onCopy()">
                 <span class="icon icon-content-copy"/>
                 <span>{{ $t('c_PXEditor.copyScope', {scope: $t('common.scope_' + store.activeScope)}) }}</span>
               </button>
@@ -5549,6 +5661,12 @@ watch(
                 </button>
               </template>
               <div class="file-menu-sep"/>
+              <button class="file-menu-item" :title="$t('c_PXEditor.outlineTip')" @click="onOutline">
+                <span class="icon icon-crop-square"/><span>{{ $t('c_PXEditor.outline') }}</span><span class="text-2xs text-muted settings-chev">{{ shiftK }}O</span>
+              </button>
+              <button class="file-menu-item" @click="onCrop">
+                <span class="icon icon-crop"/><span>{{ $t(store.activeScope === 'selection' ? 'c_PXEditor.cropToSelection' : 'c_PXEditor.cropToArt') }}</span>
+              </button>
               <button class="file-menu-item" @click="blockedByLock() || store.clearCurrentLayer()">
                 <span class="icon icon-broom"/>
                 <span>{{ $t('c_PXEditor.clearCurrentLayer') }}</span>
@@ -6204,6 +6322,15 @@ watch(
                   @input="onDockColor"
               >
             </label>
+            <button
+                v-if="store.secondColorIndex >= 0"
+                type="button"
+                class="k3-colour-second"
+                :style="{background: editorData.colors[store.secondColorIndex]}"
+                :title="$t('c_PXEditor.swapColors')"
+                :aria-label="$t('c_PXEditor.swapColors')"
+                @click="store.swapColors()"
+            />
             <span class="k3-colour-meta">
               <span>{{ store.currentTool === 'eraser' ? $t('common.tool_eraser') : chipColor }}</span>
               <span class="k3-colour-sub">{{ $t('common.nColors', {count: editorData.colors.length}) }} · #{{ store.currentColorIndex + 1 }}</span>
@@ -6790,6 +6917,17 @@ watch(
         @exported="afterExport"
         @close="showPngModal = false"
     />
+
+    <UiModal v-if="showShortcuts" width="800px" :title="$t('c_PXEditor.shortcuts')" @close="showShortcuts = false">
+      <div class="key-list">
+        <section v-for="g in shortcuts" :key="g.title">
+          <h4>{{ g.title }}</h4>
+          <dl>
+            <div v-for="[keys, label] in g.rows" :key="keys"><dt>{{ label }}</dt><dd>{{ keys }}</dd></div>
+          </dl>
+        </section>
+      </div>
+    </UiModal>
 
     <UiModal v-if="showImportModal" class="png-modal" :title="$t('c_PXEditor.importNFiles', {count: importPicked.length}, importPicked.length)" @close="showImportModal = false">
       <template #sub><p class="publish-sub" v-html="$t('c_PXEditor.chooseHowToReadThePixels')"/></template>

@@ -125,6 +125,40 @@ export function colorCells(pixels: Pixels, start: Pt, width: number, height: num
     return out
 }
 
+/** One cell more (`by` 1) or less (-1) all round. */
+export function growCells(cells: Set<string>, by: 1 | -1): Set<string> {
+    const out = new Set(by > 0 ? cells : [])
+    cells.forEach(key => {
+        const {x, y} = keyPt(key)
+        const near = [`${x + 1}_${y}`, `${x - 1}_${y}`, `${x}_${y + 1}`, `${x}_${y - 1}`]
+        if (by > 0) near.forEach(k => out.add(k))
+        else if (near.every(k => cells.has(k))) out.add(key)
+    })
+    return out
+}
+
+/** The empty cells right beside `from`, corners left out. */
+export function outlineCells(pixels: Pixels, from: string[], width: number, height: number): Set<string> {
+    const out = new Set<string>()
+    for (const key of from) {
+        const {x, y} = keyPt(key)
+        for (const [nx, ny] of [[x + 1, y], [x - 1, y], [x, y + 1], [x, y - 1]] as const) {
+            if (nx >= 0 && ny >= 0 && nx < width && ny < height && (pixels[`${nx}_${ny}`] ?? -1) < 0) out.add(`${nx}_${ny}`)
+        }
+    }
+    return out
+}
+
+const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5]
+/** Whether a gradient from `a` to `b` has gone over to its second colour at
+ *  (x, y): two colours mixed by an ordered 4x4 pattern, so no new ones. */
+export function ditherPast(a: Pt, b: Pt, x: number, y: number): boolean {
+    const dx = b.x - a.x, dy = b.y - a.y, len = dx * dx + dy * dy
+    if (!len) return false
+    const t = ((x - a.x) * dx + (y - a.y) * dy) / len
+    return t > (BAYER[(y & 3) * 4 + (x & 3)]! + 0.5) / 16
+}
+
 export type Box = { x: number; y: number; w: number; h: number }
 export type Remap = { box: Box; map: <T>(cells: Map<string, T>) => Map<string, T> }
 

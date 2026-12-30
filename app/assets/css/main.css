@@ -5519,3 +5519,42 @@ html.windows-app .main-wrapper.dash {
         app-region: no-drag;
     }
 }
+
+/* The editor's list of keyboard shortcuts. */
+.key-list {
+    columns: 2;
+    column-gap: var(--space-6);
+}
+
+.key-list section {
+    break-inside: avoid;
+    margin-bottom: var(--space-4);
+}
+
+.key-list h4 {
+    margin: 0 0 var(--space-1);
+    font-size: var(--text-base);
+}
+
+.key-list dl {
+    margin: 0;
+}
+
+.key-list dl > div {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--space-3);
+    font-size: var(--text-sm);
+}
+
+.key-list dd {
+    margin: 0;
+    white-space: nowrap;
+    color: var(--muted);
+}
+
+@media (max-width: 640px) {
+    .key-list {
+        columns: 1;
+    }
+}

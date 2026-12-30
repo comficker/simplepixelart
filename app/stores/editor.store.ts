@@ -14,6 +14,9 @@ import {loadWorkspaceFull, saveWorkspaceFull, clearWorkspaceFull} from "~/helper
 import {autoErase, autoPaint, autoReflow, cellOf, gridOf, originOf, type AutoLayer, type BrushGrid, type BrushSet} from "~/helper/tileBrush";
 import {
     colorCells, flipBox, type Pt, type Remap, scaleBox, shadeStep, type ShapeKind, turnBox,
+    ditherPast,
+    growCells,
+    outlineCells,
 } from "~/helper/drawTools";
 import {type AseSprite, isAsepriteFile, readAseprite} from "~/helper/aseprite";
 import {toast} from "vue-sonner";
@@ -552,6 +555,31 @@ export const useEditor = defineStore('editor', () => {
 
     const currentColorIndex = ref(0);
     const pickedColorIndex = ref<number | null>(null);
+    /* The second colour is the one in hand before this one: X swaps them and
+       a gradient runs from one to the other. Kept as a hex, which outlives a
+       palette that is reordered. The eraser is no colour: coming back from it
+       leaves the pair as it was. */
+    const heldColor = ref('')
+    const secondHex = ref('')
+    watch(currentColorIndex, (now, was) => {
+        const colors = editorData.value.colors
+        const before = was >= 0 ? colors[was] : heldColor.value
+        if (now < 0) heldColor.value = before ?? ''
+        else if (before && before !== colors[now]) secondHex.value = before
+    }, {flush: 'sync'})
+    // An undo or another board can leave a shorter palette: painting on with a
+    // colour it doesn't have left pixels nobody could see.
+    watch(() => editorData.value.colors.length, n => {
+        if (currentColorIndex.value >= n) currentColorIndex.value = n - 1
+    }, {flush: 'sync'})
+    const secondColorIndex = computed(() => {
+        const colors = editorData.value.colors, now = currentColorIndex.value
+        const i = colors.indexOf(now < 0 ? heldColor.value : secondHex.value)
+        return i >= 0 && i !== now ? i : colors.findIndex((_, n) => n !== now)
+    })
+    function swapColors() {
+        if (secondColorIndex.value >= 0) useColor(secondColorIndex.value)
+    }
     const currentLayerIndex = ref(0);
     const drawTurn = ref(0)
     // Bumped when a board is added and made active. The camera lives in the
@@ -826,6 +854,21 @@ export const useEditor = defineStore('editor', () => {
         saveState()
     }
 
+    /** Turns the order of the frames round: the picked tag's, or all. */
+    function reverseFrames() {
+        const anim = editorData.value.meta?.animation
+        if (!anim?.frames) return
+        const from = activeTag.value?.from ?? 0, to = activeTag.value?.to ?? anim.frames.length - 1
+        if (to <= from) return
+        anim.frames.splice(from, to - from + 1, ...anim.frames.slice(from, to + 1).reverse())
+        const now = currentFrameIndex.value
+        if (now >= from && now <= to) currentFrameIndex.value = from + to - now
+        linkActiveFrame()
+        markFullRedraw()
+        drawTurn.value++
+        saveState()
+    }
+
     function setFrameDuration(i: number, ms: number) {
         const anim = editorData.value.meta?.animation
         const f = anim?.frames?.[i]
@@ -969,6 +1012,43 @@ export const useEditor = defineStore('editor', () => {
         }
     }
 
+    function selectionCells(): Set<string> {
+        const {active, mask, minX, minY, maxX, maxY} = selectionState.value.bounds
+        const {width, height} = editorData.value
+        const out = new Set<string>()
+        // What was dragged or scaled off the canvas is no part of it.
+        if (active) for (let y = Math.max(0, minY); y <= Math.min(height - 1, maxY); y++) for (let x = Math.max(0, minX); x <= Math.min(width - 1, maxX); x++) {
+            if (!mask || mask.has(`${x - minX}_${y - minY}`)) out.add(`${x}_${y}`)
+        }
+        return out
+    }
+
+    /** Selects `cells`, or adds them to the selection or takes them out. */
+    function combineSelection(cells: Set<string>, how: '' | 'add' | 'sub') {
+        if (!how) return selectCells(cells)
+        const all = selectionCells()
+        cells.forEach(key => { how === 'add' ? all.add(key) : all.delete(key) })
+        selectCells(all)
+    }
+
+    const resizeSelection = (by: 1 | -1) => {
+        if (selectionState.value.bounds.active) selectCells(growCells(selectionCells(), by))
+    }
+
+    /** The outline goes, its place is kept for `reselect`. */
+    function deselect() {
+        selectionState.value.bounds.active = false
+        selectionState.value.selecting = false
+    }
+    function reselect() {
+        const b = selectionState.value.bounds
+        if (b.active || !(b.maxX || b.maxY || b.mask)) return
+        b.active = true
+        nothingSelected.value = false
+        layerActive.value = true
+        selectCells(selectionCells())
+    }
+
     function selectAll() {
         const {width, height} = editorData.value
         nothingSelected.value = false
@@ -988,11 +1068,16 @@ export const useEditor = defineStore('editor', () => {
     }
 
     /** Everything of the colour at `p` on the current layer: the patch it is
-     *  in, or `everywhere` on the canvas. */
-    function selectColorAt(p: Pt, everywhere: boolean) {
+     *  in, or with `colorEverywhere` all of it on the canvas. */
+    function selectColorAt(p: Pt, how: '' | 'add' | 'sub' = '') {
         const {width, height, layers} = editorData.value
-        selectCells(colorCells(layers[currentLayerIndex.value]!.pixels, p, width, height, !everywhere))
+        combineSelection(colorCells(layers[currentLayerIndex.value]!.pixels, p, width, height, !colorEverywhere.value), how)
     }
+
+    // Fill and select by colour: the patch that touches the click, or every
+    // pixel of the colour.
+    const colorEverywhere = ref(false)
+    const fillMode = ref<'solid' | 'gradient'>('solid')
 
     const layerLocked = computed(() => !!editorData.value.layers[currentLayerIndex.value]?.locked)
 
@@ -2300,8 +2385,8 @@ export const useEditor = defineStore('editor', () => {
        there (cell number -> colour). Each move touches only the cells that
        left or joined it: a big filled shape is tens of thousands. */
     const shapeOver = new Map<number, number>()
+    const shapeDrawn = new Map<number, number>()
     let shapeLayer: Layer | null = null
-    let shapeInk = -1
     function putShapeCell(cell: number, color: number) {
         const w = editorData.value.width
         const x = cell % w, y = (cell - x) / w, key = `${x}_${y}`
@@ -2312,40 +2397,60 @@ export const useEditor = defineStore('editor', () => {
     function undrawShape() {
         if (shapeLayer) shapeOver.forEach((color, cell) => putShapeCell(cell, color))
         shapeOver.clear()
+        shapeDrawn.clear()
     }
-    function drawShape(points: Pt[], size: number) {
+    function showShape(next: Map<number, number>) {
         const layer = toRaw(editorData.value.layers[currentLayerIndex.value]!)
-        const ink = inkIndex()
-        if (layer !== shapeLayer || ink !== shapeInk || layerLocked.value) undrawShape()
+        if (layer !== shapeLayer || layerLocked.value) undrawShape()
         shapeLayer = layer
-        shapeInk = ink
         if (layerLocked.value) return
         layerActive.value = true
         const w = editorData.value.width
-        const next = new Set<number>()
-        eachInk(points, size, (x, y) => next.add(y * w + x))
         shapeOver.forEach((color, cell) => {
             if (next.has(cell)) return
             putShapeCell(cell, color)
             shapeOver.delete(cell)
+            shapeDrawn.delete(cell)
         })
-        next.forEach(cell => {
-            if (shapeOver.has(cell)) return
+        next.forEach((color, cell) => {
+            if (shapeDrawn.get(cell) === color) return
             const x = cell % w
-            shapeOver.set(cell, layer.pixels[`${x}_${(cell - x) / w}`] ?? -1)
-            putShapeCell(cell, ink)
+            if (!shapeOver.has(cell)) shapeOver.set(cell, layer.pixels[`${x}_${(cell - x) / w}`] ?? -1)
+            shapeDrawn.set(cell, color)
+            putShapeCell(cell, color)
         })
         drawTurn.value++
+    }
+    function drawShape(points: Pt[], size: number) {
+        const ink = inkIndex(), w = editorData.value.width
+        const next = new Map<number, number>()
+        eachInk(points, size, (x, y) => next.set(y * w + x, ink))
+        showShape(next)
+    }
+
+    /* A gradient fills the selection, or without one what a plain fill from
+       the same cell would: worked out once, before it paints over it. */
+    let gradientArea: Pt[] = []
+    function beginGradient(p: Pt) {
+        const {width, height, layers} = editorData.value
+        const cells = selectionState.value.bounds.active ? selectionCells()
+            : colorCells(layers[currentLayerIndex.value]!.pixels, p, width, height, !colorEverywhere.value)
+        gradientArea = [...cells].map(key2Point).filter(c => c.x >= 0 && c.y >= 0 && c.x < width && c.y < height)
+    }
+    function drawGradient(a: Pt, b: Pt) {
+        const first = currentColorIndex.value, second = secondColorIndex.value, w = editorData.value.width
+        showShape(new Map(gradientArea.map(({x, y}) => [y * w + x, ditherPast(a, b, x, y) ? second : first])))
     }
     /** The shape stays: on every frame too, when that mode is on. */
     function endShape() {
         const w = editorData.value.width
-        if (allFrames.value) for (const cell of shapeOver.keys()) setPixelByIndex(cell % w, Math.floor(cell / w), shapeInk)
+        if (allFrames.value) shapeDrawn.forEach((color, cell) => setPixelByIndex(cell % w, Math.floor(cell / w), color))
         dropShape()
     }
     /** The layer was put back by other means (a pinch): forget the shape. */
     function dropShape() {
         shapeOver.clear()
+        shapeDrawn.clear()
         shapeLayer = null
     }
 
@@ -2355,6 +2460,13 @@ export const useEditor = defineStore('editor', () => {
         const W = editorData.value.width;
         const H = editorData.value.height;
         const pixels = editorData.value.layers[currentLayerIndex.value]!.pixels;
+        if (colorEverywhere.value) {
+            for (let cy = 0; cy < H; cy++) for (let cx = 0; cx < W; cx++) {
+                if ((pixels[`${cx}_${cy}`] ?? -1) === rootColorIndex && checkKeyInSelection(`${cx}_${cy}`)) setPixelByIndex(cx, cy, target);
+            }
+            drawTurn.value++;
+            return;
+        }
         const stack: Array<[number, number]> = [[x, y]];
         while (stack.length) {
             const next = stack.pop()!;
@@ -2728,11 +2840,11 @@ export const useEditor = defineStore('editor', () => {
 
     /* The active scope's pixels as board-space hex: the selected area or the
        current layer, or every layer flattened top-down for the board. */
-    function scopeHexPixels(): { [key: string]: string } {
+    function scopeHexPixels(merged = false): { [key: string]: string } {
         const scope = activeScope.value
         const colors = editorData.value.colors
         const out: { [key: string]: string } = {}
-        if (scope === 'selection' || scope === 'layer') {
+        if (!merged && (scope === 'selection' || scope === 'layer')) {
             const layer = editorData.value.layers[currentLayerIndex.value]!
             const lx = layer.x || 0, ly = layer.y || 0
             for (const key of Object.keys(layer.pixels)) {
@@ -2749,7 +2861,7 @@ export const useEditor = defineStore('editor', () => {
                 for (const key of Object.keys(layer.pixels)) {
                     const {x, y} = key2Point(key)
                     const ak = `${x + lx}_${y + ly}`
-                    if (ak in out) continue
+                    if (ak in out || (merged && (layer.hidden || !checkKeyInSelection(ak)))) continue
                     const hex = colors[layer.pixels[key]!]
                     if (hex) out[ak] = hex
                 }
@@ -2758,9 +2870,10 @@ export const useEditor = defineStore('editor', () => {
         return out
     }
 
-    function copyActiveScope(): 'selection' | 'layer' | 'board' | null {
+    /** `merged`: what all the layers show there, not the current one alone. */
+    function copyActiveScope(merged = false): 'selection' | 'layer' | 'board' | null {
         const scope = activeScope.value
-        const out = scopeHexPixels()
+        const out = scopeHexPixels(merged)
         if (!Object.keys(out).length) return null
         clipboard.value = {
             kind: scope,
@@ -2900,6 +3013,48 @@ export const useEditor = defineStore('editor', () => {
             setPixelByIndex(x, y, ci)
         })
         return edge.size
+    }
+
+    /** A line of the current colour round what the layer (or the selection on
+     *  it) shows; on every frame when that mode is on. */
+    function outlineLayer(): boolean {
+        const ink = currentColorIndex.value >= 0 ? currentColorIndex.value : secondColorIndex.value
+        if (layerLocked.value || ink < 0) return false
+        const {width, height} = editorData.value
+        let drawn = 0
+        const outline = (layer: Layer) => {
+            const from = Object.keys(layer.pixels).filter(key => layer.pixels[key]! >= 0 && checkKeyInSelection(key))
+            const edge = outlineCells(layer.pixels, from, width, height)
+            edge.forEach(key => { layer.pixels[key] = ink })
+            drawn += edge.size
+        }
+        if (allFrames.value) onEveryFrame(currentLayerIndex.value, outline)
+        else outline(editorData.value.layers[currentLayerIndex.value]!)
+        if (drawn) saveState()
+        return drawn > 0
+    }
+
+    /** The canvas cut down to the selection, or to what is drawn on it. */
+    function crop(): boolean {
+        const {width, height} = editorData.value
+        let {minX, minY, maxX, maxY} = selectionState.value.bounds
+        if (!selectionState.value.bounds.active) {
+            minX = minY = Infinity
+            maxX = maxY = -1
+            forEachLayer(layer => Object.keys(layer.pixels).forEach(key => {
+                if (layer.pixels[key]! < 0) return
+                const p = key2Point(key), x = p.x + layer.x, y = p.y + layer.y
+                if (x < 0 || y < 0 || x >= width || y >= height) return
+                minX = Math.min(minX, x); maxX = Math.max(maxX, x)
+                minY = Math.min(minY, y); maxY = Math.max(maxY, y)
+            }))
+        }
+        minX = Math.max(0, minX); minY = Math.max(0, minY)
+        maxX = Math.min(width - 1, maxX); maxY = Math.min(height - 1, maxY)
+        if (maxX < minX || maxY < minY || (maxX - minX + 1 === width && maxY - minY + 1 === height)) return false
+        selectionState.value.bounds = {minX: 0, minY: 0, maxX: 0, maxY: 0, active: false}
+        resize({width: maxX - minX + 1, height: maxY - minY + 1, shift: {x: -minX, y: -minY}})
+        return true
     }
 
     function flipCanvas(axis: 'h' | 'v'): number {
@@ -3117,6 +3272,9 @@ export const useEditor = defineStore('editor', () => {
     const scaleSelection = (factor: number) => {
         if (!selectionState.value.bounds.active) return
         const {width, height} = editorData.value
+        // Doubled without end it froze the page.
+        const b = selectionState.value.bounds
+        if ((b.maxX - b.minX + 1) * factor > width * 2 || (b.maxY - b.minY + 1) * factor > height * 2) return
         remapPixels(box => scaleBox(box, factor, width, height))
     }
 
@@ -3253,9 +3411,9 @@ export const useEditor = defineStore('editor', () => {
 
     /** `anchor` is the part of the art that stays put: 0 left / top, 1 middle,
      *  2 right / bottom. The canvas grows or shrinks on the other sides. */
-    function resize({width, height, anchor = {x: 0, y: 0}}: { width: number; height: number; anchor?: Pt }): void {
-        const dx = Math.floor((width - editorData.value.width) * anchor.x / 2)
-        const dy = Math.floor((height - editorData.value.height) * anchor.y / 2)
+    function resize({width, height, anchor = {x: 0, y: 0}, shift}: { width: number; height: number; anchor?: Pt; shift?: Pt }): void {
+        const dx = shift ? shift.x : Math.floor((width - editorData.value.width) * anchor.x / 2)
+        const dy = shift ? shift.y : Math.floor((height - editorData.value.height) * anchor.y / 2)
         if (dx || dy) {
             forEachLayer(layer => translateLayer(layer, dx, dy))
             const guides: any = editorData.value.meta?.guides
@@ -3272,9 +3430,6 @@ export const useEditor = defineStore('editor', () => {
             if (b.minX > width - 1 || b.minY > height - 1 || b.maxX < 0 || b.maxY < 0) {
                 b.active = false
                 selectionState.value.selecting = false
-        // Doubled without end it froze the page.
-        const b = selectionState.value.bounds
-        if ((b.maxX - b.minX + 1) * factor > width * 2 || (b.maxY - b.minY + 1) * factor > height * 2) return
             } else {
                 b.maxX = Math.min(b.maxX, width - 1)
                 b.maxY = Math.min(b.maxY, height - 1)
@@ -3443,6 +3598,19 @@ export const useEditor = defineStore('editor', () => {
         selectAll,
         invertSelection,
         selectColorAt,
+        combineSelection,
+        resizeSelection,
+        deselect,
+        reselect,
+        colorEverywhere,
+        fillMode,
+        beginGradient,
+        drawGradient,
+        outlineLayer,
+        crop,
+        reverseFrames,
+        secondColorIndex,
+        swapColors,
         selectMode,
         rotateSelection,
         scaleSelection,

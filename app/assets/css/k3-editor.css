@@ -686,6 +686,19 @@ html:not(.editor-fullscreen) .k3-skin .editor > .editor-toolbar {
     background: repeating-conic-gradient(#E3DDD0 0 25%, #F2EEE4 0 50%) 0 0 / 8px 8px;
 }
 
+/* The second colour, half behind the one in hand. */
+.k3-skin .k3-colour-second {
+    width: 20px;
+    height: 20px;
+    min-width: 20px;
+    min-height: 20px;
+    align-self: flex-end;
+    padding: 0;
+    border: 0;
+    cursor: pointer;
+    box-shadow: inset 0 0 0 2px var(--k3-ink);
+}
+
 .k3-skin .k3-colour-meta {
     display: flex;
     flex-direction: column;
@@ -1413,19 +1426,6 @@ html.k3-editor .dropdown .drop-item {
     -webkit-font-smoothing: none;
 }
 
-html:is(:lang(ja), :lang(ko), :lang(zh), :lang(ru)) :is(.k3-skin .k3-desk, .k3-skin .k3-mdock),
-html.k3-editor:is(:lang(ja), :lang(ko), :lang(zh), :lang(ru)) :is(.ui-modal, .board-menu, .dropdown-menu) {
-    --font-body: "Manrope", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-    --text-2xs: 0.6875rem;
-    --text-xs: 0.8125rem;
-    --text-sm: 0.875rem;
-    --text-base: 1rem;
-    -webkit-font-smoothing: auto;
-}
-
-html:is(:lang(ja), :lang(ko), :lang(zh), :lang(ru)) .k3-skin :is(.k3-head .publish-toolbar-btn, .k3-head .fit-label, .k3-head .zoom-readout, .k3-desk .widget > .widget-head) {
-    font-family: "Manrope", ui-sans-serif, system-ui, sans-serif;
-    font-size: 0.75rem;
 /* Menus are read, not glanced at: a step up from the windows. 22 is twice
    the pixel face's own grid, so its strokes come out even too. */
 html.k3-editor :is(.dropdown-menu, .board-menu, .key-list) {
@@ -1459,6 +1459,27 @@ html.k3-editor .dropdown-menu .resize-input {
     font-size: 22px;
 }
 
+html:is(:lang(ja), :lang(ko), :lang(zh), :lang(ru)) :is(.k3-skin .k3-desk, .k3-skin .k3-mdock),
+html.k3-editor:is(:lang(ja), :lang(ko), :lang(zh), :lang(ru)) :is(.ui-modal, .board-menu, .dropdown-menu) {
+    --font-body: "Manrope", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    --text-2xs: 0.6875rem;
+    --text-xs: 0.8125rem;
+    --text-sm: 0.875rem;
+    --text-base: 1rem;
+    -webkit-font-smoothing: auto;
+}
+
+html.k3-editor:is(:lang(ja), :lang(ko), :lang(zh), :lang(ru)) :is(.board-menu, .dropdown-menu, .key-list) {
+    --text-2xs: 0.8125rem;
+    --text-xs: 0.9375rem;
+    --text-sm: 1rem;
+    --text-base: 1rem;
+    line-height: 1.3;
+}
+
+html:is(:lang(ja), :lang(ko), :lang(zh), :lang(ru)) .k3-skin :is(.k3-head .publish-toolbar-btn, .k3-head .fit-label, .k3-head .zoom-readout, .k3-desk .widget > .widget-head) {
+    font-family: "Manrope", ui-sans-serif, system-ui, sans-serif;
+    font-size: 0.75rem;
     font-weight: 700;
     text-transform: none;
     -webkit-font-smoothing: auto;
@@ -1469,14 +1490,6 @@ html.k3-editor .dropdown-menu .resize-input {
    speak its pixel face; the desk gives the art more room. */
 
 /* Secondary text: 4.7:1 on the cream, 5.3:1 on the paper (was 3.2:1). */
-html.k3-editor:is(:lang(ja), :lang(ko), :lang(zh), :lang(ru)) :is(.board-menu, .dropdown-menu, .key-list) {
-    --text-2xs: 0.8125rem;
-    --text-xs: 0.9375rem;
-    --text-sm: 1rem;
-    --text-base: 1rem;
-    line-height: 1.3;
-}
-
 html.windows-app :is(.k3-skin .k3-desk, .ui-modal, .board-menu, .dropdown-menu) {
     --k3-muted: #6A6152;
 }
