@@ -222,7 +222,9 @@
     "hard_other": "其他",
     "sendFailed": "反馈发送失败，请稍后再试。",
     "promptHint": "想让我们帮你画吗？生成器可以把文字描述变成像素画。",
-    "openGenerator": "用生成器创建"
+    "openGenerator": "用生成器创建",
+    "promptHintOff": "想让我们帮你画吗？生成器目前已关闭。可以把图片转成像素画，或从现成的作品开始。",
+    "openArts": "浏览现成作品"
   },
   "c_FooterBar": {
     "contact": "联系我们",

@@ -1,7 +1,9 @@
 /* AdSense's anchor ad is a fixed bar at the top or the bottom of the screen,
    above everything else on the page. The bar is never touched.
 
-   Bottom: it lies over the page, which keeps its full height.
+   Bottom: it lies over the page, which keeps its full height. How much it
+   covers goes in --ad-bottom (with .ad-bottom on <html>) and useAdBottom(),
+   for the dialogs and the editor's own windows and dock to keep clear of it.
 
    Top: the bar covered the editor's toolbar and dialogs. How far down it
    reaches (with its collapse tab, which hangs below the frame) goes in
@@ -15,6 +17,7 @@ export default defineNuxtPlugin(() => {
     const root = document.documentElement
     const bars = new Set<HTMLElement>()
     const ro = new ResizeObserver(() => update())
+    const adBottom = useAdBottom()
     let topShown = 0
     let timers: ReturnType<typeof setTimeout>[] = []
 
@@ -33,13 +36,22 @@ export default defineNuxtPlugin(() => {
 
     function measure() {
         let above = 0
+        let below = 0
         for (const bar of bars) {
             if (!bar.isConnected || getComputedStyle(bar).display === 'none') continue
             const {top, bottom} = reach(bar)
             if (bottom <= 0 || top >= innerHeight) continue
             // A collapsed top bar still shows its tab, over the page's corner.
             if ((top + bottom) / 2 < innerHeight / 2) above = Math.max(above, Math.ceil(bottom))
+            // The frame, not the collapse tab over its middle.
+            else if (bar.getAttribute('data-anchor-status') === 'displayed') {
+                below = Math.max(below, Math.ceil(innerHeight - Math.max(top, bar.getBoundingClientRect().top)))
+            }
         }
+        adBottom.value = below
+        if (below > 0) root.style.setProperty('--ad-bottom', `${below}px`)
+        else root.style.removeProperty('--ad-bottom')
+        root.classList.toggle('ad-bottom', below > 0)
         if (above > 0) root.style.setProperty('--ad-top', `${above}px`)
         else root.style.removeProperty('--ad-top')
         root.classList.toggle('ad-top', above > 0)

@@ -233,7 +233,9 @@
     "hard_other": "Something else",
     "sendFailed": "Couldn't send your feedback. Try again in a moment.",
     "promptHint": "Want it drawn for you? The Generator turns a description into pixel art.",
-    "openGenerator": "Create it with the Generator"
+    "openGenerator": "Create it with the Generator",
+    "promptHintOff": "Want it drawn for you? The Generator is off for now. Turn a picture into pixel art, or start from a ready-made piece.",
+    "openArts": "Browse ready-made art"
   },
   "c_FooterBar": {
     "contact": "Contact",

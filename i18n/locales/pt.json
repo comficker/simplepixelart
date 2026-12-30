@@ -222,7 +222,9 @@
     "hard_other": "Outra coisa",
     "sendFailed": "Não foi possível enviar seu feedback. Tente de novo em instantes.",
     "promptHint": "Quer que desenhemos para você? O Gerador transforma uma descrição em pixel art.",
-    "openGenerator": "Criar com o Gerador"
+    "openGenerator": "Criar com o Gerador",
+    "promptHintOff": "Quer que desenhemos para você? O Gerador está desligado por enquanto. Transforme uma imagem em pixel art ou comece por um desenho pronto.",
+    "openArts": "Ver desenhos prontos"
   },
   "c_FooterBar": {
     "contact": "Contato",

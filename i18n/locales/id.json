@@ -233,7 +233,9 @@
     "hard_other": "Lainnya",
     "sendFailed": "Tidak bisa mengirim masukanmu. Coba lagi sebentar lagi.",
     "promptHint": "Ingin digambarkan? Generator mengubah deskripsi menjadi pixel art.",
-    "openGenerator": "Buat dengan Generator"
+    "openGenerator": "Buat dengan Generator",
+    "promptHintOff": "Ingin digambarkan? Generator sedang dimatikan. Ubah gambar menjadi pixel art, atau mulai dari karya yang sudah jadi.",
+    "openArts": "Lihat karya jadi"
   },
   "c_FooterBar": {
     "contact": "Kontak",

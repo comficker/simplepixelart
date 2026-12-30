@@ -29,6 +29,14 @@ const sent = ref(false)
 // Generator with the note as its prompt.
 const FEEDBACK_WORDS = /\b(can'?t|cannot|could ?n'?t|bug|error|crash|fix|how|why|love|like|great|good|bad|hard|easy|app|site|website|tool|button|save|export|eraser|undo|layers?|thanks?)\b|no puedo|não consigo|nao consigo|не могу|не работает|无法|不能|怎么|为什么|找不到|colou?rs?|palette|cores|colores|цвет|できない|どこ|色が|少な|難し|使いにく|颜色|难用|好用|喜欢|안 ?돼|어떻게|색이/i
 const sentPrompt = ref('')
+// The Generator can be switched off on the server; then the thanks offers what
+// works today instead of a page that says it is offline.
+const generatorOn = ref(false)
+async function checkGenerator() {
+  try {
+    generatorOn.value = !!(await useNativeFetch<any>('/coloring/economy/')).ai_image_enabled
+  } catch { generatorOn.value = false }
+}
 function looksLikePrompt(note: string, rated: boolean) {
   const words = note.split(/\s+/).filter(Boolean).length
   return note.length >= 3 && note.length <= 300 && !/[?？]/.test(note) && !FEEDBACK_WORDS.test(note) && words <= (rated ? 6 : 40)
@@ -37,6 +45,10 @@ function openGenerator() {
   track('generator_open', {placement: 'feedback'})
   open.value = false
   navigateTo(localePath({path: '/generator', query: {prompt: sentPrompt.value, from: 'feedback'}}))
+}
+function goInstead(path: '/converter' | '/arts') {
+  open.value = false
+  navigateTo(localePath(path))
 }
 
 watch(open, (v) => {
@@ -70,9 +82,11 @@ async function send() {
       rating: rating.value || 'none', has_text: !!text.value.trim(), trigger: trigger.value,
       ...(rating.value === 'hard' && hardArea.value ? {hard_area: hardArea.value} : {}),
     })
-    sent.value = true
     const note = text.value.trim()
-    if (looksLikePrompt(note, !!rating.value)) sentPrompt.value = note
+    const prompt = looksLikePrompt(note, !!rating.value)
+    if (prompt) await checkGenerator()
+    sent.value = true
+    if (prompt) sentPrompt.value = note
     else setTimeout(() => { open.value = false }, 1600)
   } catch (e) {
     track('feedback_failed', {reason: failReason(e)})
@@ -92,8 +106,14 @@ async function send() {
     <template v-if="sent">
       <p class="publish-sub">{{ $t('c_Feedback.thanks') }}</p>
       <template v-if="sentPrompt">
-        <p class="publish-sub">{{ $t('c_Feedback.promptHint') }}</p>
-        <div class="publish-actions">
+        <p class="publish-sub">{{ generatorOn ? $t('c_Feedback.promptHint') : $t('c_Feedback.promptHintOff') }}</p>
+        <div v-if="!generatorOn" class="publish-actions stacked">
+          <button class="btn block" @click="goInstead('/arts')">{{ $t('c_Feedback.openArts') }}</button>
+          <button class="btn primary block" @click="goInstead('/converter')">
+            <span class="icon icon-image" aria-hidden="true"/>{{ $t('nav.converter') }}
+          </button>
+        </div>
+        <div v-else class="publish-actions">
           <button class="btn block" @click="open = false">{{ $t('common.close') }}</button>
           <button class="btn primary block" @click="openGenerator">
             <span class="icon icon-auto-fix" aria-hidden="true"/>{{ $t('c_Feedback.openGenerator') }}

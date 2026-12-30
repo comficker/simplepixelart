@@ -1551,14 +1551,21 @@ function toggleSelect() {
   }
 }
 
+/** Height of the title band drawn over a board (drawK3BoardChrome), less the fit's margin. */
+const K3_BAND = 24;
 /** The part of the stage the K3 windows leave free, in stage px: of the
  *  rectangles bounded by the stage and window edges that no window overlaps,
  *  the one that shows `w` x `h` world px the largest. The whole stage when
- *  the windows are off, or when what they leave is under half its size. */
+ *  the windows are off, or when what they leave is under a third of it. A
+ *  bottom anchor ad and the art's own title band count as taken. */
 function freeView(w: number, h: number): {x: number, y: number, w: number, h: number} {
   const all = {x: 0, y: 0, w: stageW.value, h: stageH.value};
   const stage = canvas.value?.getBoundingClientRect();
   if (!props.k3 || !deskEl.value || !stage) return all;
+  // The dock slides up over the desk by the ad's height (k3-editor.css).
+  const covered = docked() ? adBottom.value : deskCovered();
+  all.y = K3_BAND;
+  all.h = Math.max(1, all.h - K3_BAND - covered);
   const G = 8;
   const wins = Array.from(deskEl.value.querySelectorAll<HTMLElement>('.k3-win'))
       .map(el => el.getBoundingClientRect())
@@ -1571,7 +1578,7 @@ function freeView(w: number, h: number): {x: number, y: number, w: number, h: nu
   const edges = (lo: number, hi: number, k: 'l' | 't', k2: 'r' | 'b') => [...new Set([lo, hi,
     ...wins.flatMap(r => [r[k], r[k2]]).filter(v => v > lo && v < hi)])].sort((a, b) => a - b);
   const xs = edges(0, all.w, 'l', 'r');
-  const ys = edges(0, all.h, 't', 'b');
+  const ys = edges(all.y, all.y + all.h, 't', 'b');
   let best = all, bestZ = 0;
   for (let i = 0; i < xs.length; i++) for (let j = i + 1; j < xs.length; j++) {
     const x0 = xs[i]!, x1 = xs[j]!;
@@ -1585,7 +1592,7 @@ function freeView(w: number, h: number): {x: number, y: number, w: number, h: nu
       best = {x: x0, y: y0, w: x1 - x0, h: y1 - y0};
     }
   }
-  return best.w * best.h * 2 < all.w * all.h ? all : best;
+  return best.w * best.h * 3 < all.w * all.h ? all : best;
 }
 
 /** Zoom and pan so the world box sits centred in the free part of the stage. */
@@ -1767,41 +1774,53 @@ const deskEl = ref<HTMLElement | null>(null);
 // SSR teleport to #k3-head would hydrate against nothing.
 const k3Mounted = ref(false);
 onMounted(() => { k3Mounted.value = true });
-// Default K3 layout. Wide desks (>= 840px, the app's tablet break) open every
-// window: tools top-left, preview / tileset / layers stacked down the right,
-// colours and the timeline along the bottom. Narrow desks open tools and
-// colours only; the rest start as chips in a row along the bottom.
+// Phones and tablets draw with the dock under the desk (.k3-mdock) instead of
+// the Tools and Colours windows. Same test as the dock's rules in k3-editor.css.
+const DOCK_MQ = '(max-width: 767px), (pointer: coarse)'
+const docked = () => typeof window !== 'undefined' && window.matchMedia(DOCK_MQ).matches
+// What a bottom anchor ad covers of the desk (plugins/ad-anchor.client.ts).
+// The ad and the page stay as they are; only the windows keep clear of it.
+const adBottom = useAdBottom()
+function deskCovered() {
+  const r = deskEl.value?.getBoundingClientRect()
+  return r && adBottom.value ? Math.max(0, r.bottom - (window.innerHeight - adBottom.value)) : 0
+}
+// Default K3 layout. Colours sit at the top right with every swatch showing,
+// where neither another window nor an anchor ad reaches them. Wide desks
+// (>= 840px, the app's tablet break) also open tools top-left and layers /
+// preview / tileset under the colours. Animation is a chip under the tools
+// until the art has a second frame, then opens along the bottom. Narrow desks
+// and touch screens fold the rest to a row of chips along the top.
 const k3desk = props.k3 ? provideK3Desk(deskEl, (desk, sizes) => {
     const G = 8
     const CHIP = 44
-    // Six 28px swatches a row: 2px gaps, the window's 8px gutter.
-    const COLOURS_W = 6 * 28 + 5 * 2 + 2 * 8
-    const out: Record<string, {x: number, y: number, folded?: boolean}> = {}
+    const COLOURS_W = 220 // as the windows it is stacked with
+    const out: Record<string, {x: number, y: number, folded?: boolean, w?: number}> = {}
     const sz = (id: string) => sizes[id] || {w: 0, h: 0}
     out.tools = {x: G, y: G}
-    if (desk.w >= 840) {
+    if (desk.w >= 840 && !docked()) {
       let y = G
-      for (const id of ['preview', 'stamp', 'tileset', 'layers']) {
+      for (const id of ['colours', 'layers', 'stamp', 'preview', 'tileset']) {
         if (!sizes[id]) continue
         out[id] = {x: desk.w - sz(id).w - G, y}
         y += sz(id).h + G
       }
-      // Animation centred along the bottom; colours flush to the bottom-left,
-      // six swatches wide, its height showing two rows (k3-editor.css).
+      if (out.colours) out.colours.w = COLOURS_W
+      const right = out.colours?.x ?? desk.w
       const anim = sz('animation')
-      out.animation = {x: Math.max(G, (desk.w - anim.w) / 2), y: desk.h - anim.h - G}
-      out.colours = {x: G, y: desk.h - sz('colours').h - G, w: COLOURS_W}
+      out.animation = anim.w <= CHIP
+          ? {x: G, y: G + sz('tools').h + G}
+          // Centred, but short of the column on the right.
+          : {x: Math.max(G, Math.min((desk.w - anim.w) / 2, right - G - anim.w)), y: Math.max(G, desk.h - deskCovered() - anim.h - G)}
+      out.animation.folded = !store.isAnimated
     } else {
-      // Colours six swatches wide, flush to the bottom-left; the folded
-      // timeline bar is centred along the bottom.
-      out.colours = {x: G, y: desk.h - sz('colours').h - G, w: COLOURS_W}
+      out.colours = {x: desk.w - COLOURS_W - G, y: G + CHIP + G, w: COLOURS_W}
       let x = desk.w - G - CHIP
       for (const id of ['animation', 'layers', 'tileset', 'stamp', 'preview']) {
         if (!sizes[id]) continue
         out[id] = {x, y: G, folded: true}
         x -= CHIP + G
       }
-      // Folded to its bar, just above the colours.
     }
     return out
   }, (id, el) => {
@@ -1813,10 +1832,10 @@ const k3desk = props.k3 ? provideK3Desk(deskEl, (desk, sizes) => {
       case 'tools': {
         // Steps of one tool cell; never narrower than two columns.
         const gap = gapOf('.tools-rail')
-        const c = 32 + gap
+        const c = wOf('.tools-rail .square', 32) + gap
         const grid = el.querySelector('.tools-rail') as HTMLElement | null
         const cols = grid ? getComputedStyle(grid).gridTemplateColumns.split(' ').length : 2
-        return {x: c, y: c, minW: el.offsetWidth - (cols - 2) * c}
+        return {x: c, y: hOf('.tools-rail .square', 32) + gap, minW: el.offsetWidth - (cols - 2) * c}
       }
       case 'colours': {
         // One swatch per step; the swatches wrap, so the height follows.
@@ -1829,6 +1848,32 @@ const k3desk = props.k3 ? provideK3Desk(deskEl, (desk, sizes) => {
       default: return {x: 16, y: 16}
     }
   }) : null
+
+// The timeline opens with the second frame and lands along the bottom, clear
+// of an anchor ad. Windows the visitor has moved stay where they are.
+if (k3desk) {
+  watch(() => [store.isAnimated, adBottom.value, k3desk.places.animation?.folded], () => k3desk.reflow(), {flush: 'post'})
+  // Opening over the art, it makes room for itself: the art is fitted above it
+  // once. Not on a view brought back from the last visit.
+  watch(() => k3desk.places.animation?.folded, (folded, was) => {
+    if (was !== true || folded !== false || docked() || (camRestored && !store.canUndo)) return
+    setTimeout(() => {
+      const tl = deskEl.value?.querySelector('.timeline')?.getBoundingClientRect()
+      const stage = canvas.value?.getBoundingClientRect()
+      const b = activeBoard.value
+      if (!tl || !stage || !b) return
+      const {x, y} = boardScreen(b.x, b.y)
+      const l = stage.left + x, t = stage.top + y
+      if (l < tl.right && l + b.data.width * zoom.value > tl.left
+          && t < tl.bottom && t + b.data.height * zoom.value > tl.top) fitAllBoards()
+    }, 60)
+  })
+  // The ad usually lands a moment after the editor. Nothing drawn yet: fit
+  // again above it. Once there is a stroke the canvas never moves by itself.
+  watch(adBottom, () => {
+    if (!camRestored && !store.canUndo && !isDrawing.value) nextTick(fitAllBoards)
+  }, {flush: 'post'})
+}
 
 // The first fit can run before the windows land on the desk, centring the
 // art under them. Fit once more when they have, unless the visitor's own
@@ -5495,30 +5540,41 @@ watch(
 
       <Widget label class="tool-rail" win="tools" :win-title="$t('c_PXEditor.tools')">
         <template v-if="k3" #chip><span class="icon" :class="toolChipIcon"/></template>
-        <div class="tools tools-rail no-scrollbar">
+        <div class="tools tools-rail tools-named no-scrollbar">
           <ui-tooltip :text="$t('c_PXEditor.brushB')">
             <Square :aria-label="$t('c_PXEditor.brush')" @click="dockBrush" :class="{ active: store.currentTool === 'brush' && store.currentColorIndex >= 0 }">
               <span class="icon icon-pencil"/>
+              <span class="tool-name">{{ $t('c_PXEditor.brush') }}</span>
             </Square>
           </ui-tooltip>
           <ui-tooltip :text="$t('c_PXEditor.eraserE')">
             <Square :aria-label="$t('c_Palette.eraser')" @click="dockEraser" :class="{ active: (store.currentTool === 'brush' || store.currentTool === 'iso-line') && store.currentColorIndex < 0 }">
               <span class="icon icon-eraser"/>
-            </Square>
-          </ui-tooltip>
-          <ui-tooltip :text="$t('c_PXEditor.isoLineL')">
-            <Square :aria-label="$t('c_PXEditor.isoLine')" @click="store.setTool('iso-line')" :class="{ active: store.currentTool === 'iso-line' }">
-              <span class="icon icon-rhombus"/>
+              <span class="tool-name">{{ $t('c_Palette.eraser') }}</span>
             </Square>
           </ui-tooltip>
           <ui-tooltip :text="$t('c_PXEditor.fillG')">
             <Square :aria-label="$t('common.fill')" @click="store.setTool('bucket')" :class="{ active: store.currentTool === 'bucket' }">
               <span class="icon icon-bucket"/>
+              <span class="tool-name">{{ $t('common.fill') }}</span>
+            </Square>
+          </ui-tooltip>
+          <ui-tooltip :text="$t('c_Palette.eyedropperClickAPixelToGrab')">
+            <Square :aria-label="$t('c_Palette.eyedropper')" @click="store.setTool(store.currentTool === 'picker' ? 'brush' : 'picker')" :class="{ active: store.currentTool === 'picker' }">
+              <span class="icon icon-eyedropper"/>
+              <span class="tool-name">{{ $t('c_PXEditor.mdockPick') }}</span>
+            </Square>
+          </ui-tooltip>
+          <ui-tooltip :text="$t('c_PXEditor.isoLineL')">
+            <Square :aria-label="$t('c_PXEditor.isoLine')" @click="store.setTool('iso-line')" :class="{ active: store.currentTool === 'iso-line' }">
+              <span class="icon icon-rhombus"/>
+              <span class="tool-name">{{ $t('c_PXEditor.isoLine') }}</span>
             </Square>
           </ui-tooltip>
           <ui-tooltip :text="$t('c_PXEditor.artBrushAStampATile')">
             <Square :aria-label="$t('c_PXEditor.artBrush')" @click="store.setTool('stamp')" :class="{ active: store.currentTool === 'stamp' }">
               <span class="icon icon-stamp"/>
+              <span class="tool-name">{{ $t('c_PXEditor.artBrush') }}</span>
             </Square>
           </ui-tooltip>
           <div
@@ -5550,21 +5606,25 @@ watch(
           <ui-tooltip :text="$t('c_PXEditor.moveVHoldSpaceToPan')">
             <Square :aria-label="$t('c_PXEditor.move')" @click="store.setTool('move')" :class="{ active: store.currentTool === 'move' }">
               <span class="icon icon-move"/>
+              <span class="tool-name">{{ $t('c_PXEditor.move') }}</span>
             </Square>
           </ui-tooltip>
           <ui-tooltip :text="$t('c_PXEditor.selectM')">
             <Square :aria-label="$t('common.select')" @click="toggleSelect()" :class="{ active: store.currentTool === 'select' }">
               <span class="icon icon-select"/>
+              <span class="tool-name">{{ $t('common.select') }}</span>
             </Square>
           </ui-tooltip>
           <ui-tooltip :text="$t('c_PXEditor.mirrorDrawingHorizontalToggle')">
             <Square :aria-label="$t('c_PXEditor.mirrorDrawingHorizontally')" @click="store.toggleMirror('horizontal')" :class="{ active: store.mirrorHorizontal }">
               <span class="icon icon-reflect-horizontal"/>
+              <span class="tool-name">{{ $t('c_PXEditor.mdockMirrorX') }}</span>
             </Square>
           </ui-tooltip>
           <ui-tooltip :text="$t('c_PXEditor.mirrorDrawingVerticalToggle')">
             <Square :aria-label="$t('c_PXEditor.mirrorDrawingVertically')" @click="store.toggleMirror('vertical')" :class="{ active: store.mirrorVertical }">
               <span class="icon icon-reflect-vertical"/>
+              <span class="tool-name">{{ $t('c_PXEditor.mdockMirrorY') }}</span>
             </Square>
           </ui-tooltip>
 
@@ -5573,26 +5633,31 @@ watch(
           <ui-tooltip :text="$t('c_PXEditor.flipHorizontallyLayerOrSelectionIf')">
             <Square :aria-label="$t('c_PXEditor.flipHorizontally')" @click="store.flipSelectionHorizontal">
               <span class="icon icon-flip-h"/>
+              <span class="tool-name">{{ $t('c_PXEditor.mdockFlipX') }}</span>
             </Square>
           </ui-tooltip>
           <ui-tooltip :text="$t('c_PXEditor.flipVerticallyLayerOrSelectionIf')">
             <Square :aria-label="$t('c_PXEditor.flipVertically')" @click="store.flipSelectionVertical">
               <span class="icon icon-flip-v"/>
+              <span class="tool-name">{{ $t('c_PXEditor.mdockFlipY') }}</span>
             </Square>
           </ui-tooltip>
           <ui-tooltip v-if="store.selectionState.bounds.active" :text="$t('c_PXEditor.mergePixelsTheSelectionBecomes1')">
             <Square :aria-label="$t('c_PXEditor.mergePixelsBySelectionBlock')" @click="onMergeBlock">
               <span class="icon icon-arrow-collapse-all"/>
+              <span class="tool-name">{{ $t('common.merge') }}</span>
             </Square>
           </ui-tooltip>
           <ui-tooltip v-if="store.selectionState.bounds.active" :text="$t('c_PXEditor.selectionToBoardTip')">
             <Square :aria-label="$t('c_PXEditor.selectionToBoard')" @click="onSelectionToBoard">
               <span class="icon icon-crop"/>
+              <span class="tool-name">{{ $t('c_PXEditor.newBoard') }}</span>
             </Square>
           </ui-tooltip>
           <ui-tooltip v-if="selectedLayers.size >= 2" :text="$t('c_PXEditor.mergeNSelectedLayers', {count: selectedLayers.size})">
             <Square :aria-label="$t('c_PXEditor.mergeSelectedLayers')" @click="onMergeLayers">
               <span class="icon icon-merge"/>
+              <span class="tool-name">{{ $t('common.merge') }}</span>
             </Square>
           </ui-tooltip>
 

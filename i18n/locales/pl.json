@@ -233,7 +233,9 @@
     "hard_other": "Coś innego",
     "sendFailed": "Nie udało się wysłać opinii. Spróbuj za chwilę.",
     "promptHint": "Chcesz, żeby ktoś to narysował? Generator zamienia opis w pixel art.",
-    "openGenerator": "Utwórz w Generatorze"
+    "openGenerator": "Utwórz w Generatorze",
+    "promptHintOff": "Chcesz, żeby ktoś to narysował? Generator jest na razie wyłączony. Zamień obraz na pixel art albo zacznij od gotowej pracy.",
+    "openArts": "Zobacz gotowe prace"
   },
   "c_FooterBar": {
     "contact": "Kontakt",

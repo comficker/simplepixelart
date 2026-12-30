@@ -222,7 +222,9 @@
     "hard_other": "기타",
     "sendFailed": "피드백을 보내지 못했어요. 잠시 후 다시 시도해 주세요.",
     "promptHint": "대신 그려 드릴까요? 생성기가 설명을 픽셀 아트로 바꿔 줍니다.",
-    "openGenerator": "생성기로 만들기"
+    "openGenerator": "생성기로 만들기",
+    "promptHintOff": "대신 그려 드릴까요? 생성기는 지금 꺼져 있습니다. 이미지를 픽셀 아트로 바꾸거나 완성된 작품에서 시작해 보세요.",
+    "openArts": "완성된 작품 보기"
   },
   "c_FooterBar": {
     "contact": "문의",

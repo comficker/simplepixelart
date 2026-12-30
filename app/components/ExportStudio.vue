@@ -32,7 +32,7 @@ const SCALES = [1, 2, 4, 8, 16, 32]
 
 interface Settings {
   frame: Frame
-  scale: number
+  scale: number       // 0 = picked from the art's size
   bg: string          // 'transparent' | 'gradient' | 'checker' | 'grid' | '#rrggbb'
   padding: number     // % of the shorter side
   shadow: boolean
@@ -40,10 +40,13 @@ interface Settings {
   caption: boolean
   credit: boolean
 }
-const STORE_KEY = 'export_studio'
+// The art and nothing else: its own pixels on a transparent ground. A frame,
+// a background and the text are there to switch on. A new key, because the old
+// one kept the text and the gradient for whoever had touched any setting.
+const STORE_KEY = 'export_studio_2'
 const DEFAULTS: Settings = {
-  frame: 'square', scale: 8, bg: 'gradient', padding: 12,
-  shadow: false, border: false, caption: true, credit: true,
+  frame: 'original', scale: 0, bg: 'transparent', padding: 0,
+  shadow: false, border: false, caption: false, credit: false,
 }
 function loadSettings(): Settings {
   try {
@@ -53,6 +56,9 @@ function loadSettings(): Settings {
   }
 }
 const s = reactive<Settings>(loadSettings())
+// Until one is picked: the largest scale that stays within 1024px.
+const scaleNow = computed(() =>
+    s.scale || SCALES.filter(n => Math.max(props.width, props.height) * n <= 1024).pop() || 1)
 watch(s, v => {
   try { localStorage.setItem(STORE_KEY, JSON.stringify(v)) } catch { /* private mode */ }
 }, {deep: true})
@@ -119,7 +125,7 @@ function compose(): HTMLCanvasElement {
     bottom = hasText ? Math.max(pad, Math.round(fs * 2.6)) : pad
     scale = Math.max(1, Math.floor(Math.min((W - pad * 2) / aw, (H - pad - bottom) / ah)))
   } else {
-    scale = s.scale
+    scale = scaleNow.value
     pad = Math.round(Math.max(aw, ah) * scale * s.padding / 100)
     fs = Math.max(12, Math.round(Math.max(aw, ah) * scale * 0.04))
     bottom = hasText ? Math.max(pad, Math.round(fs * 2.6)) : pad
@@ -256,7 +262,7 @@ function blob(): Promise<Blob> {
     c.toBlob(b => b ? resolve(b) : reject({name: 'canvas_too_large'}), 'image/png')
   })
 }
-const fileName = computed(() => `${props.slug || 'simplepixelart'}-${s.frame === 'original' ? `${s.scale}x` : s.frame}.png`)
+const fileName = computed(() => `${props.slug || 'simplepixelart'}-${s.frame === 'original' ? `${scaleNow.value}x` : s.frame}.png`)
 
 function report(action: string) {
   track('export', {
@@ -335,7 +341,7 @@ async function share() {
         <div class="onb-chips">
           <button
               v-for="n in SCALES" :key="n" type="button" class="onb-chip"
-              :class="{active: s.frame === 'original' && s.scale === n}" :disabled="s.frame !== 'original'"
+              :class="{active: s.frame === 'original' && scaleNow === n}" :disabled="s.frame !== 'original'"
               @click="s.scale = n"
           >{{ n }}×</button>
         </div>

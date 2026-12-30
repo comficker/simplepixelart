@@ -4239,6 +4239,12 @@ html.editor-fullscreen .consent {
     white-space: nowrap;
 }
 
+/* Two long labels, one under the other; the main one first. */
+.publish-actions.stacked {
+    flex-direction: column-reverse;
+    gap: var(--space-2);
+}
+
 .publish-status-row {
     margin-top: var(--space-4);
 }
@@ -5495,6 +5501,17 @@ html.ad-top.editor-fullscreen .editor {
 /* A dialog scrolls inside itself when the ad leaves it too little room. */
 html.ad-top .share-modal {
     max-height: calc(100dvh - var(--ad-top) - var(--space-6));
+    overflow-y: auto;
+}
+
+/* An ad at the bottom lies over the page (.ad-bottom, --ad-bottom): only the
+   dialogs move, so their buttons stay above it. */
+html.ad-bottom .share-overlay {
+    padding-bottom: var(--ad-bottom);
+}
+
+html.ad-bottom .share-modal {
+    max-height: calc(100dvh - var(--ad-bottom) - var(--space-6));
     overflow-y: auto;
 }
 

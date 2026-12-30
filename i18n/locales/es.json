@@ -222,7 +222,9 @@
     "hard_other": "Otra cosa",
     "sendFailed": "No se pudo enviar tu comentario. Inténtalo de nuevo en un momento.",
     "promptHint": "¿Quieres que lo dibujemos? El Generador convierte una descripción en pixel art.",
-    "openGenerator": "Crearlo con el Generador"
+    "openGenerator": "Crearlo con el Generador",
+    "promptHintOff": "¿Quieres que lo dibujemos? El Generador está apagado por ahora. Convierte una imagen en pixel art o empieza con un dibujo ya hecho.",
+    "openArts": "Ver dibujos hechos"
   },
   "c_FooterBar": {
     "contact": "Contacto",
