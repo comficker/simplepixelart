@@ -114,6 +114,9 @@ export function provideK3Desk(desk: Ref<HTMLElement | null>, layout: K3Layout, s
   // Renumbered 1..n on load so the numbers don't creep up visit after visit.
   const rawZ = (saved as any)._z && typeof (saved as any)._z === 'object' ? (saved as any)._z : {}
   delete (saved as any)._z
+  // The heights the layout was arranged around (see settle).
+  const roomH = new Map<string, number>(Object.entries((saved as any)._h ?? {}).filter((e): e is [string, number] => Number.isFinite(e[1])))
+  delete (saved as any)._h
   const savedZ: Record<string, number> = {}
   for (const [id] of Object.entries(rawZ).filter(([, z]) => Number.isFinite(z)).sort((a: any, b: any) => a[1] - b[1])) savedZ[id] = top++
   let saveTimer: ReturnType<typeof setTimeout> | null = null
@@ -131,6 +134,7 @@ export function provideK3Desk(desk: Ref<HTMLElement | null>, layout: K3Layout, s
       const zs: Record<string, number> = {}
       for (const [id, p] of Object.entries(places)) zs[id] = p.z
       ;(out as any)._z = zs
+      ;(out as any)._h = Object.fromEntries(roomH)
       try { localStorage.setItem(storeKey(), JSON.stringify(out)) } catch { /* private mode */ }
     }, 300)
   }
@@ -149,6 +153,7 @@ export function provideK3Desk(desk: Ref<HTMLElement | null>, layout: K3Layout, s
     setTimeout(() => {
       queued = false
       placeNew(true)
+      settle()
     }, 0)
   }
 
@@ -206,6 +211,50 @@ export function provideK3Desk(desk: Ref<HTMLElement | null>, layout: K3Layout, s
     p.y = Math.round(Math.max(0, Math.min(p.y, d.h - s.h)))
   }
 
+  /* A window that grows (Tools, with more options for the tool in hand) would
+     cover the one the visitor set right below it: that one steps down, and
+     back up when there is room again. Only windows that started below the old
+     bottom edge move: an overlap the visitor made is left alone. */
+  const pushed = new Map<string, { by: string, home: number, at: number }>()
+  function makeRoom(id: string, wasBottom: number, depth = 0) {
+    const a = places[id]
+    const s = sizeOf(id)
+    const bottom = a.y + s.h
+    if (depth > 8) return
+    for (const q of els.keys()) {
+      const p = places[q]
+      const o = sizeOf(q)
+      if (q === id || !p?.placed || !p.moved || !o.h || p.x >= a.x + s.w || p.x + o.w <= a.x) continue
+      const held = pushed.get(q)
+      const mine = held?.by === id && held.at === p.y
+      if (!mine && (p.y < wasBottom || p.y >= bottom)) continue
+      const home = mine ? held!.home : p.y
+      // As far as the desk goes; never up past where it was.
+      const y = home >= bottom ? home : Math.max(home, Math.min(bottom + GAP, deskSize().h - o.h))
+      if (y === home) pushed.delete(q)
+      else pushed.set(q, {by: id, home, at: y})
+      if (y === p.y) continue
+      const was = p.y + o.h
+      p.y = y
+      makeRoom(q, was, depth + 1)
+    }
+  }
+  function settle() {
+    let changed = false
+    for (const id of els.keys()) {
+      const p = places[id]
+      const h = sizeOf(id).h
+      if (!p?.placed || p.folded || !h || roomH.get(id) === h) continue
+      // A layout saved before heights were: what starts in the lower half of
+      // a window was set below it when it was shorter.
+      const was = roomH.get(id) ?? h / 2
+      roomH.set(id, h)
+      changed = true
+      if (!resizing) makeRoom(id, p.y + was)
+    }
+    if (changed && Object.values(places).some(p => p.moved)) persist()
+  }
+
   // A window whose content grew (the timeline, at its first added frame) kept
   // its pin and ran off the desk's bottom. Unmoved windows are laid out again,
   // as on a desk resize; folding and the visitor's own resizing are not this.
@@ -221,6 +270,7 @@ export function provideK3Desk(desk: Ref<HTMLElement | null>, layout: K3Layout, s
       if (was?.h && now.h && was.h !== now.h && !was.folded && !now.folded && p.placed && !p.moved) grew = true
     }
     if (grew && !resizing) schedule()
+    settle()
   })
   onBeforeUnmount(() => winRo?.disconnect())
 
