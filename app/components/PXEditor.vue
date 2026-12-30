@@ -993,8 +993,6 @@ const COLOR_PRESETS: Record<number, string[]> = {
 const COLOR_COUNTS = Object.keys(COLOR_PRESETS).map(Number);
 
 const showOnboarding = ref(false);
-const boardSetup = ref(false);
-let onboardingWait: (() => void) | null = null;
 const onbSize = ref(16);
 const onbColorCount = ref(16);
 const onbRefImage = ref<HTMLImageElement | null>(null);
@@ -1025,15 +1023,9 @@ function finishOnboarding() {
     referenceImage.value = onbRefImage.value;
     referenceVisible.value = true;
   }
-  localStorage.setItem('editor_onboarded', '1');
   showOnboarding.value = false;
   store.saveState();
   setupCanvas();
-}
-
-function skipOnboarding() {
-  localStorage.setItem('editor_onboarded', '1');
-  showOnboarding.value = false;
 }
 
 function openOnboarding() {
@@ -1553,19 +1545,20 @@ function toggleSelect() {
 
 /** Height of the title band drawn over a board (drawK3BoardChrome), less the fit's margin. */
 const K3_BAND = 24;
+/** The blank board's setup button and the space under it (.board-setup). */
+const SETUP_H = 44;
 /** The part of the stage the K3 windows leave free, in stage px: of the
  *  rectangles bounded by the stage and window edges that no window overlaps,
  *  the one that shows `w` x `h` world px the largest. The whole stage when
  *  the windows are off, or when what they leave is under a third of it. A
- *  bottom anchor ad and the art's own title band count as taken. */
+ *  bottom anchor ad, the art's own title band and the setup button count as
+ *  taken. */
 function freeView(w: number, h: number): {x: number, y: number, w: number, h: number} {
   const all = {x: 0, y: 0, w: stageW.value, h: stageH.value};
   const stage = canvas.value?.getBoundingClientRect();
   if (!props.k3 || !deskEl.value || !stage) return all;
-  // The dock slides up over the desk by the ad's height (k3-editor.css).
-  const covered = docked() ? adBottom.value : deskCovered();
   all.y = K3_BAND;
-  all.h = Math.max(1, all.h - K3_BAND - covered);
+  all.h = Math.max(1, all.h - K3_BAND - bottomCovered.value - (boardSetup.value ? SETUP_H : 0));
   const G = 8;
   const wins = Array.from(deskEl.value.querySelectorAll<HTMLElement>('.k3-win'))
       .map(el => el.getBoundingClientRect())
@@ -1785,6 +1778,14 @@ function deskCovered() {
   const r = deskEl.value?.getBoundingClientRect()
   return r && adBottom.value ? Math.max(0, r.bottom - (window.innerHeight - adBottom.value)) : 0
 }
+// What an ad takes off the bottom of the desk: the dock slides up over it by
+// the ad's height (k3-editor.css), without a dock the ad covers it directly.
+const bottomCovered = ref(0)
+function readCovered() {
+  bottomCovered.value = props.k3 && adBottom.value ? (docked() ? adBottom.value : deskCovered()) : 0
+}
+watch(adBottom, readCovered, {flush: 'post'})
+onMounted(readCovered)
 // Default K3 layout. Colours sit at the top right with every swatch showing,
 // where neither another window nor an anchor ad reaches them. Wide desks
 // (>= 840px, the app's tablet break) also open tools top-left and layers /
@@ -4589,6 +4590,7 @@ let stageInited = false;
 
 const stageWrap = computed(() => canvas.value?.parentElement ?? null);
 useSettledResize(stageWrap, () => {
+  readCovered();
   updateCanvasSize();
   if (!stageInited) {
     stageInited = true;
@@ -4743,31 +4745,6 @@ onMounted(async () => {
     width: editorData.value.width,
     height: editorData.value.height
   }
-
-  const onboarded = localStorage.getItem('editor_onboarded');
-  const hasContent = editorData.value.layers?.some(l => Object.keys(l.pixels || {}).length > 0);
-  // A landing page's preset (sprite maker, animation maker) already set the
-  // board up; asking again would overwrite its size, palette or frames.
-  // Phones skip the dialog: the first tap draws, and the same choices wait
-  // behind a button on the board (boardSetup).
-  const phone = coarsePointer.value && window.innerWidth < 768;
-  boardSetup.value = phone && !props.preset && !route.query.id;
-  if (!phone && !onboarded && !route.query.id && !hasContent && !props.preset) {
-    // Wait for the first tap, key or scroll: opened on load, the dialog was
-    // measured as the page's main content on mobile, seconds after it drew.
-    const events = ['pointerdown', 'keydown', 'scroll'] as const;
-    const open = () => {
-      onboardingWait?.();
-      const drawn = editorData.value.layers?.some(l => Object.keys(l.pixels || {}).length > 0);
-      if (!drawn && !localStorage.getItem('editor_onboarded')) showOnboarding.value = true;
-    };
-    for (const e of events) addEventListener(e, open, {capture: true, passive: true});
-    onboardingWait = () => {
-      for (const e of events) removeEventListener(e, open, true);
-      onboardingWait = null;
-    };
-  }
-
 })
 
 // Leaving, or opening another piece in place: store what is still waiting
@@ -4777,7 +4754,6 @@ const flushBeforeLeave = () => store.flush().catch(() => {})
 onBeforeRouteLeave(flushBeforeLeave)
 onBeforeRouteUpdate(flushBeforeLeave)
 
-onUnmounted(() => onboardingWait?.())
 onUnmounted(() => {
   store.hoverCell = null;
   if (drawRafId !== null) cancelAnimationFrame(drawRafId);
@@ -4878,6 +4854,15 @@ const boardBlank = computed(() => {
   void store.history; void store.historyIndex; void store.activeBoardId
   return store.isBlank()
 })
+// Nothing asks before the first stroke: the size, palette and reference wait
+// behind this button on a blank board, gone once something is drawn. Not on a
+// landing page's preset (it has set the board up) nor when opening a piece.
+const boardSetup = computed(() =>
+    !props.preset && !route.query.id && canvasReady.value && boardBlank.value)
+// The first time it shows, fit again so the art doesn't lie under it.
+watch(boardSetup, on => {
+  if (on && !camRestored && !store.canUndo && !isDrawing.value) nextTick(fitAllBoards)
+}, {once: true})
 function openGenerator() {
   track('generator_open', {placement: 'editor', blank: boardBlank.value})
   navigateTo(localePath({path: '/generator', query: {from: 'editor'}}))
@@ -5718,7 +5703,13 @@ watch(
                 @keydown.esc.prevent.stop="renaming = null"
                 @blur="commitRename"
             >
-            <button v-if="boardSetup && boardBlank && canvasReady" type="button" class="board-setup" @click="openOnboarding">
+            <button
+                v-if="boardSetup"
+                type="button"
+                class="board-setup"
+                :style="{marginBottom: `${bottomCovered}px`, pointerEvents: isDrawing ? 'none' : undefined}"
+                @click="openOnboarding"
+            >
               <span class="icon icon-image"/><span>{{ $t('c_PXEditor.sizeAndReference') }}</span>
             </button>
             <div v-if="pickedBoards.length > 1" class="board-multibar" role="toolbar" :aria-label="$t('c_PXEditor.nBoardsSelected', {count: pickedBoards.length})">
@@ -6230,7 +6221,7 @@ watch(
         class="onb-modal"
         :title="$t('c_PXEditor.newPixelArt')"
         :sub="$t('c_PXEditor.setUpYourFirstBoard')"
-        @close="skipOnboarding"
+        @close="showOnboarding = false"
     >
       <div class="onb-body">
         <div class="onb-field">
