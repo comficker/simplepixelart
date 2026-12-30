@@ -1974,6 +1974,19 @@ export const useEditor = defineStore('editor', () => {
         }
     }
 
+    /* A step that moved, turned or scaled the selection notes where it was, so
+       that undoing it takes the outline back along with the pixels. */
+    type Bounds = typeof selectionState.value.bounds
+    const selMoves = new WeakMap<EditorData, {from: Bounds; to: Bounds}>()
+    let selFrom: Bounds | null = null
+    const sameBounds = (a: Bounds, b: Bounds) => a.active === b.active && a.mask === b.mask
+        && a.minX === b.minX && a.minY === b.minY && a.maxX === b.maxX && a.maxY === b.maxY
+    const noteSelection = () => { selFrom = selectionState.value.bounds.active ? {...selectionState.value.bounds} : null }
+    function moveSelectionBack(step: EditorData | undefined, was: 'from' | 'to', to: 'from' | 'to') {
+        const m = step && selMoves.get(step)
+        if (m && sameBounds(selectionState.value.bounds, m[was])) selectionState.value.bounds = {...m[to]}
+    }
+
     function saveState(isSync: boolean = true): void {
         editorData.value.version = historyIndex.value
         const snapshot = markRawPixels(cloneDeep<EditorData>(toRaw(editorData.value)))
@@ -1985,6 +1998,9 @@ export const useEditor = defineStore('editor', () => {
             historyIndex.value--;
         }
         history.value = next;
+        const bounds = selectionState.value.bounds
+        if (selFrom && bounds.active && !sameBounds(selFrom, bounds)) selMoves.set(snapshot, {from: selFrom, to: {...bounds}})
+        selFrom = null
         markFullRedraw()
         drawTurn.value++
         if (isSync) save();
@@ -2012,6 +2028,7 @@ export const useEditor = defineStore('editor', () => {
 
     function undo() {
         if (historyIndex.value > 0) {
+            moveSelectionBack(history.value[historyIndex.value], 'to', 'from')
             historyIndex.value--;
             const data = history.value[historyIndex.value]
             if (data) {
@@ -2032,6 +2049,7 @@ export const useEditor = defineStore('editor', () => {
         if (historyIndex.value < history.value.length - 1) {
             historyIndex.value++;
             const data = history.value[historyIndex.value]
+            moveSelectionBack(data, 'from', 'to')
             if (data) {
                 editorData.value = cloneDeep<EditorData>(data);
                 markRawPixels(editorData.value)
@@ -2067,11 +2085,21 @@ export const useEditor = defineStore('editor', () => {
         saveState()
     }
 
+    /** A layer and its namesakes at the same place in the other frames. */
+    function onEveryFrame(index: number, fn: (layer: Layer) => void) {
+        const layer = editorData.value.layers[index]!
+        fn(layer)
+        for (const f of editorData.value.meta?.animation?.frames ?? []) {
+            const l = f.layers?.[index]
+            if (l && l !== layer && l.name === layer.name) fn(l)
+        }
+    }
+
     function toggleLayerLock(index = currentLayerIndex.value) {
         const layer = editorData.value.layers[index]
         if (!layer) return
-        if (layer.locked) delete layer.locked
-        else layer.locked = true
+        const locked = !layer.locked
+        onEveryFrame(index, l => { if (locked) l.locked = true; else delete l.locked })
         saveState()
     }
 
@@ -2079,9 +2107,8 @@ export const useEditor = defineStore('editor', () => {
     function cycleLayerDim(index = currentLayerIndex.value) {
         const layer = editorData.value.layers[index]
         if (!layer) return
-        if (!layer.dim) layer.dim = 50
-        else if (layer.dim === 50) layer.dim = 25
-        else delete layer.dim
+        const dim = !layer.dim ? 50 : layer.dim === 50 ? 25 : 0
+        onEveryFrame(index, l => { if (dim) l.dim = dim; else delete l.dim })
         saveState()
     }
 
@@ -3052,6 +3079,7 @@ export const useEditor = defineStore('editor', () => {
      *  and takes the selection's outline along. */
     function remapPixels(make: (box: { x: number; y: number; w: number; h: number }) => Remap): void {
         if (layerLocked.value) return
+        noteSelection()
         const layer = editorData.value.layers[currentLayerIndex.value]!
         const b = selectionState.value.bounds
         const remap = make(b.active
@@ -3093,6 +3121,7 @@ export const useEditor = defineStore('editor', () => {
     }
 
     function immigrateVirtualLayer() {
+        noteSelection()
         virtualLayer.value.pixels = markRaw(getContentInBound(true));
         editorData.value.layers.splice(currentLayerIndex.value + 1, 0, virtualLayer.value);
         markFullRedraw()
@@ -3123,6 +3152,7 @@ export const useEditor = defineStore('editor', () => {
     }
 
     function mergeVirtualLayer() {
+        if (selFrom && sameBounds(selFrom, selectionState.value.bounds)) selFrom = null
         const vi = editorData.value.layers.indexOf(virtualLayer.value)
         if (vi <= 0) {
             virtualLayer.value.pixels = markRaw({})

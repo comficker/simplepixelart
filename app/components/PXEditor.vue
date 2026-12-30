@@ -2185,12 +2185,18 @@ function drawShapeTo(pos: Pt, shift: boolean) {
   store.drawShape(shapeCells(kind, shapeStart, end, filled), filled ? 1 : store.brushSize);
 }
 
+let strokeButton = 1; // the bit of `buttons` that holds the stroke
+const otherButtonUp = (e: MouseEvent) => isStarted.value && !!(e.buttons & strokeButton);
+
 function startDraw(e: any) {
   if (!canvas.value) return;
   if (spacePressed.value) return;
+  // A second button pressed during a stroke changes nothing.
+  if (isStarted.value && 'buttons' in e && e.buttons & strokeButton && e.button !== (strokeButton === 2 ? 2 : 0)) { e.preventDefault(); return; }
   const right = 'button' in e && e.button === 2 && !isStarted.value && rightPaints(e);
   if ('button' in e && e.button !== 0 && !right) return;
   expectMenu(right);
+  strokeButton = right ? 2 : 1;
   store.erasing = right && store.currentTool !== 'shade';
   const btn = boardBtnAt(e);
   if (btn) {
@@ -2708,6 +2714,7 @@ function onOutsideMove(e: MouseEvent) {
   draw(e);
 }
 function onOutsideUp(e: MouseEvent) {
+  if (otherButtonUp(e)) return;
   endOutsideDrag();
   if (e.target === canvas.value) return;
   stopDraw();
@@ -2951,7 +2958,7 @@ function handleKeyDown(e: any) {
   const mod = e.ctrlKey || e.metaKey;
   const key = (e.key || '').toLowerCase();
 
-  if (isStarted.value && (mod || TOOL_KEYS[key] || key === 'e' || key === ',' || key === '.' || e.key === 'Backspace' || e.key === 'Delete')) {
+  if (isStarted.value && (mod || TOOL_KEYS[key] || key === 'e' || key === 'q' || key === 'w' || key === ',' || key === '.' || e.key === 'Backspace' || e.key === 'Delete')) {
     e.preventDefault();
     return;
   }
@@ -3714,13 +3721,6 @@ function dimmedArt(): HTMLCanvasElement | null {
   const c = dimCanvas.getContext('2d', {willReadFrequently: true});
   if (!c) return null;
   if (dimTurn === artTurn && dimCanvas.width === ed.width && dimCanvas.height === ed.height) return dimCanvas;
-  dimTurn = artTurn;
-  dimCanvas.width = ed.width;
-  dimCanvas.height = ed.height;
-  for (let i = 0; i < layers.length;) {
-    let n = i + 1;
-    while (n < layers.length && layers[n].dim === layers[i].dim) n++;
-    compositeFrame(dimPart, layers.slice(i, n), ed.width, ed.height, toRaw(ed.colors));
   // A stroke changes a few cells: only those are mixed again.
   if (artPatch && dimTurn === artPatch.from && dimCanvas.width === ed.width && dimCanvas.height === ed.height) {
     dimTurn = artTurn;
@@ -3744,6 +3744,13 @@ function dimmedArt(): HTMLCanvasElement | null {
     }
     return dimCanvas;
   }
+  dimTurn = artTurn;
+  dimCanvas.width = ed.width;
+  dimCanvas.height = ed.height;
+  for (let i = 0; i < layers.length;) {
+    let n = i + 1;
+    while (n < layers.length && layers[n].dim === layers[i].dim) n++;
+    compositeFrame(dimPart, layers.slice(i, n), ed.width, ed.height, toRaw(ed.colors));
     c.globalAlpha = (layers[i].dim ?? 100) / 100;
     c.drawImage(dimPart, 0, 0);
     i = n;
@@ -6129,7 +6136,7 @@ watch(
                   @mousedown="startDraw"
                   @dblclick="onDblClick"
                   @mousemove="draw"
-                  @mouseup="stopDraw"
+                  @mouseup="otherButtonUp($event) || stopDraw()"
                   @mouseleave="leaveCanvas"
                   @wheel.prevent="onWheel"
                   @contextmenu="onContextMenu"
