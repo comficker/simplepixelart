@@ -301,6 +301,7 @@ async function publish() {
     if (p.id) await publishExisting(p)
     else await create(p, true)
     state.value = 'done'
+    track('publish', {width: p.width, height: p.height, placement: 'upload'})
     toast.success(t('p_upload.published'))
   } catch {
     state.value = 'ready'

@@ -144,10 +144,10 @@ onBeforeUnmount(() => clearInterval(poll))
   }
 }
 
-/* The phone editor's colours and tools sit at the foot: stay above them. */
-@media (max-width: 767px) {
+/* On touch screens the editor's colours and tools sit at the foot: stay above them. */
+@media (max-width: 767px), (pointer: coarse) {
   :global(body:has(.k3-mdock) .consent) {
-    bottom: 116px;
+    bottom: 146px;
   }
 }
 

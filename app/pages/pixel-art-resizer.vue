@@ -110,6 +110,7 @@ function download() {
     a.href = URL.createObjectURL(blob)
     a.download = `${fileName.value}-${out.value.w}x${out.value.h}.png`
     a.click()
+    track('tool_export', {placement: 'resizer', format: 'png'})
     setTimeout(() => URL.revokeObjectURL(a.href), 1000)
   }, 'image/png')
 }
@@ -354,7 +355,7 @@ useCustomSeoMeta({
       <h2>More pixel art tools</h2>
       <ul>
         <li><NuxtLink to="/converter">Image to pixel art converter</NuxtLink></li>
-        <li><NuxtLink to="/editor">Pixel art editor</NuxtLink></li>
+        <li><NuxtLink to="/editor">Pixel art maker</NuxtLink></li>
         <li><NuxtLink to="/gif-to-sprite-sheet">GIF to sprite sheet converter</NuxtLink></li>
         <li><NuxtLink to="/minecraft-pixel-art-generator">Minecraft pixel art generator</NuxtLink></li>
         <li><NuxtLink to="/tilesets/slicer">Sprite sheet slicer</NuxtLink></li>

@@ -18,6 +18,8 @@ withDefaults(defineProps<{
 // standard size that fit.
 const DOC_MIN = 360
 
+const {openFeedback} = useFeedback()
+
 const pageEl = ref<HTMLElement | null>(null)
 const dragging = ref(false)
 
@@ -66,8 +68,12 @@ function nudge(step: number) {
         <slot name="head"/>
       </div>
       <slot/>
-      <div v-if="$slots.status" class="editor-foot">
-        <slot name="status"/>
+      <!-- At 1280+ this bar stands in for the page footer, which is hidden
+           there: the footer links when the tool has no status of its own,
+           else the status with Feedback at its end. -->
+      <div class="editor-foot">
+        <slot name="status"><PartialFooterBar/></slot>
+        <button type="button" class="foot-feedback" @click="openFeedback('footer')">{{ $t('c_Feedback.title') }}</button>
       </div>
     </div>
     <div

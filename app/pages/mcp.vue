@@ -107,7 +107,7 @@ useCustomSeoMeta({
     </ul>
 
     <h2>Finish it by hand</h2>
-    <p>The tools give you a clean starting grid; the rest is pixel work. Open the PNG in the free <NuxtLinkLocale to="/editor">pixel art editor</NuxtLinkLocale>, or use the in-browser <NuxtLinkLocale to="/converter">image to pixel art converter</NuxtLinkLocale> when you want to tune size, colors and dithering with a live preview.</p>
+    <p>The tools give you a clean starting grid; the rest is pixel work. Open the PNG in the free <NuxtLinkLocale to="/editor">pixel art maker</NuxtLinkLocale>, or use the in-browser <NuxtLinkLocale to="/converter">image to pixel art converter</NuxtLinkLocale> when you want to tune size, colors and dithering with a live preview.</p>
 
     <QnA :items="faq"/>
 

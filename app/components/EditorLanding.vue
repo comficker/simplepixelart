@@ -80,7 +80,7 @@ useCustomSeoMeta({
       <QnA :items="faq"/>
       <h2>More pixel art tools</h2>
       <ul>
-        <li><NuxtLink to="/editor">Pixel art editor</NuxtLink></li>
+        <li><NuxtLink to="/editor">Pixel art maker</NuxtLink></li>
         <li v-if="path !== '/sprite-maker'"><NuxtLink to="/sprite-maker">Sprite maker</NuxtLink></li>
         <li v-if="path !== '/pixel-art-animation-maker'"><NuxtLink to="/pixel-art-animation-maker">Pixel art animation maker</NuxtLink></li>
         <li><NuxtLink to="/converter">Image to pixel art converter</NuxtLink></li>

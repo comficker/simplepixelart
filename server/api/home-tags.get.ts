@@ -1,4 +1,5 @@
 import {LOCALES} from '~/helper/locales'
+import {sizeTagTarget} from '~/helper/thin-tags'
 // Popular tags for the home page, each with one cover art.
 //
 // The tag API carries no image, so a cover is the tag's top art. Done here
@@ -55,9 +56,11 @@ export default defineCachedEventHandler(async (event): Promise<HomeTag[]> => {
         const a = arts.find(x => !used.has(x.id_string)) || arts[0]
         if (!res?.count || !a) return
         used.add(a.id_string)
+        // A tag named for a size (16x16) lives on that size's page.
+        const size = sizeTagTarget(t.id_string)
         rows.push({
-            slug: t.id_string,
-            title: t.title || t.name || t.id_string,
+            slug: size || t.id_string,
+            title: size ? size.slice(5).replace('x', '×') : t.title || t.name || t.id_string,
             count: res.count,
             cover: {slug: a.id_string, name: a.name || '', updated: a.updated || null, w: Number(a.width) || 0, h: Number(a.height) || 0},
         })
@@ -66,7 +69,7 @@ export default defineCachedEventHandler(async (event): Promise<HomeTag[]> => {
     setResponseHeader(event, 'cache-control', 'public, max-age=600, s-maxage=21600, stale-while-revalidate=86400')
     return rows
 }, {
-    name: 'home-tags-v3',
+    name: 'home-tags-v4',
     maxAge: 60 * 60 * 6,
     swr: true,
     getKey: event => langOf(event),

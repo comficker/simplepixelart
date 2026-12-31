@@ -388,7 +388,7 @@ useCustomSeoMeta({
 
 <template>
   <div class="page">
-    <item-list :limit="24" show-filter :title="$t('p_arts_id_string.xPixelArt', {x: tagTitle})" :desc="localDesc || fallbackDesc">
+    <item-list :limit="24" show-filter draw :title="$t('p_arts_id_string.xPixelArt', {x: tagTitle})" :desc="localDesc || fallbackDesc">
       <template v-if="pageCopy || intro || isTopic" #head>
         <h1 class="screen-title">{{ pageCopy?.h1 || $t('p_arts_id_string.xPixelArt', {x: tagTitle}) }}</h1>
         <p v-if="isTopic && bylineDate && !intro" class="topic-byline">{{ $t('seo.topic.byline', {date: bylineDate}) }}</p>

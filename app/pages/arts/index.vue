@@ -68,6 +68,7 @@ useCustomSeoMeta({
     <item-list
         :limit="24"
         show-filter
+        draw
         :title="$t('p_arts.pixelArtGallery')"
         :desc="$t('p_arts.browseThousandsOfFreePixelArt')"
     >

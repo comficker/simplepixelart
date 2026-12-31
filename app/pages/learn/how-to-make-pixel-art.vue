@@ -349,7 +349,7 @@ useCustomSeoMeta({
     <p>
       You don't need anything expensive. Aseprite is the standard paid tool, and LibreSprite is a free fork of an
       older version. Piskel and Lospec's editor run in the browser, and so does the
-      <NuxtLinkLocale to="/editor">pixel art editor on this site</NuxtLinkLocale>, with palettes, a grid and
+      <NuxtLinkLocale to="/editor">pixel art maker on this site</NuxtLinkLocale>, with palettes, a grid and
       nearest-neighbor export built in. Any of these will do. The workflow matters more than the tool.
       To start from a photo instead of a blank grid, run it through the
       <NuxtLinkLocale to="/converter">image to pixel art converter</NuxtLinkLocale> and clean up the result by hand.
@@ -398,7 +398,7 @@ useCustomSeoMeta({
     </p>
     <p>
       For more, browse <NuxtLinkLocale to="/ideas">pixel art ideas</NuxtLinkLocale> by theme or start with
-      <NuxtLinkLocale to="/easy-pixel-art">easy pixel art</NuxtLinkLocale>, and look at how others place single
+      <NuxtLinkLocale to="/#easy-pixel-art">easy pixel art</NuxtLinkLocale>, and look at how others place single
       pixels for eyes and highlights.
     </p>
 

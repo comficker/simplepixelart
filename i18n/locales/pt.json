@@ -220,9 +220,14 @@
     "hard_mobile": "No celular",
     "hard_finding": "Encontrar uma ferramenta",
     "hard_other": "Outra coisa",
+    "email": "E-mail (opcional)",
+    "emailNote": "Só para agradecer ou avisar quando for corrigido.",
+    "emailInvalid": "Confira o e-mail ou deixe em branco.",
     "sendFailed": "Não foi possível enviar seu feedback. Tente de novo em instantes.",
     "promptHint": "Quer que desenhemos para você? O Gerador transforma uma descrição em pixel art.",
-    "openGenerator": "Criar com o Gerador"
+    "openGenerator": "Criar com o Gerador",
+    "promptHintOff": "Quer que desenhemos para você? O Gerador está desligado por enquanto. Transforme uma imagem em pixel art ou comece por um desenho pronto.",
+    "openArts": "Ver desenhos prontos"
   },
   "c_FooterBar": {
     "contact": "Contato",
@@ -650,7 +655,8 @@
     "lightness": "Luminosidade",
     "adjustBoard": "Todas as cores deste quadro, em todas as camadas e quadros da animação.",
     "adjustSelection": "Só os pixels selecionados nesta camada.",
-    "adjustSelectionFrames": "Os pixels selecionados nesta camada, em todos os quadros da animação."
+    "adjustSelectionFrames": "Os pixels selecionados nesta camada, em todos os quadros da animação.",
+    "sizeAndReference": "Tamanho e referência"
   },
   "c_Palette": {
     "colorNHex": "Cor {n}: {hex}",
@@ -1655,7 +1661,6 @@
     "strongTuneItFreeStrongChange": "<strong>Ajuste, de graça</strong> — mude o tamanho (16–128), limite a paleta (8/16/32), recorte ou mantenha o fundo, enquadre no sujeito. Cada mudança reconverte a mesma imagem no seu navegador.",
     "theModelSOwnPictureThe": "A imagem do próprio modelo — a aba de pixel art é construída a partir dela.",
     "whyTheResultIsEditableNot": "Por que o resultado é editável, e não uma captura",
-    "youGetPixelsOnACanvas": "O que você recebe são pixels numa tela — editáveis, não uma imagem achatada.",
     "notAnImage": "Esse arquivo não é uma imagem",
     "couldNotReadImage": "Não foi possível ler essa imagem",
     "thisSprite": "Este sprite",
@@ -1687,11 +1692,19 @@
     "phAnother": "Descreva outro sprite…",
     "phDefault": "Um gato laranja dormindo enrolado…",
     "again": "De novo",
-    "needCredits": "Precisa de 🪙{n}",
     "claiming": "Resgatando…",
     "statusLine": "{style} · vista {view} · {size} · {colors} cores · fundo {backdrop}",
     "autoSize": "tamanho automático",
-    "pixelArtGenerator": "Gerador de pixel art"
+    "pixelArtGenerator": "Gerador de pixel art",
+    "exPotion": "Uma garrafa redonda de poção verde brilhante",
+    "exSword": "Uma espada de aço com cabo marrom",
+    "exGhost": "Um fantasma branco tímido de olhos pequenos",
+    "exSlime": "Um slime verde feliz",
+    "exCactus": "Um cacto com flor rosa em um vaso de barro",
+    "exVillage": "Uma vila de cogumelos à noite sob a lua",
+    "examplesNote": "As imagens são obras da galeria feitas à mão, não resultados de IA.",
+    "shortCredits": "Você tem 🪙{have} e uma imagem custa 🪙{cost}: faltam 🪙{n}.",
+    "welcomeNote": "Contas novas começam com 🪙{n}. Uma imagem custa 🪙{cost}."
   },
   "p_ideas": {
     "howToPick": "Como escolher uma ideia",
@@ -1787,8 +1800,7 @@
     "generateArtWithAi": "Gere obras com IA",
     "giftCreditsToCreatorsToShow": "Presenteie criadores com créditos para demonstrar carinho pelo trabalho deles.",
     "gotACodeFromAStream": "Pegou um código numa live, num sorteio ou num pacote? Resgate aqui.",
-    "inviteFriendsEarnForever": "Convide amigos e ganhe sempre",
-    "ofEveryCreditPackTheyBuy": "de cada pacote de créditos que ele comprar",
+    "inviteFriends": "Convide amigos",
     "perFriendWhoJoins": "por cada amigo que entrar",
     "redeem": "Resgatar",
     "redeemACode": "Resgatar um código",
@@ -2413,7 +2425,10 @@
     "clickToRemoveFromTileset": "Clique para remover do tileset",
     "refreshTiles": "Recarregar tiles",
     "publishHeading": "Publique seu tileset",
-    "publishTip": "Publicar na galeria"
+    "publishTip": "Publicar na galeria",
+    "tryExample": "Testar um exemplo",
+    "exampleGrass": "Grama",
+    "exampleDirt": "Terra"
   },
   "p_tilesets_id_string": {
     "paintMap": "Pintar um mapa",
@@ -3572,6 +3587,7 @@
     "rightsDelete": "Excluir: pedir que excluamos sua conta e os dados ligados a ela.",
     "rightsWithdraw": "Retirar o consentimento: use o botão Configurações de cookies acima. Escolher Rejeitar também remove os cookies do Google Analytics e do Google Ads já criados por este site.",
     "rightsObject": "Opor-se ou reclamar: opor-se ao uso que fazemos dos seus dados ou reclamar à autoridade de proteção de dados do seu país.",
+    "feedbackEmail": "Deixar seu e-mail ao enviar feedback é opcional. Só o usamos para responder a esse feedback, nunca para anúncios ou newsletters. Para apagá-lo, escreva para",
     "rightsHow": "Para exercer qualquer um desses direitos, escreva para"
   }
 }

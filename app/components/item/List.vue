@@ -3,7 +3,7 @@ const {t} = useI18n()
 const localePath = useLocalePath()
 import BrowseLayout from "~/components/BrowseLayout.vue";
 
-const {limit, showFilter, status, exactLimit, ordering, hidePaginator, title, desc, originalsOnly, perCreator} = defineProps({
+const {limit, showFilter, status, exactLimit, ordering, hidePaginator, title, desc, originalsOnly, perCreator, draw} = defineProps({
   title: {
     type: String,
     default: ''
@@ -38,6 +38,11 @@ const {limit, showFilter, status, exactLimit, ordering, hidePaginator, title, de
   },
   // Leave remixes out (Home): they repeat a piece already on the page.
   originalsOnly: {
+    type: Boolean,
+    default: false
+  },
+  // A "Draw this" link on every card (the /arts pages).
+  draw: {
     type: Boolean,
     default: false
   },
@@ -260,7 +265,13 @@ function isCurrentPreset(p: {width: number, height: number}): boolean {
       </div>
     </div>
     <div v-else-if="data" class="results">
-      <ItemCard v-for="(item, i) in visibleResults" :key="item.id" :value="item" :priority="i < 3"/>
+      <template v-for="(item, i) in visibleResults" :key="item.id">
+        <div v-if="draw" class="has-draw">
+          <ItemCard :value="item" :priority="i < 3"/>
+          <ItemDrawLink :value="item" placement="arts"/>
+        </div>
+        <ItemCard v-else :value="item" :priority="i < 3"/>
+      </template>
     </div>
     <Paginator
         v-if="!showFilter && !hidePaginator && limit > 6 && data?.results.length"

@@ -77,6 +77,7 @@ export interface K3Desk {
   startResize: (id: string, e: PointerEvent) => void
   toggleFold: (id: string) => void
   resetLayout: () => void
+  reflow: () => void // lay the unmoved windows out again
 }
 
 export const K3_DESK: InjectionKey<K3Desk> = Symbol('k3-desk')
@@ -522,7 +523,7 @@ export function provideK3Desk(desk: Ref<HTMLElement | null>, layout: K3Layout, s
   }, {immediate: true, flush: 'post'})
   onBeforeUnmount(() => ro?.disconnect())
 
-  const api: K3Desk = {places, guides, register, unregister, lift, startDrag, startResize, toggleFold, resetLayout}
+  const api: K3Desk = {places, guides, register, unregister, lift, startDrag, startResize, toggleFold, resetLayout, reflow: schedule}
   provide(K3_DESK, api)
   return api
 }

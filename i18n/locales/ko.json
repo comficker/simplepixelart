@@ -220,9 +220,14 @@
     "hard_mobile": "휴대폰에서",
     "hard_finding": "도구 찾기",
     "hard_other": "기타",
+    "email": "이메일 (선택)",
+    "emailNote": "감사 인사나 수정 완료 안내에만 사용합니다.",
+    "emailInvalid": "이메일 주소를 확인하거나 비워 두세요.",
     "sendFailed": "피드백을 보내지 못했어요. 잠시 후 다시 시도해 주세요.",
     "promptHint": "대신 그려 드릴까요? 생성기가 설명을 픽셀 아트로 바꿔 줍니다.",
-    "openGenerator": "생성기로 만들기"
+    "openGenerator": "생성기로 만들기",
+    "promptHintOff": "대신 그려 드릴까요? 생성기는 지금 꺼져 있습니다. 이미지를 픽셀 아트로 바꾸거나 완성된 작품에서 시작해 보세요.",
+    "openArts": "완성된 작품 보기"
   },
   "c_FooterBar": {
     "contact": "문의",
@@ -650,7 +655,8 @@
     "lightness": "명도",
     "adjustBoard": "이 보드의 모든 색상, 모든 레이어와 프레임",
     "adjustSelection": "이 레이어에서 선택한 픽셀만",
-    "adjustSelectionFrames": "이 레이어에서 선택한 픽셀, 모든 프레임"
+    "adjustSelectionFrames": "이 레이어에서 선택한 픽셀, 모든 프레임",
+    "sizeAndReference": "크기 및 참고 이미지"
   },
   "c_Palette": {
     "colorNHex": "색 {n}: {hex}",
@@ -1656,7 +1662,6 @@
     "strongTuneItFreeStrongChange": "<strong>무료로 다듬기</strong> — 크기 (16~128)를 바꾸고, 팔레트를 제한하고 (8/16/32), 배경을 잘라내거나 남기고, 대상에 맞춰 자르세요. 모든 변경은 같은 그림을 브라우저에서 다시 변환할 뿐입니다.",
     "theModelSOwnPictureThe": "모델이 직접 그린 그림 — 픽셀 아트 탭은 여기서 만들어집니다.",
     "whyTheResultIsEditableNot": "결과가 스크린샷이 아니라 편집 가능한 이유",
-    "youGetPixelsOnACanvas": "손에 들어오는 건 캔버스 위의 픽셀입니다. 납작한 이미지가 아니라 편집할 수 있는 것이죠.",
     "notAnImage": "이미지 파일이 아닙니다",
     "couldNotReadImage": "이미지를 읽을 수 없습니다",
     "thisSprite": "이 스프라이트",
@@ -1688,11 +1693,19 @@
     "phAnother": "다른 스프라이트를 설명하세요…",
     "phDefault": "몸을 말고 잠든 주황색 고양이…",
     "again": "다시",
-    "needCredits": "🪙{n} 필요",
     "claiming": "받는 중…",
     "statusLine": "{style} · {view} 시점 · {size} · {colors}색 · 배경 {backdrop}",
     "autoSize": "자동 크기",
-    "pixelArtGenerator": "픽셀 아트 생성기"
+    "pixelArtGenerator": "픽셀 아트 생성기",
+    "exPotion": "빛나는 초록 물약이 든 둥근 병",
+    "exSword": "갈색 손잡이가 달린 강철 검",
+    "exGhost": "작은 눈의 수줍은 하얀 유령",
+    "exSlime": "행복한 초록 슬라임",
+    "exCactus": "토분에 심은 분홍 꽃 선인장",
+    "exVillage": "달빛 아래 밤의 버섯 마을",
+    "examplesNote": "그림은 갤러리의 손으로 그린 작품이며 AI 결과가 아닙니다.",
+    "shortCredits": "보유 🪙{have}, 그림 한 장은 🪙{cost}: 🪙{n} 부족해요.",
+    "welcomeNote": "새 계정은 🪙{n}로 시작해요. 그림 한 장은 🪙{cost}예요."
   },
   "p_ideas": {
     "howToPick": "아이디어 고르는 법",
@@ -1789,8 +1802,7 @@
     "generateArtWithAi": "AI로 작품 만들기",
     "giftCreditsToCreatorsToShow": "크레딧을 선물해 좋아하는 작가의 작품에 마음을 전하세요.",
     "gotACodeFromAStream": "방송이나 이벤트, 번들에서 코드를 받으셨나요? 여기서 사용하세요.",
-    "inviteFriendsEarnForever": "친구를 초대하고 계속 받기",
-    "ofEveryCreditPackTheyBuy": "그 친구가 사는 크레딧 팩마다",
+    "inviteFriends": "친구 초대하기",
     "perFriendWhoJoins": "가입한 친구 한 명당",
     "redeem": "사용하기",
     "redeemACode": "코드 사용",
@@ -2415,7 +2427,10 @@
     "clickToRemoveFromTileset": "클릭하면 타일셋에서 제거",
     "refreshTiles": "타일 새로고침",
     "publishHeading": "타일셋 게시하기",
-    "publishTip": "갤러리에 게시"
+    "publishTip": "갤러리에 게시",
+    "tryExample": "예제 사용해 보기",
+    "exampleGrass": "풀",
+    "exampleDirt": "흙"
   },
   "p_tilesets_id_string": {
     "paintMap": "맵 그리기",
@@ -3590,6 +3605,7 @@
     "rightsDelete": "삭제: 계정과 계정에 연결된 데이터의 삭제를 요청할 수 있습니다.",
     "rightsWithdraw": "동의 철회: 위의 쿠키 설정 버튼을 사용하세요. 거부를 선택하면 이 사이트에서 이미 설정한 Google 애널리틱스 및 Google Ads 쿠키도 삭제됩니다.",
     "rightsObject": "이의 제기 및 신고: 데이터 이용에 이의를 제기하거나 현지 개인정보 보호 기관에 민원을 제기할 수 있습니다.",
+    "feedbackEmail": "피드백을 보낼 때 이메일은 선택 사항입니다. 해당 피드백에 답장하는 데만 사용하며 광고나 뉴스레터에는 쓰지 않습니다. 삭제를 원하시면 다음 주소로 이메일을 보내 주세요:",
     "rightsHow": "이 권리를 행사하려면 다음 주소로 이메일을 보내 주세요:"
   }
 }

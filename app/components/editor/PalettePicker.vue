@@ -42,6 +42,7 @@ function setSort(s: string) { sort.value = s; fetchList() }
 
 function applyLibrary(p: Palette) {
   store.applyPalette(p.colors, mode.value, p.id)
+  trackFeature('palette')
   toast.success(t(mode.value === 'append' ? 'c_PalettePicker.addedName' : 'c_PalettePicker.appliedName', {name: p.name}))
   open.value = false
 }
@@ -105,6 +106,7 @@ watch(count, () => { if (lastFile) reDetect() })
 function applyImage() {
   if (!detected.value.length) return
   store.applyPalette(detected.value, mode.value, null)
+  trackFeature('palette')
   toast.success(t('c_PalettePicker.appliedFromImage'))
   open.value = false
 }

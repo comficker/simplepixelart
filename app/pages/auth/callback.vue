@@ -9,23 +9,20 @@ useHead({
 
 const route = useRoute()
 const router = useRouter()
-const authToken = useStatefulCookie('auth_token')
 const authTokenRefresh = useStatefulCookie('auth_token_refresh')
 const auth = useAuthStore()
+const fresh = useState('auth_fresh', () => false)
 
 const error = ref<string | null>(null)
 
 onMounted(async () => {
-  const access = (route.query.access_token as string | undefined) || ''
-  const refresh = (route.query.refresh_token as string | undefined) || ''
-
-  if (!access || !refresh) {
+  // The tokens are already in the cookies: server/middleware/auth-tokens.ts
+  // took them off the address before this page opened.
+  if (!fresh.value || !authTokenRefresh.value) {
     error.value = t('p_auth_callback.missingTokens')
     return
   }
-
-  authToken.value = access
-  authTokenRefresh.value = refresh
+  fresh.value = false
 
   await auth.restore()
 
@@ -37,7 +34,7 @@ onMounted(async () => {
     useLocalSync().offer()
   }
 
-  const next = (route.query.next as string | undefined) || '/'
+  const next = (route.query.next as string | undefined) || useLoginModal().takeReturn() || '/'
   router.replace(next)
 })
 </script>

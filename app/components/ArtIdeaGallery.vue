@@ -4,14 +4,14 @@ import type {SharedPage} from '~/types'
 // A gallery of pieces to copy, each with a "Draw this" link into the editor.
 // `grid` draws the cell lines over each piece (one per pixel), for pages
 // whose readers want to copy a piece square by square.
-const props = defineProps<{ items: SharedPage[], grid?: boolean }>()
+const props = withDefaults(defineProps<{ items: SharedPage[], grid?: boolean, placement?: string }>(), {placement: 'ideas'})
 const artAlt = useArtAlt()
 const artImage = useArtImage()
 </script>
 
 <template>
   <ul class="results idea-gallery">
-    <li v-for="(a, i) in props.items" :key="a.id">
+    <li v-for="(a, i) in props.items" :key="a.id" class="has-draw">
       <NuxtLinkLocale :to="`/art/${a.id_string}`" class="idea-card">
         <span
             class="idea-art"
@@ -25,9 +25,7 @@ const artImage = useArtImage()
           >
         </span>
       </NuxtLinkLocale>
-      <NuxtLinkLocale :to="`/editor?id=${a.id_string}`" rel="nofollow" class="idea-draw">
-        <span class="icon icon-pen" aria-hidden="true"/><span>{{ $t('p_easy-pixel-art.drawThis') }}</span>
-      </NuxtLinkLocale>
+      <ItemDrawLink :value="a" :placement="placement"/>
     </li>
   </ul>
 </template>
@@ -40,7 +38,6 @@ const artImage = useArtImage()
 }
 
 .idea-gallery li {
-  position: relative;
   margin: 0;
 }
 
@@ -106,45 +103,9 @@ const artImage = useArtImage()
   pointer-events: none;
 }
 
-/* The card's counts chip (.card-stat), as a link. */
-.idea-draw {
-  position: absolute;
-  left: 5px;
+.idea-gallery .draw-link {
+  top: auto;
   bottom: 5px;
-  z-index: 2;
-  display: inline-flex;
-  align-items: center;
-  gap: 2px;
-  padding: 1px 5px;
-  font-size: var(--text-2xs);
-  font-weight: 700;
-  line-height: 1.4;
-  color: #fff;
-  text-decoration: none;
-  background: rgba(0, 0, 0, 0.62);
-  border-radius: var(--radius-pill);
-}
-
-.idea-draw .icon {
-  width: var(--icon-xs);
-  height: var(--icon-xs);
-}
-
-.idea-draw:focus-visible {
-  outline: 2px solid var(--primary);
-  outline-offset: 1px;
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .idea-draw {
-    opacity: 0;
-    transition: opacity var(--transition);
-  }
-
-  .idea-gallery li:hover .idea-draw,
-  .idea-draw:focus-visible {
-    opacity: 1;
-  }
 }
 
 /* Touch: the chip always shows, so the art stops above it. */

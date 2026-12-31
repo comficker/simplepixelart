@@ -22,6 +22,7 @@ const config = useRuntimeConfig()
 const artImage = useArtImage()
 const artAlt = useArtAlt()
 const localHtml = useLocalHtml()
+const openInEditor = useOpenInEditor()
 const fmt = (n: number) => new Intl.NumberFormat(locale.value).format(n)
 
 const featured = computed(() => props.items.slice(0, 12))
@@ -57,9 +58,17 @@ const pdf = (it: SharedPage) => `${config.public.api}/coloring/files/art-preview
           <h3 class="rank-name"><NuxtLinkLocale :to="`/art/${it.id_string}`" class="adm-link">{{ it.name || it.id_string }}</NuxtLinkLocale></h3>
           <span class="rank-count">{{ $t('seo.topic.spec', {size: `${it.width}×${it.height}`, cells: fmt(it.width * it.height)}) }}</span>
           <span class="adm-row-actions">
-            <NuxtLinkLocale :to="`/editor?id=${it.id_string}`" rel="nofollow" class="widget-ctl-btn" :title="$t('seo.topic.edit')" :aria-label="$t('seo.topic.edit')">
+            <button
+                type="button"
+                class="widget-ctl-btn"
+                :title="$t('seo.topic.edit')"
+                :aria-label="`${$t('seo.topic.edit')}: ${it.name || it.id_string}`"
+                @click="openInEditor(it.id_string, $event)"
+                @mousedown.middle.prevent
+                @auxclick.middle="openInEditor(it.id_string, $event)"
+            >
               <span class="icon icon-pen"/>
-            </NuxtLinkLocale>
+            </button>
             <a :href="pdf(it)" rel="nofollow" target="_blank" class="widget-ctl-btn" :title="$t('seo.topic.pdf')" :aria-label="$t('seo.topic.pdf')">
               <span class="icon icon-download"/>
             </a>

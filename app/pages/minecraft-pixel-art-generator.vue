@@ -133,6 +133,7 @@ function download() {
     a.href = URL.createObjectURL(blob)
     a.download = `minecraft-pixel-art-${w.value}x${h.value}.png`
     a.click()
+    track('tool_export', {placement: 'minecraft', format: 'png'})
     setTimeout(() => URL.revokeObjectURL(a.href), 1000)
   }, 'image/png')
 }
@@ -312,7 +313,7 @@ useCustomSeoMeta({
         <li><NuxtLink to="/converter">Image to pixel art converter</NuxtLink></li>
         <li><NuxtLink to="/pixel-art-resizer">Pixel art resizer</NuxtLink></li>
         <li><NuxtLink to="/arts/minecraft">Minecraft pixel art gallery</NuxtLink></li>
-        <li><NuxtLink to="/editor">Pixel art editor</NuxtLink></li>
+        <li><NuxtLink to="/editor">Pixel art maker</NuxtLink></li>
       </ul>
     </template>
   </ToolLayout>

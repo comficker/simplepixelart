@@ -34,6 +34,8 @@ async function onOpen() {
     })
     items.value = res.results || []
     loaded.value = true
+    // Someone's like, remix or follow was seen; an empty list tells nothing.
+    if (items.value.length) track('notifications_view')
     if (unread.value > 0) {
       await useNativeFetch('/activity/notifications-read/', {method: 'POST', body: {}})
       unread.value = 0

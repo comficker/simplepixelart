@@ -557,9 +557,8 @@ input[type=number] {
 }
 
 @media (min-width: 1280px) {
-    /* Less the anchor ad, while one shows (plugins/ad-anchor.client.ts). */
     .main-wrapper.dash:has(.page > .tool-doc) .dash-main {
-        height: calc(100vh - var(--ad-anchor-h, 0px));
+        height: 100vh;
         min-height: 0;
     }
 
@@ -886,7 +885,8 @@ input[type=number] {
 }
 
 @media (max-width: 479px) {
-    .gen-send-label {
+    /* The label stays: the wand gives up its room instead. */
+    .gen-send > .icon-auto-fix {
         display: none;
     }
 }
@@ -2601,6 +2601,26 @@ html.editor-fullscreen .editor .canvas-col > .widget:not(:first-child) {
     border-top: 1px solid var(--border);
 }
 
+/* Only where the page footer is hidden (1280+), and not beside the footer
+   links, which already have it. */
+.foot-feedback {
+    display: none;
+    margin-left: auto;
+    font-size: var(--text-xs);
+    color: var(--muted);
+    transition: color var(--transition);
+}
+
+.foot-feedback:hover {
+    color: var(--primary);
+}
+
+@media (min-width: 1280px) {
+    .editor-foot:not(:has(> .footer-left)) > .foot-feedback {
+        display: inline-flex;
+    }
+}
+
 .editor-foot-hint {
     flex: 1 1 auto;
     min-width: 0;
@@ -4253,8 +4273,8 @@ html.editor-fullscreen .consent {
 }
 
 @media (max-width: 479px) {
-    .tm-publish-label {
-        display: none;   
+    .tm-publish:not(.tm-labelled) .tm-publish-label {
+        display: none;
     }
 }
 
@@ -4266,6 +4286,12 @@ html.editor-fullscreen .consent {
 
 .publish-actions .btn {
     white-space: nowrap;
+}
+
+/* Two long labels, one under the other; the main one first. */
+.publish-actions.stacked {
+    flex-direction: column-reverse;
+    gap: var(--space-2);
 }
 
 .publish-status-row {
@@ -5453,11 +5479,6 @@ select.publish-input { height: var(--tm-ctl, 34px); cursor: pointer; }
     display: none;
 }
 
-/* A page that scrolls as a whole keeps its end clear of the anchor ad. */
-body {
-    padding-bottom: var(--ad-anchor-h, 0px);
-}
-
 html:is(:lang(ja), :lang(ko), :lang(zh), :lang(ru)) :is(.screen-title, .home-hero-title, .page-hero .page-hero-cta .btn, .rv-label) {
     font-family: var(--font-display);
     font-weight: 800;
@@ -5479,7 +5500,7 @@ html:is(:lang(ja), :lang(ko), :lang(zh), :lang(ru)) :is(.page-hero .page-hero-ct
    The editor alone: no site navigation, readme, ads or footer around it, and
    none of the editor's buttons that lead to the site (.web-only). */
 
-html.windows-app :is(.web-only, .dash-side, .dash-top, .dash-main > header, .dash-main > footer, .tool-doc, .tool-split) {
+html.windows-app :is(.web-only, .foot-feedback, .dash-side, .dash-top, .dash-main > header, .dash-main > footer, .tool-doc, .tool-split) {
     display: none !important;
 }
 
@@ -5557,4 +5578,77 @@ html.windows-app .main-wrapper.dash {
     .key-list {
         columns: 1;
     }
+}
+
+/* An anchor ad at the top of the screen (plugins/ad-anchor.client.ts sets
+   .ad-top and --ad-top while one shows). The ad stays as AdSense draws it;
+   the page, everything pinned to the screen and the dialogs start below it. */
+html.ad-top {
+    scroll-padding-top: var(--ad-top);
+}
+
+/* Over AdSense's inline padding, which is not always the bar's height. */
+html.ad-top body {
+    padding-top: var(--ad-top) !important;
+}
+
+html.ad-top .dash-main {
+    min-height: calc(100vh - var(--ad-top));
+}
+
+/* The tools' row of buttons follows the scroll under the ad, so Export, Save
+   and Publish stay in reach. */
+@media (max-width: 1279px) {
+    html.ad-top .tool-main > .widget-head {
+        position: sticky;
+        top: var(--ad-top);
+        z-index: 20;
+        background: var(--surface);
+    }
+}
+
+@media (min-width: 1024px) {
+    html.ad-top .dash-side {
+        top: var(--ad-top);
+        height: calc(100vh - var(--ad-top));
+    }
+}
+
+@media (min-width: 1280px) {
+    html.ad-top .main-wrapper.dash:has(.page > .tool-doc) .dash-main,
+    html.ad-top .main-wrapper.dash:has(.browse) .dash-main {
+        height: calc(100vh - var(--ad-top));
+        min-height: 0;
+    }
+}
+
+html.ad-top :is(.share-overlay, .cmdk-overlay, .editor-boot-veil, .top-progress),
+html.ad-top.editor-fullscreen .editor {
+    top: var(--ad-top);
+}
+
+html.ad-top.editor-fullscreen .editor {
+    height: calc(100% - var(--ad-top));
+}
+
+/* A dialog scrolls inside itself when the ad leaves it too little room. */
+html.ad-top .share-modal {
+    max-height: calc(100dvh - var(--ad-top) - var(--space-6));
+    overflow-y: auto;
+}
+
+/* An ad at the bottom lies over the page (.ad-bottom, --ad-bottom): only the
+   dialogs move, so their buttons stay above it. */
+html.ad-bottom .share-overlay {
+    padding-bottom: var(--ad-bottom);
+}
+
+html.ad-bottom .share-modal {
+    max-height: calc(100dvh - var(--ad-bottom) - var(--space-6));
+    overflow-y: auto;
+}
+
+html.ad-top .onb-modal .onb-body > .btn.block {
+    position: sticky;
+    bottom: 0;
 }

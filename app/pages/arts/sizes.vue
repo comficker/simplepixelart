@@ -1,4 +1,5 @@
 <script setup lang="ts">
+const easyArtLink = useEasyArtLink()
 import {KEEP_THIN_SIZES, MIN_SIZE_ARTS} from '~/helper/thin-tags'
 
 const {t, locale} = useI18n()
@@ -63,7 +64,7 @@ useCustomSeoMeta({
       <ul>
         <li><NuxtLinkLocale to="/pixel-art-grid">{{ $t('p_pixel-art-grid.h1') }}</NuxtLinkLocale></li>
         <li><NuxtLinkLocale to="/8-bit-pixel-art">{{ $t('p_8-bit-pixel-art.h1') }}</NuxtLinkLocale></li>
-        <li><NuxtLinkLocale to="/easy-pixel-art">{{ $t('p_easy-pixel-art.easyPixelArt') }}</NuxtLinkLocale></li>
+        <li><NuxtLinkLocale :to="easyArtLink">{{ $t('p_easy-pixel-art.easyPixelArt') }}</NuxtLinkLocale></li>
       </ul>
     </template>
   </ToolLayout>

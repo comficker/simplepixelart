@@ -2,7 +2,7 @@ import {defineStore} from 'pinia'
 import type {AnimationTag, EditorData, Layer, SharedPage} from "~/types";
 import {useNativeFetch} from "~/composables/useCustomFetch";
 import {useHasWork} from "~/composables/useHasWork";
-import {failReason, track} from "~/composables/useTrack";
+import {failReason, track, trackFeature} from "~/composables/useTrack";
 import {cloneDeep, generateUUID, getStorageItem, key2Point, setWorkspaces, sharedPage2EditorData} from "~/helper/utils";
 import {DEFAULT_EDITOR_DATA} from "~/helper/constants";
 import {markRaw, ref, shallowRef, toRaw, watch} from "vue";
@@ -2172,6 +2172,7 @@ export const useEditor = defineStore('editor', () => {
             y: 0
         });
         saveState();
+        trackFeature('layers')
     }
 
     function toggleLayerVisibility(index: number) {

@@ -8,7 +8,8 @@ const auth = useAuthStore()
 const localSync = useLocalSync()
 const googleAuthUrl = useGoogleAuthUrl()
 
-const mode = ref<'login' | 'register'>(useLoginModal().mode.value)
+const loginModal = useLoginModal()
+const mode = ref<'login' | 'register'>(loginModal.mode.value)
 const form = reactive({username: '', email: '', password: '', repeat: ''})
 const reveal = ref(false)
 const busy = ref(false)
@@ -68,7 +69,7 @@ async function submit() {
       @close="emit('close')"
   >
     <div class="share-stack login-stack">
-      <a :href="googleAuthUrl" class="btn secondary wide">
+      <a :href="googleAuthUrl" class="btn secondary wide" @click="loginModal.leaving()">
         <img src="/images/google-g.svg" alt="Google" class="google-g" width="20" height="20">
         <span>{{ $t('c_PXEditor.loginWithGoogle') }}</span>
       </a>

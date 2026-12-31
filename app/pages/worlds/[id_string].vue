@@ -81,6 +81,7 @@ async function downloadPng(scale: number) {
     const blob = await showcase.value.toPng(scale)
     if (!blob) return
     downloadBlob(blob, `${data.value?.id_string || 'world'}${scale > 1 ? `@${scale}x` : ''}.png`)
+    track('tool_export', {placement: 'world', format: 'png'})
   } finally {
     dlScale.value = null
   }
@@ -128,6 +129,7 @@ async function runExport(kind: 'godot' | 'tiled' | 'json') {
     const f = kind === 'json' ? exportJSON(src, config.public.api as string)
         : kind === 'godot' ? await exportGodot(src) : await exportTiled(src)
     downloadBlob(f.blob, f.filename)
+    track('tool_export', {placement: 'world', format: kind})
     if (f.missing) toast.warning(t('p_tilemaps_editor.tilesNotExported', {count: f.missing}, f.missing))
   } catch {
     toast.error(t('p_tilemaps_editor.couldNotExportTilesFailed'))

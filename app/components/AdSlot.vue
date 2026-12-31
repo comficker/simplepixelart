@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import {isWindowsApp} from '~/helper/windows-app'
+import {cleanAddressBar} from '~/helper/auth-url'
 
 const {t} = useI18n()
 
@@ -48,6 +49,7 @@ function ensureScript() {
   if (w.__adsScriptInjected) return
   w.__adsScriptInjected = true
   const inject = () => {
+    cleanAddressBar()
     const s = document.createElement('script')
     s.async = true
     s.crossOrigin = 'anonymous'

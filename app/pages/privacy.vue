@@ -55,9 +55,10 @@ const {openSettings} = useConsent()
       <li>{{ $t('p_privacy.rightsObject') }}</li>
     </ul>
     <p>{{ $t('p_privacy.rightsHow') }} <a href="mailto:comficker@gmail.com?subject=Privacy%20Request">comficker@gmail.com</a></p>
+    <p>{{ $t('p_privacy.feedbackEmail') }} <a href="mailto:hello@simplepixelart.com?subject=Privacy%20Request">hello@simplepixelart.com</a></p>
 
     <h2>Windows App</h2>
-    <p>The SimplePixelArt app for Windows opens our pixel art editor in its own window, and this policy covers it too. It shows no ads and sells nothing.</p>
+    <p>The Simple Pixel Art app for Windows opens our pixel art editor in its own window, and this policy covers it too. It shows no ads and sells nothing.</p>
     <ul>
       <li>Your drawings are saved on your PC, in the storage of Microsoft Edge. Clearing the data Edge keeps for simplepixelart.com, or removing the app together with its data, deletes them.</li>
       <li>The app does not ask you to sign in. If you are already signed in to simplepixelart.com in Edge, the app uses that account and saves your drawings to it.</li>
