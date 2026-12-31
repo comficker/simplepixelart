@@ -3262,7 +3262,7 @@ function handleKeyDown(e: any) {
     store.isPlaying = e.key === 'Enter' && !was;
     if (e.key !== 'Enter') store.setActiveFrame(e.key === 'Home' ? 0 : store.frameCount - 1);
     e.preventDefault();
-  } else if (!mod && !e.altKey && TOOL_KEYS[key] && !e.repeat) {
+  } else if (!mod && !e.altKey && TOOL_KEYS[key] && !e.repeat && !(key === 'a' && isWindowsApp())) {
     if (key === 'm') toggleSelect();
     else store.setTool(TOOL_KEYS[key]!);
     e.preventDefault();
@@ -5460,7 +5460,7 @@ onMounted(async () => {
   }
   // A tileset page sent us here to draw with its tiles: the art brush picks
   // the set up itself once it shows (StampPicker reads ?stamp).
-  if (route.query.stamp) store.setTool('stamp')
+  if (route.query.stamp && !isWindowsApp()) store.setTool('stamp')
   if (route.query.palette) {
     try {
       const pal = await useNativeFetch<any>(`/coloring/palettes/${route.query.palette}/`)
@@ -5804,7 +5804,7 @@ watch(
               <button class="file-menu-item" @click="openArtPicker">
                 <span class="icon icon-workspace"/><span>{{ $t('c_PXEditor.loadBoard') }}</span>
               </button>
-              <button class="file-menu-item" @click="openBasePicker">
+              <button class="file-menu-item web-only" @click="openBasePicker">
                 <span class="icon icon-stamp"/><span>{{ $t('c_PXEditor.startFromBase') }}</span>
               </button>
               <button class="file-menu-item web-only" @click="openGenerator">
@@ -6396,7 +6396,7 @@ watch(
               <span class="tool-name">{{ $t('c_PXEditor.mdockPick') }}</span>
             </Square>
           </ui-tooltip>
-          <ui-tooltip :text="$t('c_PXEditor.artBrushAStampATile')">
+          <ui-tooltip class="web-only" :text="$t('c_PXEditor.artBrushAStampATile')">
             <Square :aria-label="$t('c_PXEditor.artBrush')" @click="store.setTool('stamp')" :class="{ active: store.currentTool === 'stamp' }">
               <span class="icon icon-stamp"/>
               <span class="tool-name">{{ $t('c_PXEditor.artBrush') }}</span>
@@ -6705,7 +6705,7 @@ watch(
               <button type="button" class="widget-ctl-btn" :title="$t('c_PreviewSettings.title')" :aria-label="$t('c_PreviewSettings.title')" @click="showPreviewSettings = true">
                 <span class="icon icon-cog"/>
               </button>
-              <a v-if="editorData.id_string" class="widget-ctl-btn" :title="$t('common.openPublicPage')" :aria-label="$t('common.openPublicPage')" target="_blank" :href="localePath(`/art/${editorData.id_string}`)">
+              <a v-if="editorData.id_string" class="widget-ctl-btn web-only" :title="$t('common.openPublicPage')" :aria-label="$t('common.openPublicPage')" target="_blank" :href="localePath(`/art/${editorData.id_string}`)">
                 <span class="icon icon-link"/>
               </a>
             </div>
@@ -6915,7 +6915,7 @@ watch(
           <button type="button" class="mdock-tool" @click="editSelection(store.rotateSelection)">
             <span class="icon icon-rotate-right"/><span class="mdock-label">{{ $t('c_PXEditor.rotate') }}</span>
           </button>
-          <button type="button" class="mdock-tool" :class="{active: store.currentTool === 'stamp'}" @click="dockRun(() => store.setTool('stamp'))">
+          <button type="button" class="mdock-tool web-only" :class="{active: store.currentTool === 'stamp'}" @click="dockRun(() => store.setTool('stamp'))">
             <span class="icon icon-tool-stamp"/><span class="mdock-label">{{ $t('c_PXEditor.artBrush') }}</span>
           </button>
           <button type="button" class="mdock-tool" @click="dockRun(() => editSelection(store.flipSelectionHorizontal))">

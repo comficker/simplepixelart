@@ -5498,7 +5498,8 @@ html:is(:lang(ja), :lang(ko), :lang(zh), :lang(ru)) :is(.page-hero .page-hero-ct
 
 /* ---- Windows app (helper/windows-app.ts puts the class on <html>) -------
    The editor alone: no site navigation, readme, ads or footer around it, and
-   none of the editor's buttons that lead to the site (.web-only). */
+   none of the editor's buttons that lead to the site or to other people's
+   art (.web-only). */
 
 html.windows-app :is(.web-only, .foot-feedback, .dash-side, .dash-top, .dash-main > header, .dash-main > footer, .tool-doc, .tool-split) {
     display: none !important;

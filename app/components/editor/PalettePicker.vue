@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import {isWindowsApp} from '~/helper/windows-app'
 import {toRaw} from "vue";
 import {toast} from "vue-sonner";
 import {debounce} from "~/helper/utils";
@@ -23,7 +24,9 @@ async function fetchList() {
   loadingList.value = true
   try {
     const res = await useNativeFetch<ResponsePalette>('/coloring/palettes/', {
-      query: {search: q.value || undefined, ordering: sort.value, page_size: 30},
+      // The Windows app shows nothing made by other users (its Store age rating
+      // says so): our own palettes only.
+      query: {search: q.value || undefined, ordering: sort.value, page_size: 30, source: isWindowsApp() ? 'curated' : undefined},
     })
     palettes.value = res.results || []
   } catch {
@@ -125,7 +128,7 @@ watch(open, (v) => {
     <header class="pp-head">
       <div class="pp-tabs">
         <button class="pp-tab" :class="{active: tab === 'browse'}" @click="tab = 'browse'">{{ $t('c_PalettePicker.browse') }}</button>
-        <button class="pp-tab" :class="{active: tab === 'save'}" @click="tab = 'save'">{{ $t('c_PalettePicker.saveCurrent') }}</button>
+        <button class="pp-tab web-only" :class="{active: tab === 'save'}" @click="tab = 'save'">{{ $t('c_PalettePicker.saveCurrent') }}</button>
         <button class="pp-tab" :class="{active: tab === 'image'}" @click="tab = 'image'">{{ $t('common.fromImage') }}</button>
       </div>
     </header>
@@ -196,7 +199,7 @@ watch(open, (v) => {
       </div>
       <div class="pp-image-actions">
         <button class="btn primary pp-action" :disabled="!detected.length" @click="applyImage">{{ $t('c_PalettePicker.applyToCanvas') }}</button>
-        <NuxtLinkLocale to="/palettes/color-palette-from-image" class="pp-publish-link">{{ $t('c_PalettePicker.publishAsPalette') }}</NuxtLinkLocale>
+        <NuxtLinkLocale to="/palettes/color-palette-from-image" class="pp-publish-link web-only">{{ $t('c_PalettePicker.publishAsPalette') }}</NuxtLinkLocale>
       </div>
     </div>
   </UiModal>
