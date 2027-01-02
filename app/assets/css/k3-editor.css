@@ -278,6 +278,20 @@ html:not(.editor-fullscreen) .k3-skin .editor > .editor-toolbar {
     height: 8px;
 }
 
+/* Fingers: bigger keys, and the band grows around them. */
+@media (pointer: coarse) {
+    .k3-skin .k3-desk .widget-head .widget-ctl-btn {
+        height: 30px;
+        min-width: 30px;
+        min-height: 30px;
+    }
+
+    .k3-skin .k3-desk .widget-head .widget-ctl-btn .icon {
+        width: 12px;
+        height: 12px;
+    }
+}
+
 .k3-skin .k3-desk .widget-head .widget-ctl-btn.active {
     box-shadow: inset 0 0 0 2px var(--k3-ink);
 }
@@ -624,6 +638,13 @@ html:is(:lang(ru), :lang(ja), :lang(pl)) .k3-skin .k3-desk .k3-win.tool-rail[sty
     background: var(--k3-cream);
     box-shadow: inset 0 0 0 2px var(--k3-ink);
     cursor: pointer;
+}
+
+@media (pointer: coarse) {
+    .k3-skin .k3-desk .widget-head > .k3-fold {
+        width: 30px;
+        height: 30px;
+    }
 }
 
 .k3-skin .k3-fold-mn {

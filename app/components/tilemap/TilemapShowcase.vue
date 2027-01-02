@@ -261,6 +261,10 @@ watch([cfg, () => props.items], () => { loadImages(); refreshAnims() }, {deep: t
   font-variant-numeric: tabular-nums;
 }
 
+@media (pointer: coarse) {
+  .tm-zoom-btn, .tm-zoom-pct { min-width: 36px; height: 36px; }
+}
+
 .tm-zoom-btn:hover:not(:disabled),
 .tm-zoom-pct:hover {
   background: var(--surface-2);
