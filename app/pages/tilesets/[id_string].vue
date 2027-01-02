@@ -290,6 +290,14 @@ function drawWithTiles() {
     </template>
 
     <div class="screen">
+      <Widget v-if="world?.meta?.config" class="tsd-preview">
+        <div class="tsd-stage" :style="worldRatio ? {'--tsd-ratio': worldRatio} : undefined">
+          <ClientOnly>
+            <TilemapShowcase flush :config="world.meta.config" :items="worldItems as any" :tileset="data?.id_string" :world="world?.id_string"/>
+          </ClientOnly>
+        </div>
+      </Widget>
+
       <Widget class="tsd-actions-main">
         <div class="tsd-actions">
           <TilesetDownload v-if="license" :about="about" :name="title" :username="data.username" :busy="downloading" @download="download"/>
@@ -305,14 +313,6 @@ function drawWithTiles() {
             <span class="icon icon-pencil"/>
             <span>{{ $t('common.editTileset') }}</span>
           </NuxtLinkLocale>
-        </div>
-      </Widget>
-
-      <Widget v-if="world?.meta?.config" class="tsd-preview">
-        <div class="tsd-stage" :style="worldRatio ? {'--tsd-ratio': worldRatio} : undefined">
-          <ClientOnly>
-            <TilemapShowcase flush :config="world.meta.config" :items="worldItems as any" :tileset="data?.id_string" :world="world?.id_string"/>
-          </ClientOnly>
         </div>
       </Widget>
 
@@ -510,9 +510,10 @@ img.tsd-tile-img {
   display: none;
 }
 
-/* Hidden, it is still the screen's first child: the widget after it took
-   the rule a screen draws between widgets, doubling the head's own line. */
-.screen > .tsd-actions-main + .widget {
+/* A set with no map: hidden, this is still the screen's first child, and the
+   widget after it took the rule a screen draws between widgets, doubling the
+   head's own line. */
+.screen > .tsd-actions-main:first-child + .widget {
   border-top: 0;
 }
 
@@ -521,7 +522,7 @@ img.tsd-tile-img {
     display: block;
   }
 
-  .screen > .tsd-actions-main + .widget {
+  .screen > .tsd-actions-main:first-child + .widget {
     border-top: 1px solid var(--border);
   }
 
