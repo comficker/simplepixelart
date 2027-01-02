@@ -8,13 +8,15 @@
  * bottom edge, as Tiled tile objects or Godot sprites. Object layers become
  * named points.
  *
- * Grid maps only: an isometric map still goes through tilemap-export.ts.
+ * Isometric maps: Godot's goes through here on a tileset of its own
+ * (iso-export.ts), Tiled's through tilemap-export.ts.
  */
 import {
-  FLIP_D, FLIP_H, FLIP_V, flagsOf, offsetOf, tileOf, type TilemapConfig,
+  computeGeometry, FLIP_D, FLIP_H, FLIP_V, flagsOf, offsetOf, tileOf, type TilemapConfig,
 } from '~/helper/tilemap'
 import type {AtlasRect, PackedTileset} from '~/helper/tileset-pack'
 import {buildTiledTilesetJSON} from '~/helper/engine-export'
+import type {IsoTileset} from '~/helper/iso-export'
 import type {TileAnim} from '~/helper/tile-anim'
 import {cellPhase} from '~/helper/tile-anim'
 
@@ -94,7 +96,7 @@ export interface MapExportInput {
 
 /** The atlas rect a ground cell draws from: its terrain's slot when painted
  * with a terrain (that copy carries the terrain bits), else its tile. */
-function groundRect(inp: MapExportInput, layerTerrain: Record<string, string>, k: string, id: number) {
+function groundRect(inp: Pick<MapExportInput, 'pack'>, layerTerrain: Record<string, string>, k: string, id: number) {
   const tid = layerTerrain[k]
   return (tid && inp.pack.terrainCell.get(tid)?.get(id)) || inp.pack.cellOf.get(id) || null
 }
@@ -297,9 +299,18 @@ function nodeName(raw: string, taken: Set<string>) {
 const q = (s: string) => `"${s.replace(/\\/g, '\\\\').replace(/"/g, '\\"')}"`
 const num = (n: number) => (Number.isInteger(n) ? String(n) : String(Math.round(n * 1000) / 1000))
 
-export function buildGodotMap(inp: MapExportInput & { slugOf: (id: number) => string }): { tscn: string; missing: number } {
+type GodotMapInput = Omit<MapExportInput, 'pack' | 'tilesetImage' | 'animated'> & { slugOf: (id: number) => string }
+    & ({ iso: IsoTileset } | Pick<MapExportInput, 'pack' | 'animated'>)
+
+export function buildGodotMap(inp: GodotMapInput): { tscn: string; missing: number } {
   const c = inp.config
-  const cw = c.cellW, ch = c.cellH
+  const geo = computeGeometry(c)
+  const cw = geo.tileW, ch = geo.tileH
+  // The middle of a cell, as TileMapLayer.map_to_local gives it. An isometric
+  // map starts at its top cell there, not at the corner of the picture.
+  const middle = (col: number, row: number) => c.mode === 'iso'
+      ? {x: (col - row + 1) * cw / 2, y: (col + row + 1) * ch / 2}
+      : {x: col * cw + cw / 2, y: row * ch + ch / 2}
   let missing = 0
   const subs: string[] = []
   const nodes: string[] = []
@@ -331,8 +342,9 @@ export function buildGodotMap(inp: MapExportInput & { slugOf: (id: number) => st
       nodes.push(`[node name=${q(layerName)} type="Node2D" parent="."]`, `visible = ${l.visible}`, '')
       const taken = new Set<string>()
       for (const o of l.objects || []) {
+        const at = middle(o.col, o.row)
         nodes.push(`[node name=${q(nodeName(o.name, taken))} type="Marker2D" parent=${q(layerName)}]`,
-            `position = Vector2(${num(o.col * cw + cw / 2)}, ${num(o.row * ch + ch / 2)})`, '')
+            `position = Vector2(${num(at.x)}, ${num(at.y)})`, '')
       }
       continue
     }
@@ -351,12 +363,18 @@ export function buildGodotMap(inp: MapExportInput & { slugOf: (id: number) => st
         // Stands on the cell's bottom edge, centred — and that point is the
         // node's position, so y-sort orders sprites by where they stand.
         const [dx, dy] = offsetOf(l, k)
+        const at = middle(col, row)
+        // A quarter turn is a diagonal mirror of the node (turned, and its y
+        // reversed), so what sits inside it has x and y swapped.
+        const turned = !!(f & FLIP_D)
+        const swap = (x: number, y: number) => turned ? `Vector2(${num(y)}, ${num(x)})` : `Vector2(${num(x)}, ${num(y)})`
         const common = [
-          `position = Vector2(${num(col * cw + cw / 2 + dx)}, ${num((row + 1) * ch + dy)})`,
+          `position = Vector2(${num(at.x + dx)}, ${num(at.y + ch / 2 + dy)})`,
+          ...(turned ? ['rotation = 1.5707964', 'scale = Vector2(1, -1)'] : []),
           'centered = false',
-          `offset = Vector2(${num(-r.w / 2)}, ${num(-r.h)})`,
-          ...(f & FLIP_H ? ['flip_h = true'] : []),
-          ...(f & FLIP_V ? ['flip_v = true'] : []),
+          `offset = ${swap(-r.w / 2, -r.h)}`,
+          ...(f & (turned ? FLIP_V : FLIP_H) ? ['flip_h = true'] : []),
+          ...(f & (turned ? FLIP_H : FLIP_V) ? ['flip_v = true'] : []),
         ]
         if (frames) {
           if (!framesRes.has(id)) {
@@ -377,12 +395,18 @@ export function buildGodotMap(inp: MapExportInput & { slugOf: (id: number) => st
         if (inp.solid.has(id)) {
           // A sprite blocks with its footprint, the bottom cell-row it covers.
           const fh = Math.min(ch, r.h)
-          const key = `${r.w}x${fh}`
-          if (!footprint.has(key)) footprint.set(key, sub('RectangleShape2D', [`size = Vector2(${r.w}, ${fh})`]))
+          const key = `${r.w}x${fh}${turned ? 't' : ''}`
+          if (!footprint.has(key)) {
+            footprint.set(key, c.mode === 'iso'
+                ? sub('ConvexPolygonShape2D', [`points = PackedVector2Array(${(turned
+                    ? [-ch / 2, 0, 0, cw / 2, ch / 2, 0, 0, -cw / 2]
+                    : [0, -ch / 2, cw / 2, 0, 0, ch / 2, -cw / 2, 0]).map(num).join(', ')})`])
+                : sub('RectangleShape2D', [`size = ${swap(r.w, fh)}`]))
+          }
           const path = `${layerName}/${nm}`
           nodes.push(`[node name="Body" type="StaticBody2D" parent=${q(path)}]`, '',
               `[node name="Shape" type="CollisionShape2D" parent=${q(`${path}/Body`)}]`,
-              `position = Vector2(0, ${num(-fh / 2)})`, `shape = SubResource("${footprint.get(key)}")`, '')
+              `position = ${swap(0, c.mode === 'iso' ? -ch / 2 : -fh / 2)}`, `shape = SubResource("${footprint.get(key)}")`, '')
         }
       }
       continue
@@ -394,6 +418,12 @@ export function buildGodotMap(inp: MapExportInput & { slugOf: (id: number) => st
       const id = tileOf(v), f = flagsOf(v)
       const sep = k.indexOf('_')
       const col = +k.slice(0, sep), row = +k.slice(sep + 1)
+      if ('iso' in inp) {
+        const at = inp.iso.cellOf(id, f, l.terrain?.[k])
+        if (at) cells.push({x: col, y: row, ...at, alt: 0})
+        else missing++
+        continue
+      }
       const anim = inp.animated.has(id) && !l.terrain?.[k] ? inp.pack.animOf.get(id) : undefined
       const r = anim || groundRect(inp, l.terrain || {}, k, id)
       if (!r) { missing++; continue }
@@ -408,7 +438,7 @@ export function buildGodotMap(inp: MapExportInput & { slugOf: (id: number) => st
     nodes.push(`[node name=${q(layerName)} type="TileMapLayer" parent="."]`, `visible = ${l.visible}`,
         // Big tiles overlap: draw row by row, as the board does, so the one in
         // front covers the one behind.
-        ...(big ? ['y_sort_enabled = true'] : []),
+        ...(big || c.mode === 'iso' ? ['y_sort_enabled = true'] : []),
         `tile_map_data = ${encodeTileMapData(cells)}`, 'tile_set = ExtResource("1_tileset")', '')
   }
 

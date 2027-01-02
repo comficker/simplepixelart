@@ -271,7 +271,7 @@ function ready(img?: HTMLImageElement): img is HTMLImageElement {
 // `src`, when given, is what gets painted — an animation frame — while `img`
 // (the tile's still PNG) still decides the size and the cells it spans.
 /** drawImage into a box, turned and mirrored in place by a cell's flags. */
-function drawOriented(ctx: CanvasRenderingContext2D, src: CanvasImageSource,
+export function drawOriented(ctx: CanvasRenderingContext2D, src: CanvasImageSource,
                       x: number, y: number, w: number, h: number, flags: number) {
   if (!flags) {
     ctx.drawImage(src, x, y, w, h)

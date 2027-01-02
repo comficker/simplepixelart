@@ -3,11 +3,12 @@
 // export the same thing. The caller loads the tile images first (they are
 // what the atlases are cut from) and hands them over with the slugs.
 
-import {type TilemapConfig, placedIds, tileImageUrl, tileOf} from '~/helper/tilemap'
+import {type TilemapConfig, computeGeometry, flagsOf, placedIds, tileImageUrl, tileOf} from '~/helper/tilemap'
 import type {TileAnim} from '~/helper/tile-anim'
 import {buildTiledMap} from '~/helper/tilemap-export'
 import {buildGodotMap, buildTiledMapShared, packSprites} from '~/helper/map-export'
 import {buildGodotTileSet, buildTiledTileset} from '~/helper/engine-export'
+import {packIsoTileset} from '~/helper/iso-export'
 import {canvasBytes, packTileset} from '~/helper/tileset-pack'
 import type {SheetGroup} from '~/helper/sheet-layout'
 import {createZip} from '~/helper/zip'
@@ -133,12 +134,11 @@ function godotReadme(src: WorldExportSource, base: string, tilesetBase: string):
 /** What the files of one export are called. */
 export interface ExportNames { tilesetBase: string; tilesetImage: string }
 
+type TilesetSource = Pick<WorldExportSource, 'tilesetName' | 'tilesetMeta' | 'slugs' | 'images' | 'loadAnims' | 'ensureImages'>
+
 /** The tileset rebuilt from its own meta, plus any tile the maps use that it
- * does not list, and its animations: one atlas for every map given. */
-export async function packSharedTileset(
-    src: Pick<WorldExportSource, 'tilesetName' | 'tilesetMeta' | 'slugs' | 'images' | 'loadAnims' | 'ensureImages'>,
-    maps: TilemapConfig[], cell: { w: number; h: number }, names: ExportNames,
-) {
+ * does not list, with every image and animation loaded. */
+async function loadSharedTileset(src: TilesetSource, maps: TilemapConfig[]) {
   const meta = src.tilesetMeta || {}
   const known = (id: number) => !!src.slugs[id]
   const groups: SheetGroup[] = (Array.isArray(meta.groups) ? meta.groups : [])
@@ -164,15 +164,23 @@ export async function packSharedTileset(
   const all = [...new Set([...inTileset, ...loose])]
   await src.ensureImages(all)
 
+  const anims = await src.loadAnims(all)
+  const solid = new Set<number>((Array.isArray(meta.solid) ? meta.solid : []).map(Number))
+  return {groups, all, anims, solid}
+}
+
+/** That tileset in one atlas for every map given. */
+export async function packSharedTileset(
+    src: TilesetSource, maps: TilemapConfig[], cell: { w: number; h: number }, names: ExportNames,
+) {
+  const {groups, all, anims, solid} = await loadSharedTileset(src, maps)
   const bySlug = new Map<string, HTMLImageElement>()
   for (const id of all) {
     const img = src.images.get(id)
     if (img?.naturalWidth && src.slugs[id]) bySlug.set(src.slugs[id]!, img)
   }
-  const anims = await src.loadAnims(all)
-  const solid = new Set<number>((Array.isArray(meta.solid) ? meta.solid : []).map(Number))
   const pack = packTileset({
-    name: meta.name || src.tilesetName || names.tilesetBase, image: names.tilesetImage, animImage: `${names.tilesetBase}_anim.png`,
+    name: src.tilesetMeta?.name || src.tilesetName || names.tilesetBase, image: names.tilesetImage, animImage: `${names.tilesetBase}_anim.png`,
     groups,
     src: {
       cell,
@@ -239,9 +247,41 @@ export async function exportTiled(src: WorldExportSource): Promise<ExportFile> {
   return {blob: createZip(files), filename: `${base}_tiled.zip`, missing}
 }
 
-/** A zip for Godot 4: a ready .tscn scene on its .tres tileset. Grid maps
- *  only (isometric is not drawn yet). */
+async function exportGodotIso(src: WorldExportSource): Promise<ExportFile> {
+  const c = src.config
+  const base = exportSlug(src.name)
+  const tilesetBase = src.tilesetIdString ? `${src.tilesetIdString}_tileset` : `${base}_tileset`
+  const {groups, anims, solid} = await loadSharedTileset(src, [c])
+  const geo = computeGeometry(c)
+  const placed = (kind: string) => c.layers.filter(l => l.kind === kind).flatMap(l => Object.values(l.cells))
+  const onGround = new Set(placed('ground').map(tileOf))
+  const iso = packIsoTileset({
+    name: src.tilesetMeta?.name || src.tilesetName || base, base: tilesetBase,
+    cell: {w: geo.tileW, h: geo.tileH},
+    // Art only ever used as a sprite is in the sprites' own image.
+    groups: groups.map(g => g.id === 'map-loose' ? {...g, tiles: g.tiles.filter(id => onGround.has(id))} : g),
+    turned: placed('ground').filter(flagsOf).map(v => ({id: tileOf(v), flags: flagsOf(v)})),
+    imageOf: id => src.images.get(id), solid, anims,
+  })
+  const sprites = packSprites(placed('sprite').map(tileOf), src.images, anims)
+  const {tscn, missing} = buildGodotMap({
+    config: c, name: src.name || base, spritesImage: `${base}_sprites.png`, tilesetBase, sprites, solid, iso,
+    slugOf: id => src.slugs[id] || `tile_${id}`,
+  })
+  const enc = new TextEncoder()
+  const files = [
+    {name: `${base}.tscn`, data: enc.encode(tscn)},
+    {name: `${tilesetBase}.tres`, data: enc.encode(iso.tres)},
+  ]
+  for (const im of iso.images) files.push({name: im.name, data: await canvasBytes(im.canvas)})
+  if (sprites.rect.size) files.push({name: `${base}_sprites.png`, data: await canvasBytes(sprites.canvas)})
+  files.push({name: 'README.txt', data: enc.encode(godotReadme(src, base, tilesetBase))})
+  return {blob: createZip(files), filename: `${base}_godot.zip`, missing}
+}
+
+/** A zip for Godot 4: a ready .tscn scene on its .tres tileset. */
 export async function exportGodot(src: WorldExportSource): Promise<ExportFile> {
+  if (src.config.mode === 'iso') return exportGodotIso(src)
   const x = await prepareGameExport(src)
   const {tscn, missing} = buildGodotMap({...x.input, slugOf: (id: number) => src.slugs[id] || `tile_${id}`})
   const enc = new TextEncoder()

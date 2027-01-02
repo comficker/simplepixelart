@@ -14,6 +14,7 @@ import {type Terrain, type TerrainRelations, type TerrainType, cornerSides, slot
 import {type SheetSource, buildSheet, layoutGroup, sheetColumns, terrainGridNOf, terrainSlotsOf, tileCells as cellsOf} from '~/helper/sheet-layout'
 import {buildGodotTileSet, buildTiledTileset} from '~/helper/engine-export'
 import {canvasBytes, packTileset, tilesetSidecar} from '~/helper/tileset-pack'
+import {packIsoTileset} from '~/helper/iso-export'
 import {createZip} from '~/helper/zip'
 import {cloneDeep, debounce, downloadBlob, generateUUID, pruneStorageKeys} from '~/helper/utils'
 import {layers2MapNumbers} from '~/helper/canvas'
@@ -1200,17 +1201,17 @@ async function exportJSON() {
   }
 }
 
-function engineReadme(kind: 'godot' | 'tiled', name: string, base: string, image: string) {
+function engineReadme(kind: 'godot' | 'tiled', name: string, base: string, image: string, iso = false) {
   const head = `${name} — tileset for ${kind === 'godot' ? 'Godot 4' : 'Tiled'}\nMade with SimplePixelArt — https://simplepixelart.com/tilesets/editor\n`
   return kind === 'godot'
       ? `${head}
-1. Copy ${base}.tres and ${image} into your Godot 4 project, in the same folder.
+1. Copy ${base}.tres and ${iso ? 'every PNG' : image} into your Godot 4 project, in the same folder.
 2. Open ${base}.tres — the atlas and the terrain sets are already filled in.
 3. Add a TileMapLayer node, assign this TileSet, then paint from the Terrains tab.
 
 Terrains built as "wang16" use Match Sides; "blob47" ones use Match Corners and Sides;
 "corner16" ones use Match Corners. Solid tiles carry a collision box on physics layer 0,
-and animated tiles play from ${base}_anim.png (atlas source 1).
+and animated tiles play from ${iso ? 'the PNGs with "anim" in their name' : `${base}_anim.png (atlas source 1)`}.
 Move the files apart and Godot will ask you to re-point the texture.
 `
       : `${head}
@@ -1237,6 +1238,23 @@ async function exportEngine(kind: 'godot' | 'tiled') {
     // Godot plays animated tiles from their own atlas; Tiled gets the stills.
     const ids = groups.flatMap(g => g.kind === 'group' ? g.tiles : Object.values(g.map || {}).map(Number))
     const anims = kind === 'godot' ? await loadTileAnims(ids) : new Map()
+    if (kind === 'godot' && ts.iso) {
+      const pack = packIsoTileset({
+        name: ts.name, base, cell: ts.cell, groups, solid: new Set(ts.solid), anims,
+        imageOf: id => imgCache.get(ts.registry[String(id)] || ''),
+      })
+      if (!pack.images.length) {
+        toast.error(t('p_tilesets_editor.nothingToExportGroup'))
+        return
+      }
+      const text = new TextEncoder()
+      const out = [{name: `${base}.tres`, data: text.encode(pack.tres)}]
+      for (const im of pack.images) out.push({name: im.name, data: await canvasBytes(im.canvas)})
+      out.push({name: 'README.txt', data: text.encode(engineReadme(kind, ts.name, base, image, true))})
+      downloadBlob(createZip(out), `${base}_${kind}.zip`)
+      track('tool_export', {placement: 'tileset_editor', format: kind})
+      return
+    }
     const pack = packTileset({
       name: ts.name, image, animImage: `${base}_anim.png`, groups, src: sheetSource.value,
       imageOf: slug => imgCache.get(slug) || null, solid: new Set(ts.solid), anims,

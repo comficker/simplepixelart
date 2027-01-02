@@ -65,7 +65,7 @@ function terrainColor(name: string, i: number) {
   return {r: r + m, g: g + m, b: b + m}
 }
 
-function num(n: number) {
+export function num(n: number) {
   return Number.isInteger(n) ? `${n}.0` : String(Math.round(n * 1000) / 1000)
 }
 
@@ -92,8 +92,36 @@ const MODE_CORNERS_AND_SIDES = 0
 const MODE_CORNERS = 1
 const MODE_SIDES = 2
 
-function esc(s: string) {
+export function esc(s: string) {
   return s.replace(/\\/g, '\\\\').replace(/"/g, '\\"')
+}
+
+/** The terrain sets of a Godot TileSet: one per matching mode, and where each
+ * terrain landed in them. */
+export function godotTerrains(terrains: { name: string; type: TerrainType }[]) {
+  const modes: number[] = []
+  const counts: number[] = []
+  const placed = terrains.map((t) => {
+    const mode = t.type === 'blob47' ? MODE_CORNERS_AND_SIDES
+        : t.type === 'corner16' ? MODE_CORNERS : MODE_SIDES
+    let set = modes.indexOf(mode)
+    if (set < 0) {
+      set = modes.push(mode) - 1
+      counts.push(0)
+    }
+    return {...t, set, index: counts[set]!++}
+  })
+  const lines = modes.flatMap((mode, set) => [
+    `terrain_set_${set}/mode = ${mode}`,
+    ...placed.filter(p => p.set === set).flatMap((p) => {
+      const c = terrainColor(p.name, p.index)
+      return [
+        `terrain_set_${set}/terrain_${p.index}/name = "${esc(p.name)}"`,
+        `terrain_set_${set}/terrain_${p.index}/color = Color(${num(c.r)}, ${num(c.g)}, ${num(c.b)}, 1.0)`,
+      ]
+    }),
+  ])
+  return {placed, lines}
 }
 
 export function buildGodotTileSet(sheet: EngineSheet): { text: string; skipped: number } {
@@ -102,18 +130,7 @@ export function buildGodotTileSet(sheet: EngineSheet): { text: string; skipped: 
   const body: string[] = []
   let skipped = 0
 
-  const modes: number[] = []
-  const counts: number[] = []
-  const placed = sheet.terrains.map((terrain) => {
-    const mode = terrain.type === 'blob47' ? MODE_CORNERS_AND_SIDES
-        : terrain.type === 'corner16' ? MODE_CORNERS : MODE_SIDES
-    let set = modes.indexOf(mode)
-    if (set < 0) {
-      set = modes.push(mode) - 1
-      counts.push(0)
-    }
-    return {terrain, set, index: counts[set]++}
-  })
+  const {placed, lines} = godotTerrains(sheet.terrains)
 
   function claim(x: number, y: number, cw: number, ch: number) {
     const cx = Math.round(x / w)
@@ -145,8 +162,8 @@ export function buildGodotTileSet(sheet: EngineSheet): { text: string; skipped: 
     if (t.solid) body.push(`${at.cx}:${at.cy}/0/physics_layer_0/polygon_0/points = ${tileBox(cw, ch, w, h)}`)
   }
 
-  for (const p of placed) {
-    for (const slot of p.terrain.slots) {
+  for (const [i, p] of placed.entries()) {
+    for (const slot of sheet.terrains[i]!.slots) {
       const at = claim(slot.x, slot.y, 1, 1)
       if (!at) {
         skipped++
@@ -156,7 +173,7 @@ export function buildGodotTileSet(sheet: EngineSheet): { text: string; skipped: 
       if (slot.solid) body.push(`${at.cx}:${at.cy}/0/physics_layer_0/polygon_0/points = ${tileBox(1, 1, w, h)}`)
       body.push(`${at.cx}:${at.cy}/0/terrain_set = ${p.set}`)
       body.push(`${at.cx}:${at.cy}/0/terrain = ${p.index}`)
-      for (const [bit, prop] of p.terrain.type === 'corner16' ? GODOT_CORNER_BITS : GODOT_BITS) {
+      for (const [bit, prop] of p.type === 'corner16' ? GODOT_CORNER_BITS : GODOT_BITS) {
         if (slot.mask & bit) body.push(`${at.cx}:${at.cy}/0/terrains_peering_bit/${prop} = ${p.index}`)
       }
     }
@@ -183,14 +200,7 @@ export function buildGodotTileSet(sheet: EngineSheet): { text: string; skipped: 
 
   const res: string[] = [`tile_size = Vector2i(${w}, ${h})`]
   if (anySolid) res.push('physics_layer_0/collision_layer = 1')
-  modes.forEach((mode, set) => {
-    res.push(`terrain_set_${set}/mode = ${mode}`)
-    placed.filter(p => p.set === set).forEach((p) => {
-      const c = terrainColor(p.terrain.name, p.index)
-      res.push(`terrain_set_${set}/terrain_${p.index}/name = "${esc(p.terrain.name)}"`)
-      res.push(`terrain_set_${set}/terrain_${p.index}/color = Color(${num(c.r)}, ${num(c.g)}, ${num(c.b)}, 1.0)`)
-    })
-  })
+  res.push(...lines)
   res.push('sources/0 = SubResource("TileSetAtlasSource_spa")')
   if (sheet.anim) res.push('sources/1 = SubResource("TileSetAtlasSource_anim")')
 

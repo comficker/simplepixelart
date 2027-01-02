@@ -109,7 +109,6 @@ function ensureImages(ids: number[]): Promise<void> {
 }
 const {load: loadTileAnims} = useTileAnims()
 const exporting = ref<'' | 'godot' | 'tiled' | 'json'>('')
-const isIso = computed(() => scene.value?.mode === 'iso')
 
 async function runExport(kind: 'godot' | 'tiled' | 'json') {
   if (!scene.value || exporting.value) return
@@ -231,12 +230,12 @@ const formattedDate = computed(() => {
           <button
               type="button"
               class="wd-dl-item"
-              :disabled="!!exporting || isIso"
-              :title="isIso ? $t('p_tilemaps_editor.godotGridOnly') : $t('p_tilemaps_editor.exportForGodotHint')"
+              :disabled="!!exporting"
+              :title="$t('p_tilemaps_editor.exportForGodotHint')"
               @click="runExport('godot')"
           >
             <span>Godot 4 · .tscn</span>
-            <span class="text-muted">{{ exporting === 'godot' ? '…' : isIso ? $t('p_worlds_id_string.gridOnly') : 'zip' }}</span>
+            <span class="text-muted">{{ exporting === 'godot' ? '…' : 'zip' }}</span>
           </button>
           <button type="button" class="wd-dl-item" :disabled="!!exporting" @click="runExport('tiled')">
             <span>Tiled · .tmj</span>

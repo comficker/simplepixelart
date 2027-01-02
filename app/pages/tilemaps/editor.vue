@@ -1437,10 +1437,6 @@ async function exportTiled() {
 }
 
 async function exportGodot() {
-  if (config.mode === 'iso') {
-    toast.info(t('p_tilemaps_editor.godotGridOnly'))
-    return
-  }
   if (!hasContent(config)) {
     toast.error(t('p_tilemaps_editor.placeSomeTilesFirst'))
     return
