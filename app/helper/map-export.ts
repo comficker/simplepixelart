@@ -388,6 +388,7 @@ export function buildGodotMap(inp: MapExportInput & { slugOf: (id: number) => st
       continue
     }
     // Ground: one TileMapLayer on the shared TileSet.
+    let big = false
     const cells: { x: number; y: number; source: number; ax: number; ay: number; alt: number }[] = []
     for (const [k, v] of Object.entries(l.cells)) {
       const id = tileOf(v), f = flagsOf(v)
@@ -397,6 +398,7 @@ export function buildGodotMap(inp: MapExportInput & { slugOf: (id: number) => st
       const r = anim || groundRect(inp, l.terrain || {}, k, id)
       if (!r) { missing++; continue }
       const sw = Math.max(1, Math.round(r.w / cw)), sh = Math.max(1, Math.round(r.h / ch))
+      if (sw > 1 || sh > 1) big = true
       const s = godotCellShift(sw, sh, cw, ch, f)
       cells.push({
         x: col + s.dc, y: row + s.dr, source: anim ? 1 : 0,
@@ -404,6 +406,9 @@ export function buildGodotMap(inp: MapExportInput & { slugOf: (id: number) => st
       })
     }
     nodes.push(`[node name=${q(layerName)} type="TileMapLayer" parent="."]`, `visible = ${l.visible}`,
+        // Big tiles overlap: draw row by row, as the board does, so the one in
+        // front covers the one behind.
+        ...(big ? ['y_sort_enabled = true'] : []),
         `tile_map_data = ${encodeTileMapData(cells)}`, 'tile_set = ExtResource("1_tileset")', '')
   }
 
