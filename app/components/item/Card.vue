@@ -33,7 +33,7 @@
           <span v-if="isAi" class="card-badge" :title="$t('common.aiGenerated')">{{ $t('common.ai') }}</span>
         </span>
         <span v-if="views || likes" class="card-stats">
-          <span v-if="views" class="card-stat" :title="$t('c_Card.views', views, {count: views})">
+          <span v-if="views" class="card-stat is-views" :title="$t('c_Card.views', views, {count: views})">
             <span class="icon icon-eye"/>{{ compact(views) }}
           </span>
           <span v-if="likes" class="card-stat" :title="$t('c_Card.likes', likes, {count: likes})">
@@ -177,9 +177,9 @@ const compact = (n: number) => new Intl.NumberFormat(locale.value, {notation: 'c
 }
 
 
-/* With counts or an author along the bottom, the art stops above them:
-   they used to sit on its last rows (a character's feet). */
-.card .inside:has(> .card-stats, > .card-creator) {
+/* With likes along the bottom, the art stops above them: they used to sit on
+   its last rows (a character's feet). */
+.card .inside:has(.card-stat:not(.is-views)) {
   padding-bottom: calc(var(--space-6) + var(--space-3));
 }
 
@@ -257,12 +257,27 @@ const compact = (n: number) => new Intl.NumberFormat(locale.value, {notation: 'c
   }
 }
 
+/* Touch screens: the likes alone, always on. Views and the author are on the
+   piece's own page; on a three-column phone they ran into each other. */
+.card-stat.is-views,
+.card-creator {
+  display: none;
+}
+
 /* Desktop: the counts and the author wait for the pointer (or keyboard
    focus), so the grid reads as art first; the art then keeps the same
-   inset on every side. Touch screens keep them always on. */
+   inset on every side. */
 @media (hover: hover) and (pointer: fine) {
-  .card .inside:has(> .card-stats, > .card-creator) {
+  .card .inside:has(.card-stat:not(.is-views)) {
     padding-bottom: var(--space-3);
+  }
+
+  .card-stat.is-views {
+    display: inline-flex;
+  }
+
+  .card-creator {
+    display: flex;
   }
 
   .card-stats,
