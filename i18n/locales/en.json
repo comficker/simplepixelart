@@ -2195,7 +2195,6 @@
     "tilesNotExported": "1 tile could not be exported | {count} tiles could not be exported",
     "exportedForTiled": "Exported for Tiled — the map uses the tileset it was made with",
     "couldNotExportTilesFailed": "Could not export — some tiles failed to load",
-    "godotGridOnly": "Godot export works on grid maps — use the Tiled export for this one",
     "exportedGodot": "Exported a Godot 4 scene",
     "regionCopied": "Region copied",
     "worldSaved": "World saved",
@@ -2499,6 +2498,13 @@
     "useThisTileset": "Use this tileset"
   },
   "p_tilesets_slicer": {
+    "addAllToTileset": "Add all to tileset",
+    "addAllHint": "Blank cells and tiles already added are skipped",
+    "stopN": "Stop ({done}/{total})",
+    "addedNTiles": "Added 1 tile to {name} | Added {count} tiles to {name}",
+    "openTileset": "Open tileset",
+    "allTilesAdded": "Every tile is already in this tileset",
+    "tooManyTilesToSend": "Up to {count} tiles at a time — increase the tile size or cut a smaller sheet",
     "adjustDetectionToFindSprites": "Adjust detection to find sprites.",
     "asAnimation": "As animation",
     "boxASpriteToAddIt": "Box a sprite to add it here.",
@@ -2699,7 +2705,6 @@
   },
   "p_worlds_id_string": {
     "gameEngines": "Game engines",
-    "gridOnly": "grid maps only",
     "anyEngine": "your own loader",
     "gameExportNote": "The map with its tileset, terrains and collision, ready to open.",
     "buildYourOwnWorld": "Build your own world",

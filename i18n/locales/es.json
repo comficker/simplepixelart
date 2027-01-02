@@ -2159,7 +2159,6 @@
     "tilesNotExported": "No se pudo exportar 1 tile | No se pudieron exportar {count} tiles",
     "exportedForTiled": "Exportado para Tiled: el mapa usa el tileset con el que se hizo",
     "couldNotExportTilesFailed": "No se pudo exportar: algunos tiles no se cargaron",
-    "godotGridOnly": "La exportación a Godot funciona en mapas de cuadrícula; usa la exportación a Tiled para este",
     "exportedGodot": "Escena de Godot 4 exportada",
     "regionCopied": "Región copiada",
     "worldSaved": "Mundo guardado",
@@ -2462,6 +2461,13 @@
     "useThisTileset": "Usar este tileset"
   },
   "p_tilesets_slicer": {
+    "addAllToTileset": "Añadir todo al tileset",
+    "addAllHint": "Se omiten las celdas vacías y los tiles ya añadidos",
+    "stopN": "Parar ({done}/{total})",
+    "addedNTiles": "1 tile añadido a {name} | {count} tiles añadidos a {name}",
+    "openTileset": "Abrir tileset",
+    "allTilesAdded": "Todos los tiles ya están en este tileset",
+    "tooManyTilesToSend": "Hasta {count} tiles a la vez; aumenta el tamaño del tile o corta una hoja más pequeña",
     "adjustDetectionToFindSprites": "Ajusta la detección para encontrar sprites.",
     "asAnimation": "Como animación",
     "boxASpriteToAddIt": "Encuadra un sprite para añadirlo aquí.",
@@ -2662,7 +2668,6 @@
   },
   "p_worlds_id_string": {
     "gameEngines": "Motores de juego",
-    "gridOnly": "solo mapas de cuadrícula",
     "anyEngine": "tu propio cargador",
     "gameExportNote": "El mapa con su tileset, terrenos y colisiones, listo para abrir.",
     "buildYourOwnWorld": "Crea tu propio mundo",

@@ -113,12 +113,13 @@ export function useLocalTilesets() {
   function reload() { list.value = read() }
   function get(id: string) { return list.value.find(t => t.id === id) }
 
-  function create(name: string): LocalTileset {
+  function create(name: string, cell?: { w: number; h: number }): LocalTileset {
     const ts: LocalTileset = {
       id: `local:${generateUUID()}`,
       name: name.trim() || 'Untitled',
       tiles: [],
       created: Date.now(),
+      ...(cell ? {meta: {cell}} : {}),
     }
     list.value = [ts, ...list.value]
     write()
@@ -130,28 +131,47 @@ export function useLocalTilesets() {
     write()
   }
 
+  /** Adds new tiles in one write; none of them when they do not all fit. */
+  function addTiles(tilesetId: string, tiles: {name?: string; ed: EditorData; thumb?: string}[]): boolean {
+    const ts = get(tilesetId)
+    if (!ts) return false
+    const before = ts.tiles.length
+    const registry = ts.meta?.registry
+    for (const tile of tiles) putTile(ts, tile)
+    const ok = write()
+    if (!ok) {
+      ts.tiles.length = before
+      if (ts.meta) ts.meta.registry = registry
+    }
+    list.value = [...list.value]
+    return ok
+  }
+
+  function putTile(ts: LocalTileset, tile: {name?: string; ed: EditorData; thumb?: string}) {
+    const ed = cloneDeep(tile.ed)
+    // Counted across every tileset: a map can hold tiles from several.
+    const tid = list.value.reduce((m, s) => s.tiles.reduce((n, t) => Math.max(n, t.tid || 0), m), LOCAL_TID) + 1
+    const put: LocalTile = {key: generateUUID(), tid, name: tile.name || ed.name || 'Tile', thumb: tile.thumb || edToThumb(ed), ed}
+    ts.tiles.push(put)
+    // A set the editor has saved lists its tiles itself: without this a tile
+    // sent from the slicer or the pixel editor never showed up in it.
+    if (ts.meta?.registry) ts.meta.registry = {...ts.meta.registry, [String(tid)]: String(ed.id)}
+    return put
+  }
+
   function addTile(tilesetId: string, tile: {name?: string; ed: EditorData; thumb?: string}): LocalTile | null {
     const ts = get(tilesetId)
     if (!ts) return null
-    const ed = cloneDeep(tile.ed)
-    const thumb = tile.thumb || edToThumb(ed)
-    const name = tile.name || ed.name || 'Tile'
     const registryBefore = ts.meta?.registry
-    const existing = ed.id != null ? ts.tiles.find(t => t.ed.id === ed.id) : undefined
+    const existing = tile.ed.id != null ? ts.tiles.find(t => t.ed.id === tile.ed.id) : undefined
     let result: LocalTile
     if (existing) {
-      existing.ed = ed
-      existing.thumb = thumb
-      existing.name = name
+      existing.ed = cloneDeep(tile.ed)
+      existing.thumb = tile.thumb || edToThumb(existing.ed)
+      existing.name = tile.name || existing.ed.name || 'Tile'
       result = existing
     } else {
-      // Counted across every tileset: a map can hold tiles from several.
-      const nextTid = list.value.reduce((m, s) => s.tiles.reduce((n, t) => Math.max(n, t.tid || 0), m), LOCAL_TID) + 1
-      result = {key: generateUUID(), tid: nextTid, name, thumb, ed}
-      ts.tiles.push(result)
-      // A set the editor has saved lists its tiles itself: without this a tile
-      // sent from the slicer or the pixel editor never showed up in it.
-      if (ts.meta?.registry) ts.meta.registry = {...ts.meta.registry, [String(nextTid)]: String(ed.id)}
+      result = putTile(ts, tile)
     }
     list.value = [...list.value]
     if (!write() && !existing) {
@@ -346,5 +366,5 @@ export function useLocalTilesets() {
     return typeof localStorage === 'undefined' ? null : readMoved()[localId] || null
   }
 
-  return {list, reload, get, create, remove, addTile, removeTile, syncEditedArt, stageForEditor, findTileEd, syncToCloud, movedTo, allMoved, edToThumb, editorModel, saveEditorModel}
+  return {list, reload, get, create, remove, addTile, addTiles, removeTile, syncEditedArt, stageForEditor, findTileEd, syncToCloud, movedTo, allMoved, edToThumb, editorModel, saveEditorModel}
 }

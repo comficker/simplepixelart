@@ -299,8 +299,18 @@ onMounted(() => {
 
 watch(() => auth.isLogged, async (v) => {
   if (v) {
+    // The tileset being filled moves to the account: stay on it.
+    const picked = selectedTilesetId.value
     await localTs.syncToCloud()
     selectedTilesetId.value = null
+    await loadTilesets()
+    const moved = typeof picked === 'string' ? localTs.movedTo(picked)?.id_string : ''
+    const now = moved ? tilesets.value.find(c => c.id_string === moved)?.id : undefined
+    if (now == null) return
+    selectedTilesetId.value = now
+    syncedTiles.value = Object.fromEntries(Object.entries(syncedTiles.value)
+        .map(([k, x]) => [k.startsWith(`${picked}|`) ? `${now}|${k.slice(`${picked}|`.length)}` : k, x]))
+    return
   }
   await loadTilesets()
 })
@@ -537,6 +547,9 @@ async function applySource() {
 }
 
 function setSource(img: HTMLImageElement, dataUrl: string) {
+  // Another sheet: its tiles sit in the same places but were never sent.
+  syncedTiles.value = {}
+  savedPages.clear()
   sourceImage.value = img
   imageData.value = dataUrl
   selectedCell.value = null
@@ -1359,24 +1372,42 @@ async function loadTilesets() {
   }
 }
 
+/** The size most of the cut tiles have: a new tileset's cell. */
+function commonSize() {
+  const count = new Map<string, number>()
+  for (const b of tiles.value) count.set(`${b.w}x${b.h}`, (count.get(`${b.w}x${b.h}`) || 0) + 1)
+  const top = [...count].sort((a, b) => b[1] - a[1])[0]?.[0]
+  if (!top) return undefined
+  const [w, h] = top.split('x').map(Number)
+  return {w: w!, h: h!}
+}
+
+/** Makes a tileset and picks it as the one to send tiles to. */
+async function makeTileset(title: string): Promise<Ts> {
+  const cell = commonSize()
+  let made: Ts
+  if (auth.isLogged) {
+    const c = await useNativeFetch<any>('/coloring/tilesets/', {
+      method: 'POST',
+      body: {name: title, meta: {registry: {}, groups: [{id: 'g0', name: 'Tiles', kind: 'group', tiles: []}], ...(cell ? {cell} : {})}},
+    })
+    track('tileset_create', {placement: 'slicer'})
+    made = {id: c.id, id_string: c.id_string, title: c.name || title}
+  } else {
+    const t = localTs.create(title, cell)
+    made = {id: t.id, id_string: t.id, title: t.name, local: true}
+  }
+  tilesets.value.unshift(made)
+  selectedTilesetId.value = made.id
+  return made
+}
+
 async function createTileset() {
   const title = newTsName.value.trim()
   if (!title || creatingTs.value) return
   creatingTs.value = true
   try {
-    if (auth.isLogged) {
-      const c = await useNativeFetch<any>('/coloring/tilesets/', {
-        method: 'POST',
-        body: {name: title, meta: {registry: {}, groups: [{id: 'g0', name: 'Tiles', kind: 'group', tiles: []}]}},
-      })
-      track('tileset_create', {placement: 'slicer'})
-      tilesets.value.unshift({id: c.id, id_string: c.id_string, title: c.name || title})
-      selectedTilesetId.value = c.id
-    } else {
-      const t = localTs.create(title)
-      tilesets.value.unshift({id: t.id, id_string: t.id, title: t.name, local: true})
-      selectedTilesetId.value = t.id
-    }
+    await makeTileset(title)
     showNewTs.value = false
     newTsName.value = ''
     pickerRef.value?.close()
@@ -1394,19 +1425,46 @@ function chooseTs(id: number | string | null) {
   pickerRef.value?.close()
 }
 
+// Sent is sent to one tileset: another one picked starts from nothing.
+const syncKey = (b: Box, ts: number | string | null = selectedTilesetId.value) => `${ts ?? ''}|${tileKey(b)}`
+const isSynced = (b: Box) => !!syncedTiles.value[syncKey(b)]
+
+// Saved to the account but not in the tileset yet: a retry adds these instead
+// of saving them again.
+const savedPages = new Map<string, { id: number; id_string: string }>()
+
+async function saveTilePage(ed: EditorData, key: string) {
+  const have = savedPages.get(key)
+  if (have) return have
+  const page = await useNativeFetch<{ id: number; id_string: string }>('/coloring/shared-pages/', {
+    method: 'POST',
+    body: {
+      name: ed.name, desc: '', tags: [],
+      width: ed.width, height: ed.height,
+      colors: ed.colors, layers: ed.layers,
+      map_numbers: layers2MapNumbers(ed),
+      is_template: true, is_public: false, is_tile: true, meta: {},
+    },
+  })
+  savedPages.set(key, page)
+  return page
+}
+
+const addToTileset = (slug: string, pageId: number) =>
+    useNativeFetch(`/coloring/tilesets/${slug}/add-tile/`, {method: 'POST', body: {page_id: pageId}})
+
 async function syncTile(box: Box, index: number) {
-  const key = tileKey(box)
-  if (syncedTiles.value[key] || syncingKey.value) return
-  const raw = cropBox(box)
-  if (!raw) return
-  const canvas = raw
+  const key = syncKey(box)
+  if (syncedTiles.value[key] || syncingKey.value || sending.value) return
+  const canvas = cropBox(box)
+  if (!canvas) return
   const ed = canvasToEditorData(canvas, `Tile ${index + 1}`)
   if (!ed) { toast.error(t('p_tilesets_slicer.tileEmpty')); return }
   const sel = selectedTs.value
 
-  if (!auth.isLogged) {
-    syncingKey.value = key
-    try {
+  syncingKey.value = key
+  try {
+    if (!auth.isLogged) {
       if (sel?.local) {
         if (!localTs.addTile(String(sel.id), {name: ed.name, ed, thumb: canvas.toDataURL('image/png')})) {
           toast.error(t('c_PXEditor.storageFull'), {duration: 15000})
@@ -1420,32 +1478,16 @@ async function syncTile(box: Box, index: number) {
         toast.success(t('p_tilesets_slicer.syncedToWorkspace'))
       }
       syncedTiles.value = {...syncedTiles.value, [key]: {id: 0, id_string: ed.id}}
-    } finally {
-      syncingKey.value = null
+      return
     }
-    return
-  }
-
-  syncingKey.value = key
-  try {
-    const page = await useNativeFetch<{ id: number; id_string: string }>('/coloring/shared-pages/', {
-      method: 'POST',
-      body: {
-        name: ed.name, desc: '', tags: [],
-        width: ed.width, height: ed.height,
-        colors: ed.colors, layers: ed.layers,
-        map_numbers: layers2MapNumbers(ed),
-        is_template: true, is_public: false, is_tile: true, meta: {},
-      },
-    })
+    const page = await saveTilePage(ed, tileKey(box))
     const slug = sel && !sel.local ? sel.id_string : null
     if (slug) {
       try {
-        await useNativeFetch(`/coloring/tilesets/${slug}/add-tile/`, {
-          method: 'POST', body: {page_id: page.id},
-        })
+        await addToTileset(slug, page.id)
       } catch {
         toast.error(t('p_tilesets_slicer.syncedButAddFailed'))
+        return
       }
     }
     syncedTiles.value = {...syncedTiles.value, [key]: {id: page.id, id_string: page.id_string}}
@@ -1455,6 +1497,82 @@ async function syncTile(box: Box, index: number) {
   } finally {
     syncingKey.value = null
   }
+}
+
+// Every cut tile into one tileset. Blank cells and tiles already in it are
+// left out; with no tileset picked, one is made and named after the sheet.
+const MAX_SEND = 500
+const sending = ref<{ done: number; total: number } | null>(null)
+let stopSending = false
+onBeforeUnmount(() => { stopSending = true })
+
+async function sendAllTiles() {
+  if (sending.value) { stopSending = true; return }
+  if (syncingKey.value) return
+  const sheet = sourceImage.value
+  const picked = selectedTs.value
+  const queue: { box: Box; ed: EditorData }[] = []
+  let blank = 0
+  for (const [i, box] of tiles.value.entries()) {
+    if (picked && isSynced(box)) continue
+    const crop = cropBox(box)
+    const ed = crop && canvasToEditorData(crop, `Tile ${i + 1}`)
+    if (!ed) { blank++; continue }
+    queue.push({box, ed})
+    if (queue.length > MAX_SEND) { toast.error(t('p_tilesets_slicer.tooManyTilesToSend', {count: MAX_SEND})); return }
+  }
+  if (!queue.length) {
+    if (tiles.value.length > blank) toast.info(t('p_tilesets_slicer.allTilesAdded'))
+    else toast.error(t('p_tilesets_slicer.tilesEmpty'))
+    return
+  }
+
+  stopSending = false
+  sending.value = {done: 0, total: queue.length}
+  let failed = ''
+  let target = picked
+  const mark = (rows: { box: Box; id: number; id_string: string }[]) => {
+    sending.value!.done += rows.length
+    // Another sheet opened meanwhile has boxes in the same places.
+    if (sourceImage.value !== sheet) return
+    const next = {...syncedTiles.value}
+    for (const r of rows) next[syncKey(r.box, target!.id)] = {id: r.id, id_string: r.id_string}
+    syncedTiles.value = next
+  }
+  try {
+    target ||= await makeTileset(sourceName.value.trim().slice(0, 120) || t('p_tilesets_editor.myTileset'))
+    if (target.local) {
+      for (let i = 0; i < queue.length && !stopSending; i += 50) {
+        const part = queue.slice(i, i + 50)
+        if (!localTs.addTiles(String(target.id), part.map(q => ({name: q.ed.name, ed: q.ed})))) {
+          failed = t('c_PXEditor.storageFull')
+          break
+        }
+        mark(part.map(q => ({box: q.box, id: 0, id_string: q.ed.id as string})))
+        await new Promise(r => setTimeout(r))
+      }
+    } else {
+      // One at a time: a tileset lists its tiles by id, so this keeps the
+      // order of the sheet, and the server draws a picture for each.
+      for (const q of queue) {
+        if (stopSending) break
+        const page = await saveTilePage(q.ed, tileKey(q.box))
+        await addToTileset(target.id_string, page.id)
+        mark([{box: q.box, ...page}])
+      }
+    }
+  } catch {
+    failed = t('p_tilesets_slicer.syncFailed')
+  }
+  const done = sending.value.done
+  sending.value = null
+  if (failed) toast.error(failed, {duration: 15000})
+  if (!done || !target) return
+  const to = localePath(`/tilesets/editor?id=${encodeURIComponent(target.id_string)}`)
+  toast.success(t('p_tilesets_slicer.addedNTiles', {count: done, name: target.title}, done), {
+    duration: 10000,
+    action: {label: t('p_tilesets_slicer.openTileset'), onClick: () => navigateTo(to)},
+  })
 }
 
 function downloadTile() {
@@ -1809,12 +1927,12 @@ const faq = computed(() => [
               <span class="ts-region-dim">{{ mode === 'grid' ? `R${Math.floor(i / Math.max(1, cols)) + 1} · C${(i % Math.max(1, cols)) + 1}` : `${t.w}×${t.h}` }}</span>
               <button
                   class="ts-sync"
-                  :class="{synced: !!syncedTiles[tileKey(t)]}"
-                  :disabled="syncingKey === tileKey(t)"
-                  :title="syncedTiles[tileKey(t)] ? $t('p_tilesets_slicer.added') : $t('p_tilesets_slicer.syncToWorkspaceTileset')"
+                  :class="{synced: isSynced(t)}"
+                  :disabled="syncingKey === syncKey(t)"
+                  :title="isSynced(t) ? $t('p_tilesets_slicer.added') : $t('p_tilesets_slicer.syncToWorkspaceTileset')"
                   @click.stop="syncTile(t, i)"
               >
-                <span class="icon" :class="syncedTiles[tileKey(t)] ? 'icon-check' : (syncingKey === tileKey(t) ? 'icon-undo spin' : 'icon-upload')"/>
+                <span class="icon" :class="isSynced(t) ? 'icon-check' : (syncingKey === syncKey(t) ? 'icon-undo spin' : 'icon-upload')"/>
               </button>
               <button v-if="mode === 'select'" class="ts-region-del" :title="$t('common.remove')" @click.stop="deleteRegion(i)"><span class="icon icon-x"/></button>
             </li>
@@ -1872,6 +1990,18 @@ const faq = computed(() => [
                 </div>
               </template>
             </ui-dropdown-menu>
+
+            <button
+                v-if="!openAsAnim"
+                type="button"
+                class="btn ts-open-btn"
+                :disabled="!tiles.length || (loadingTs && !sending)"
+                :title="$t('p_tilesets_slicer.addAllHint')"
+                @click="sendAllTiles"
+            >
+              <span class="icon" :class="sending ? 'icon-x' : 'icon-upload'"/>
+              <span>{{ sending ? $t('p_tilesets_slicer.stopN', {done: sending.done, total: sending.total}) : $t('p_tilesets_slicer.addAllToTileset') }}</span>
+            </button>
 
             <button
                 class="btn ts-open-btn"

@@ -2161,7 +2161,6 @@
     "tilesNotExported": "{count} 個のタイルを書き出せませんでした",
     "exportedForTiled": "Tiled 用に書き出しました — マップは作成時のタイルセットを使用します",
     "couldNotExportTilesFailed": "書き出せませんでした — 一部のタイルの読み込みに失敗しました",
-    "godotGridOnly": "Godot 書き出しはグリッドマップのみ対応です — このマップは Tiled 書き出しを使ってください",
     "exportedGodot": "Godot 4 シーンを書き出しました",
     "regionCopied": "領域をコピーしました",
     "worldSaved": "ワールドを保存しました",
@@ -2464,6 +2463,13 @@
     "useThisTileset": "このタイルセットを使う"
   },
   "p_tilesets_slicer": {
+    "addAllToTileset": "すべてタイルセットに追加",
+    "addAllHint": "空のマスと追加済みのタイルは除きます",
+    "stopN": "停止 ({done}/{total})",
+    "addedNTiles": "{name} にタイルを {count} 個追加しました",
+    "openTileset": "タイルセットを開く",
+    "allTilesAdded": "すべてのタイルは追加済みです",
+    "tooManyTilesToSend": "一度に追加できるのは {count} 個までです — タイルサイズを大きくするか、小さいシートを使ってください",
     "adjustDetectionToFindSprites": "検出設定を調整してスプライトを探します。",
     "asAnimation": "アニメとして",
     "boxASpriteToAddIt": "囲むとここに追加されます。",
@@ -2664,7 +2670,6 @@
   },
   "p_worlds_id_string": {
     "gameEngines": "ゲームエンジン",
-    "gridOnly": "グリッドマップのみ",
     "anyEngine": "独自のローダー用",
     "gameExportNote": "タイルセット・地形・当たり判定付きのマップ。そのまま開けます。",
     "buildYourOwnWorld": "自分のワールドを作る",

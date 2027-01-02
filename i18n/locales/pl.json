@@ -2193,7 +2193,6 @@
     "tilesNotExported": "Nie udało się wyeksportować 1 kafelka | Nie udało się wyeksportować kafelków: {count}",
     "exportedForTiled": "Wyeksportowano dla Tiled — mapa używa zestawu kafelków, z którego została stworzona",
     "couldNotExportTilesFailed": "Nie udało się wyeksportować — niektóre kafelki nie wczytały się",
-    "godotGridOnly": "Eksport do Godot działa dla map siatkowych — użyj eksportu Tiled dla tej mapy",
     "exportedGodot": "Wyeksportowano scenę Godot 4",
     "regionCopied": "Obszar skopiowany",
     "worldSaved": "Świat zapisany",
@@ -2497,6 +2496,13 @@
     "useThisTileset": "Użyj tego zestawu kafelków"
   },
   "p_tilesets_slicer": {
+    "addAllToTileset": "Dodaj wszystko do zestawu",
+    "addAllHint": "Puste pola i dodane już kafelki są pomijane",
+    "stopN": "Zatrzymaj ({done}/{total})",
+    "addedNTiles": "Dodano 1 kafelek do {name} | Dodano kafelki do {name}: {count}",
+    "openTileset": "Otwórz zestaw",
+    "allTilesAdded": "Wszystkie kafelki są już w tym zestawie",
+    "tooManyTilesToSend": "Maksymalnie {count} kafelków naraz — zwiększ rozmiar kafelka lub potnij mniejszy arkusz",
     "adjustDetectionToFindSprites": "Dostosuj wykrywanie, aby znaleźć sprite’y.",
     "asAnimation": "Jako animacja",
     "boxASpriteToAddIt": "Zaznacz sprite’a ramką, aby dodać go tutaj.",
@@ -2697,7 +2703,6 @@
   },
   "p_worlds_id_string": {
     "gameEngines": "Silniki gier",
-    "gridOnly": "tylko mapy siatkowe",
     "anyEngine": "własny loader",
     "gameExportNote": "Mapa wraz z zestawem kafelków, terenami i kolizjami, gotowa do otwarcia.",
     "buildYourOwnWorld": "Zbuduj własny świat",

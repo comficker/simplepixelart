@@ -2161,7 +2161,6 @@
     "tilesNotExported": "타일 {count}개를 내보낼 수 없습니다",
     "exportedForTiled": "Tiled용으로 내보냈습니다 — 맵은 제작에 사용한 타일셋을 씁니다",
     "couldNotExportTilesFailed": "내보낼 수 없습니다 — 일부 타일을 불러오지 못했습니다",
-    "godotGridOnly": "Godot 내보내기는 그리드 맵에서만 됩니다 — 이 맵은 Tiled 내보내기를 사용하세요",
     "exportedGodot": "Godot 4 씬을 내보냈습니다",
     "regionCopied": "영역을 복사했습니다",
     "worldSaved": "월드를 저장했습니다",
@@ -2464,6 +2463,13 @@
     "useThisTileset": "이 타일셋 사용"
   },
   "p_tilesets_slicer": {
+    "addAllToTileset": "모두 타일셋에 추가",
+    "addAllHint": "빈 칸과 이미 추가한 타일은 건너뜁니다",
+    "stopN": "중지 ({done}/{total})",
+    "addedNTiles": "{name}에 타일 {count}개를 추가했습니다",
+    "openTileset": "타일셋 열기",
+    "allTilesAdded": "모든 타일이 이미 이 타일셋에 있습니다",
+    "tooManyTilesToSend": "한 번에 {count}개까지 추가할 수 있습니다 — 타일 크기를 늘리거나 더 작은 시트를 사용하세요",
     "adjustDetectionToFindSprites": "검출 설정을 조절해 스프라이트를 찾습니다.",
     "asAnimation": "애니메이션으로",
     "boxASpriteToAddIt": "스프라이트를 감싸면 여기에 추가됩니다.",
@@ -2664,7 +2670,6 @@
   },
   "p_worlds_id_string": {
     "gameEngines": "게임 엔진",
-    "gridOnly": "그리드 맵 전용",
     "anyEngine": "직접 만든 로더용",
     "gameExportNote": "타일셋, 지형, 충돌이 포함된 맵. 바로 열 수 있습니다.",
     "buildYourOwnWorld": "나만의 월드 만들기",

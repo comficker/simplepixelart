@@ -2193,7 +2193,6 @@
     "tilesNotExported": "1 tile tidak bisa diekspor | {count} tile tidak bisa diekspor",
     "exportedForTiled": "Diekspor untuk Tiled — peta memakai tileset yang dipakai saat membuatnya",
     "couldNotExportTilesFailed": "Gagal mengekspor — beberapa tile gagal dimuat",
-    "godotGridOnly": "Ekspor Godot hanya untuk peta grid — pakai ekspor Tiled untuk yang ini",
     "exportedGodot": "Scene Godot 4 diekspor",
     "regionCopied": "Area disalin",
     "worldSaved": "World disimpan",
@@ -2497,6 +2496,13 @@
     "useThisTileset": "Pakai tileset ini"
   },
   "p_tilesets_slicer": {
+    "addAllToTileset": "Tambahkan semua ke tileset",
+    "addAllHint": "Sel kosong dan tile yang sudah ditambahkan dilewati",
+    "stopN": "Hentikan ({done}/{total})",
+    "addedNTiles": "1 tile ditambahkan ke {name} | {count} tile ditambahkan ke {name}",
+    "openTileset": "Buka tileset",
+    "allTilesAdded": "Semua tile sudah ada di tileset ini",
+    "tooManyTilesToSend": "Maksimal {count} tile sekaligus — perbesar ukuran tile atau potong sheet yang lebih kecil",
     "adjustDetectionToFindSprites": "Sesuaikan deteksi untuk menemukan sprite.",
     "asAnimation": "Sebagai animasi",
     "boxASpriteToAddIt": "Gambar kotak di sprite untuk menambahkannya ke sini.",
@@ -2697,7 +2703,6 @@
   },
   "p_worlds_id_string": {
     "gameEngines": "Game engine",
-    "gridOnly": "hanya peta grid",
     "anyEngine": "loader buatanmu sendiri",
     "gameExportNote": "Peta lengkap dengan tileset, terrain, dan collision-nya, siap dibuka.",
     "buildYourOwnWorld": "Buat world-mu sendiri",

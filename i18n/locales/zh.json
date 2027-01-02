@@ -2159,7 +2159,6 @@
     "tilesNotExported": "{count} 个图块无法导出",
     "exportedForTiled": "已导出为 Tiled 格式 — 地图使用制作时的图块集",
     "couldNotExportTilesFailed": "无法导出 — 部分图块加载失败",
-    "godotGridOnly": "Godot 导出仅支持网格地图 — 此地图请使用 Tiled 导出",
     "exportedGodot": "已导出 Godot 4 场景",
     "regionCopied": "已复制区域",
     "worldSaved": "世界已保存",
@@ -2462,6 +2461,13 @@
     "useThisTileset": "使用此图块集"
   },
   "p_tilesets_slicer": {
+    "addAllToTileset": "全部添加到图块集",
+    "addAllHint": "跳过空白格和已添加的图块",
+    "stopN": "停止 ({done}/{total})",
+    "addedNTiles": "已将 {count} 个图块添加到 {name}",
+    "openTileset": "打开图块集",
+    "allTilesAdded": "所有图块都已在此图块集中",
+    "tooManyTilesToSend": "一次最多 {count} 个图块 — 请增大图块尺寸或使用更小的图集",
     "adjustDetectionToFindSprites": "调整检测参数来找出精灵。",
     "asAnimation": "作为动画",
     "boxASpriteToAddIt": "框选一个精灵即可加入。",
@@ -2662,7 +2668,6 @@
   },
   "p_worlds_id_string": {
     "gameEngines": "游戏引擎",
-    "gridOnly": "仅限网格地图",
     "anyEngine": "自定义加载器",
     "gameExportNote": "地图连同图块集、地形和碰撞，可直接打开。",
     "buildYourOwnWorld": "创建你自己的世界",
