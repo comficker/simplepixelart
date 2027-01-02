@@ -63,6 +63,7 @@ export function exportJSON(src: WorldExportSource, apiBase: string): ExportFile 
       id: l.id, name: l.name, kind: l.kind, visible: l.visible, ySort: l.ySort,
       cells: l.cells, terrain: l.terrain,
       ...(l.offsets && Object.keys(l.offsets).length ? {offsets: l.offsets} : {}),
+      ...(l.objects?.length ? {objects: l.objects} : {}),
     })),
     tiles,
   }
@@ -129,11 +130,15 @@ function godotReadme(src: WorldExportSource, base: string, tilesetBase: string):
   ].join('\n')
 }
 
-/** Everything both engine exports share: the tileset rebuilt from its own
- * meta (plus any tile the map uses that the tileset does not list), its
- * animations, and the map's sprites in an atlas of their own. */
-async function prepareGameExport(src: WorldExportSource) {
-  const c = src.config
+/** What the files of one export are called. */
+export interface ExportNames { tilesetBase: string; tilesetImage: string }
+
+/** The tileset rebuilt from its own meta, plus any tile the maps use that it
+ * does not list, and its animations: one atlas for every map given. */
+export async function packSharedTileset(
+    src: Pick<WorldExportSource, 'tilesetName' | 'tilesetMeta' | 'slugs' | 'images' | 'loadAnims' | 'ensureImages'>,
+    maps: TilemapConfig[], cell: { w: number; h: number }, names: ExportNames,
+) {
   const meta = src.tilesetMeta || {}
   const known = (id: number) => !!src.slugs[id]
   const groups: SheetGroup[] = (Array.isArray(meta.groups) ? meta.groups : [])
@@ -153,7 +158,7 @@ async function prepareGameExport(src: WorldExportSource) {
     for (const id of g.tiles) inTileset.add(id)
     for (const id of Object.values(g.map || {})) inTileset.add(id)
   }
-  const placed = [...new Set(placedIds(c))].filter(known)
+  const placed = [...new Set(maps.flatMap(placedIds))].filter(known)
   const loose = placed.filter(id => !inTileset.has(id))
   if (loose.length) groups.push({id: 'map-loose', name: 'Map tiles', kind: 'group', tiles: loose})
   const all = [...new Set([...inTileset, ...loose])]
@@ -165,13 +170,9 @@ async function prepareGameExport(src: WorldExportSource) {
     if (img?.naturalWidth && src.slugs[id]) bySlug.set(src.slugs[id]!, img)
   }
   const anims = await src.loadAnims(all)
-  const base = exportSlug(src.name)
-  const tilesetBase = src.tilesetIdString ? `${src.tilesetIdString}_tileset` : `${base}_tileset`
-  const cell = {w: c.cellW, h: c.cellH}
-  const tilesetImage = `${tilesetBase}_${cell.w}x${cell.h}.png`
   const solid = new Set<number>((Array.isArray(meta.solid) ? meta.solid : []).map(Number))
   const pack = packTileset({
-    name: meta.name || src.tilesetName || base, image: tilesetImage, animImage: `${tilesetBase}_anim.png`,
+    name: meta.name || src.tilesetName || names.tilesetBase, image: names.tilesetImage, animImage: `${names.tilesetBase}_anim.png`,
     groups,
     src: {
       cell,
@@ -184,15 +185,33 @@ async function prepareGameExport(src: WorldExportSource) {
     imageOf: slug => bySlug.get(slug) || null,
     solid, anims,
   })
-  const spriteIds = c.layers.filter(l => l.kind === 'sprite').flatMap(l => Object.values(l.cells).map(tileOf))
-  const sprites = packSprites(spriteIds, src.images, anims)
+  return {...names, pack, groups, solid, anims}
+}
+
+/** One map on that tileset, its sprites in an atlas of their own. */
+export function mapExportInput(
+    shared: Awaited<ReturnType<typeof packSharedTileset>>,
+    config: TilemapConfig, name: string, base: string, images: Map<number, HTMLImageElement>,
+) {
+  const spriteIds = config.layers.filter(l => l.kind === 'sprite').flatMap(l => Object.values(l.cells).map(tileOf))
   return {
-    base, tilesetBase, tilesetImage, pack, sprites,
-    input: {
-      config: c, name: src.name || base, spritesImage: `${base}_sprites.png`,
-      tilesetBase, tilesetImage, pack, sprites, solid, animated: new Set(pack.animOf.keys()),
-    },
+    config, name, spritesImage: `${base}_sprites.png`,
+    tilesetBase: shared.tilesetBase, tilesetImage: shared.tilesetImage, pack: shared.pack,
+    sprites: packSprites(spriteIds, images, shared.anims), solid: shared.solid,
+    animated: new Set(shared.pack.animOf.keys()),
   }
+}
+
+/** Everything both engine exports of a single map share. */
+async function prepareGameExport(src: WorldExportSource) {
+  const c = src.config
+  const base = exportSlug(src.name)
+  const tilesetBase = src.tilesetIdString ? `${src.tilesetIdString}_tileset` : `${base}_tileset`
+  const cell = {w: c.cellW, h: c.cellH}
+  const tilesetImage = `${tilesetBase}_${cell.w}x${cell.h}.png`
+  const shared = await packSharedTileset({...src, tilesetName: src.tilesetName || base}, [c], cell, {tilesetBase, tilesetImage})
+  const input = mapExportInput(shared, c, src.name || base, base, src.images)
+  return {base, tilesetBase, tilesetImage, pack: shared.pack, sprites: input.sprites, input}
 }
 
 /** A zip for Tiled: the .tmj map, its tileset and art, and a README. */

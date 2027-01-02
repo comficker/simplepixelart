@@ -138,3 +138,20 @@ export function canvasBytes(cv: HTMLCanvasElement): Promise<Uint8Array> {
     resolve(new Uint8Array(await b.arrayBuffer()))
   }, 'image/png'))
 }
+
+/** The sheet described for other engines: every tile, group and terrain slot
+ * with its place in the PNG. */
+export function tilesetSidecar(sheet: Sheet, groups: SheetGroup[],
+                               head: { name: string; id_string: string; scope?: string; image: string; cell: { w: number; h: number } }) {
+  return {
+    ...head,
+    size: {w: sheet.w, h: sheet.h},
+    groups: groups.map(g => ({
+      id: g.id, name: g.name, kind: g.kind,
+      ...(g.kind === 'group' && g.random ? {random: true} : {}),
+      ...(g.kind === 'terrain' ? {type: g.type || 'wang16'} : {}),
+    })),
+    tiles: sheet.tiles,
+    terrains: sheet.terrains,
+  }
+}

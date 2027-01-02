@@ -1,5 +1,6 @@
 import type {TilemapConfig} from '~/helper/tilemap'
-import {computeGeometry, placedIds} from '~/helper/tilemap'
+import {computeGeometry, flagsOf, placedIds, tileOf} from '~/helper/tilemap'
+import {tiledFlags} from '~/helper/map-export'
 
 export interface TiledMapExport {
   tmj: string
@@ -93,13 +94,26 @@ export function buildTiledMap(
     firstgid += grp.ids.length
   }
 
+  let nextObject = 1
   const layers = c.layers.map((l, i) => {
+    if (l.kind === 'object') {
+      // Isometric objects are placed in units of the tile's height, both ways.
+      const u = iso ? g.tileH : g.tileW
+      return {
+        id: i + 1, name: l.name, type: 'objectgroup', draworder: 'index', visible: l.visible, opacity: 1, x: 0, y: 0,
+        objects: (l.objects || []).map(o => ({
+          id: nextObject++, name: o.name, type: '', point: true, rotation: 0, visible: true,
+          x: (o.col + 0.5) * u, y: (o.row + 0.5) * g.tileH, width: 0, height: 0,
+        })),
+      }
+    }
     const data = new Array(c.cols * c.rows).fill(0)
     for (const [k, id] of Object.entries(l.cells)) {
       const sep = k.indexOf('_')
       const col = +k.slice(0, sep)
       const row = +k.slice(sep + 1)
-      const gid = gidOf[id]
+      // The cell's value carries how the tile is turned.
+      const gid = gidOf[tileOf(id)] && gidOf[tileOf(id)]! + tiledFlags(flagsOf(id))
       if (gid && col >= 0 && col < c.cols && row >= 0 && row < c.rows) {
         data[row * c.cols + col] = gid
       }
@@ -131,7 +145,7 @@ export function buildTiledMap(
     tileheight: g.tileH,
     compressionlevel: -1,
     nextlayerid: layers.length + 1,
-    nextobjectid: 1,
+    nextobjectid: nextObject,
     properties: [{name: 'exported_by', type: 'string', value: 'https://simplepixelart.com'}],
     class: name,
     layers,

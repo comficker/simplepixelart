@@ -194,11 +194,13 @@ export function buildGodotTileSet(sheet: EngineSheet): { text: string; skipped: 
   res.push('sources/0 = SubResource("TileSetAtlasSource_spa")')
   if (sheet.anim) res.push('sources/1 = SubResource("TileSetAtlasSource_anim")')
 
+  // Bare file names: Godot reads them next to the .tres, so the folder can sit
+  // anywhere in a project. With res:// it only opened at the project's root.
   const text = [
     '[gd_resource type="TileSet" format=3]',
     '',
-    `[ext_resource type="Texture2D" path="res://${sheet.image}" id="1_spa"]`,
-    ...(sheet.anim ? [`[ext_resource type="Texture2D" path="res://${sheet.anim.image}" id="2_anim"]`] : []),
+    `[ext_resource type="Texture2D" path="${sheet.image}" id="1_spa"]`,
+    ...(sheet.anim ? [`[ext_resource type="Texture2D" path="${sheet.anim.image}" id="2_anim"]`] : []),
     '',
     '[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_spa"]',
     'texture = ExtResource("1_spa")',

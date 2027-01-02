@@ -77,7 +77,7 @@ function normGroups(raw: any, registry: Record<string, string>): SheetGroup[] {
           ? (Array.isArray(g?.tiles) ? g.tiles : []).map(Number)
               .filter((id: number) => registry[String(id)] && !seen.has(id) && (seen.add(id), true))
           : [],
-      ...(kind === 'terrain' ? {map, type: g?.type === 'blob47' ? 'blob47' as const : 'wang16' as const} : {}),
+      ...(kind === 'terrain' ? {map, type: g?.type === 'blob47' || g?.type === 'corner16' ? g.type : 'wang16'} : {}),
       ...(g?.random ? {random: true} : {}),
       ...(g?.weights ? {weights: g.weights} : {}),
       ...(g?.pos ? {pos: g.pos} : {}),

@@ -102,7 +102,7 @@ function groundRect(inp: MapExportInput, layerTerrain: Record<string, string>, k
 // ── Tiled (.tmj) ──────────────────────────────────────────────────────────
 const T_H = 0x80000000, T_V = 0x40000000, T_D = 0x20000000
 
-function tiledFlags(f: number) {
+export function tiledFlags(f: number) {
   return (f & FLIP_H ? T_H : 0) + (f & FLIP_V ? T_V : 0) + (f & FLIP_D ? T_D : 0)
 }
 
@@ -155,16 +155,16 @@ export function buildTiledMapShared(inp: MapExportInput): { tmj: string; missing
   }
 
   let nextObject = 1
-  const layers = c.layers.map((l, li) => {
-    const base = {id: li + 1, name: l.name, visible: l.visible, opacity: 1, x: 0, y: 0}
+  const layers = c.layers.flatMap((l): any[] => {
+    const base = {name: l.name, visible: l.visible, opacity: 1, x: 0, y: 0}
     if (l.kind === 'object') {
-      return {
+      return [{
         ...base, type: 'objectgroup', draworder: 'index',
         objects: (l.objects || []).map(o => ({
           id: nextObject++, name: o.name, type: '', point: true, rotation: 0, visible: true,
           x: o.col * cw + cw / 2, y: o.row * ch + ch / 2, width: 0, height: 0,
         })),
-      }
+      }]
     }
     if (l.kind === 'sprite') {
       const objects: any[] = []
@@ -185,15 +185,21 @@ export function buildTiledMapShared(inp: MapExportInput): { tmj: string; missing
           x: col * cw + (cw - r.w) / 2 + dx, y: (row + 1) * ch + dy, width: r.w, height: r.h,
         })
       }
-      return {...base, type: 'objectgroup', draworder: l.ySort ? 'topdown' : 'index', objects}
+      return [{...base, type: 'objectgroup', draworder: l.ySort ? 'topdown' : 'index', objects}]
     }
-    const data = new Array(c.cols * c.rows).fill(0)
-    for (const [k, v] of Object.entries(l.cells)) {
+    // A Tiled cell holds one tile, but big tiles overlap their neighbours on
+    // the board. A tile that lands on cells already taken goes to an extra
+    // layer above them, in the order the board draws: row by row.
+    const sheets: number[][] = [new Array(c.cols * c.rows).fill(0)]
+    const placed = Object.entries(l.cells).map(([k, v]) => {
+      const sep = k.indexOf('_')
+      return {k, v, col: +k.slice(0, sep), row: +k.slice(sep + 1)}
+    }).sort((a, b) => a.row - b.row || a.col - b.col)
+    for (const {k, v, col, row} of placed) {
       const id = tileOf(v), f = flagsOf(v)
       const r = groundRect(inp, l.terrain || {}, k, id)
       if (!r) { missing++; continue }
-      const sep = k.indexOf('_')
-      const col = +k.slice(0, sep), row = +k.slice(sep + 1)
+      const put: [number, number][] = []
       const sw = Math.max(1, Math.round(r.w / cw)), sh = Math.max(1, Math.round(r.h / ch))
       // A tile spanning cells is the atlas cells under it, laid out (and
       // oriented) so the block hangs from its cell's bottom-left corner.
@@ -203,12 +209,19 @@ export function buildTiledMapShared(inp: MapExportInput): { tmj: string; missing
           const dc = col + o.x, dr = row - (o.bh - 1) + o.y
           if (dc < 0 || dr < 0 || dc >= c.cols || dr >= c.rows) continue
           const tid = (Math.round(r.y / ch) + j) * cols + Math.round(r.x / cw) + i
-          data[dr * c.cols + dc] = 1 + tid + tiledFlags(f)
+          put.push([dr * c.cols + dc, 1 + tid + tiledFlags(f)])
         }
       }
+      let top = sheets.length
+      while (top > 0 && !put.some(([at]) => sheets[top - 1]![at])) top--
+      if (top === sheets.length) sheets.push(new Array(c.cols * c.rows).fill(0))
+      for (const [at, gid] of put) sheets[top]![at] = gid
     }
-    return {...base, type: 'tilelayer', width: c.cols, height: c.rows, data}
-  })
+    return sheets.map((data, n) => ({
+      ...base, name: n ? `${l.name} ${n + 1}` : l.name,
+      type: 'tilelayer', width: c.cols, height: c.rows, data,
+    }))
+  }).map((l, i) => ({id: i + 1, ...l}))
 
   const tmj = JSON.stringify({
     type: 'map', version: '1.10', tiledversion: '1.11.2',
@@ -309,7 +322,8 @@ export function buildGodotMap(inp: MapExportInput & { slugOf: (id: number) => st
   const names = new Set<string>()
 
   const rootName = nodeName(inp.name, new Set())
-  nodes.push(`[node name=${q(rootName)} type="Node2D"]`, '')
+  // texture_filter 1 is Nearest: crisp pixels whatever the project's default.
+  nodes.push(`[node name=${q(rootName)} type="Node2D"]`, 'texture_filter = 1', '')
 
   for (const l of c.layers) {
     const layerName = nodeName(l.name, names)
@@ -396,8 +410,8 @@ export function buildGodotMap(inp: MapExportInput & { slugOf: (id: number) => st
   const tscn = [
     '[gd_scene format=3]',
     '',
-    `[ext_resource type="TileSet" path="res://${inp.tilesetBase}.tres" id="1_tileset"]`,
-    `[ext_resource type="Texture2D" path="res://${inp.spritesImage}" id="2_sprites"]`,
+    `[ext_resource type="TileSet" path="${inp.tilesetBase}.tres" id="1_tileset"]`,
+    ...(inp.sprites.rect.size ? [`[ext_resource type="Texture2D" path="${inp.spritesImage}" id="2_sprites"]`] : []),
     '',
     ...subs,
     ...nodes,
