@@ -164,7 +164,12 @@ useCustomSeoMeta({
   }] : [],
 })
 
-const shareMeta = computed(() => ({title: title.value, desc: seoDesc}))
+const shareMeta = computed(() => ({
+  title: title.value,
+  desc: seoDesc,
+  url: isPublic.value ? tilesetUrl : '',
+  imgSrc: previewId.value ? `${apiBase}/coloring/worlds/${previewId.value}/thumb/` : '',
+}))
 
 const formattedDate = computed(() => {
   const d = data.value?.updated
@@ -299,21 +304,10 @@ function drawWithTiles() {
       </Widget>
 
       <Widget class="tsd-actions-main">
-        <div class="tsd-actions">
-          <TilesetDownload v-if="license" :about="about" :name="title" :username="data.username" :busy="downloading" @download="download"/>
-          <button type="button" class="btn" :class="{primary: !license}" :disabled="opening" @click="paintMap">
-            <span class="icon icon-grid"/>
-            <span>{{ opening ? $t('p_tilesets_id_string.opening') : $t('p_tilesets_id_string.paintMap') }}</span>
-          </button>
-          <button type="button" class="btn" @click="drawWithTiles">
-            <span class="icon icon-pen"/>
-            <span>{{ $t('p_tilesets_id_string.drawWithTiles') }}</span>
-          </button>
-          <NuxtLinkLocale v-if="isOwner" :to="`/tilesets/editor?id=${data.id_string}`" class="btn">
-            <span class="icon icon-pencil"/>
-            <span>{{ $t('common.editTileset') }}</span>
-          </NuxtLinkLocale>
-        </div>
+        <TilesetDownload v-if="license" :about="about" :name="title" :username="data.username" :busy="downloading" @download="download">
+          <TilesetActions :primary="!license" :opening="opening" :edit-id="isOwner ? data.id_string : ''" @paint="paintMap" @draw="drawWithTiles"/>
+        </TilesetDownload>
+        <TilesetActions v-else :primary="!license" :opening="opening" :edit-id="isOwner ? data.id_string : ''" @paint="paintMap" @draw="drawWithTiles"/>
       </Widget>
 
       <Widget v-for="g in groups" :key="g.id" :title="g.name">
@@ -345,25 +339,11 @@ function drawWithTiles() {
     </template>
 
     <template #aside>
-      <Widget v-if="license" class="tsd-actions-rail" :title="$t('p_tilesets_id_string.freeDownload')">
-        <TilesetDownload :about="about" :name="title" :username="data.username" :busy="downloading" @download="download"/>
-      </Widget>
-
-      <Widget class="tsd-actions-rail">
-        <div class="tsd-actions">
-          <button type="button" class="btn" :class="{primary: !license}" :disabled="opening" @click="paintMap">
-            <span class="icon icon-grid"/>
-            <span>{{ opening ? $t('p_tilesets_id_string.opening') : $t('p_tilesets_id_string.paintMap') }}</span>
-          </button>
-          <button type="button" class="btn" @click="drawWithTiles">
-            <span class="icon icon-pen"/>
-            <span>{{ $t('p_tilesets_id_string.drawWithTiles') }}</span>
-          </button>
-          <NuxtLinkLocale v-if="isOwner" :to="`/tilesets/editor?id=${data.id_string}`" class="btn">
-            <span class="icon icon-pencil"/>
-            <span>{{ $t('common.editTileset') }}</span>
-          </NuxtLinkLocale>
-        </div>
+      <Widget class="tsd-actions-rail" :title="license ? $t('p_tilesets_id_string.freeDownload') : undefined">
+        <TilesetDownload v-if="license" :about="about" :name="title" :username="data.username" :busy="downloading" @download="download">
+          <TilesetActions :primary="!license" :opening="opening" :edit-id="isOwner ? data.id_string : ''" @paint="paintMap" @draw="drawWithTiles"/>
+        </TilesetDownload>
+        <TilesetActions v-else :primary="!license" :opening="opening" :edit-id="isOwner ? data.id_string : ''" @paint="paintMap" @draw="drawWithTiles"/>
       </Widget>
 
       <Widget :title="$t('p_art_id_string.meta')">
@@ -491,16 +471,6 @@ img.tsd-tile-img {
   width: 100%;
   justify-content: center;
   margin-top: var(--space-2);
-}
-
-.tsd-actions {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-2);
-}
-
-.tsd-actions .btn {
-  justify-content: center;
 }
 
 /* The Paint / Draw buttons live in the rail; stacked (below 1280) the rail

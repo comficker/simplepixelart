@@ -151,7 +151,12 @@ useCustomSeoMeta({
   robots: isPublic.value ? 'index, follow' : 'noindex, follow',
 })
 
-const shareMeta = computed(() => ({title: title.value, desc: seoDesc}))
+const shareMeta = computed(() => ({
+  title: title.value,
+  desc: seoDesc,
+  url: isPublic.value ? canonicalUrl.value : '',
+  imgSrc: `${config.public.api}/coloring/worlds/${route.params.id_string}/thumb/`,
+}))
 
 const formattedDate = computed(() => {
   const d = data.value?.updated
