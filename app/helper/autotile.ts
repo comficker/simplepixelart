@@ -23,6 +23,21 @@ export interface Terrain {
   relations?: TerrainRelations
 }
 
+/** A tileset's terrains: its saved list, else read from its groups (a set
+ * that was never saved in the editor since has only those). */
+export function terrainsOfMeta(meta: any): Terrain[] {
+  if (Array.isArray(meta?.terrains) && meta.terrains.length) return meta.terrains
+  return (Array.isArray(meta?.groups) ? meta.groups : [])
+      .filter((g: any) => g?.kind === 'terrain' && g.map && Object.keys(g.map).length)
+      .map((g: any) => ({
+        id: String(g.id),
+        name: String(g.name || 'Terrain'),
+        type: g.type === 'blob47' || g.type === 'corner16' ? g.type : 'wang16',
+        map: Object.fromEntries(Object.entries(g.map).map(([k, v]) => [k, Number(v)])),
+        ...(g.relations ? {relations: g.relations} : {}),
+      }))
+}
+
 export const MASK_N = 1
 export const MASK_E = 2
 export const MASK_S = 4
@@ -194,10 +209,9 @@ function resolveCell(layer: TilemapLayer, terrains: Terrain[], col: number, row:
     return
   }
   const t = terrains.find(x => x.id === tid)
-  if (!t) {
-    delete layer.terrain[k]
-    return
-  }
+  // Painted with a terrain of another tileset (the palette was switched):
+  // its tile and its mark stay as they are.
+  if (!t) return
   if (t.type === 'corner16') {
     resolveCorner(layer, terrains, t, col, row)
     return

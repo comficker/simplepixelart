@@ -2055,6 +2055,7 @@
   },
   "p_tilemap": {},
   "p_tilemaps_editor": {
+    "emptyMapHint": "Pick a tile, then drag on the map",
     "mapInfo": "Map",
     "mapName": "Map name",
     "mapDescription": "Description (optional)",
@@ -2225,6 +2226,7 @@
   },
   "p_tileset": {},
   "p_tilesets_editor": {
+    "groupName": "Group name",
     "searchTiles": "Search tiles",
     "slotPickMore": "{n} more: search to find them",
     "dragTilesHere": "drag tiles here",

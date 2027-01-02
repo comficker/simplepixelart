@@ -16,7 +16,7 @@ if (error.value && import.meta.server) {
   setResponseStatus(useRequestEvent()!, 404)
 }
 
-const title = computed(() => data.value?.name || 'Untitled world')
+const title = computed(() => data.value ? data.value.name || 'Untitled world' : t('p_worlds_id_string.worldNotFound'))
 useCrumbTitle(() => data.value ? title.value : '')
 const isPublic = computed(() => data.value?.status === 'public')
 const isOwner = computed(() =>
@@ -366,6 +366,10 @@ const formattedDate = computed(() => {
 .wd-dl-item .text-muted {
   font-size: var(--text-2xs);
   font-variant-numeric: tabular-nums;
+}
+
+@media (pointer: coarse) {
+  .wd-dl-item { min-height: 36px; align-items: center; }
 }
 
 @media (hover: hover) and (pointer: fine) {

@@ -14,7 +14,8 @@ import {
   computeGeometry, cellAt, cellCenter, tileImageUrl, drawPlacedTiles, drawGround, cellRoll,
   FLIP_D, FLIP_H, FLIP_V, flagsOf, rotateFlags, tileOf,
 } from '~/helper/tilemap'
-import {type Terrain, eraseCornerTerrain, reflowTerrain} from '~/helper/autotile'
+import {type Terrain, eraseCornerTerrain, reflowTerrain, terrainsOfMeta} from '~/helper/autotile'
+import {remapMap} from '~/helper/tileset-remap'
 import {type TileAnim, animFrame, cellPhase} from '~/helper/tile-anim'
 import {type SheetOwner, forgetSheet, sheetTileImages} from '~/helper/tileSheet'
 import {type WorldExportSource, exportJSON as exportWorldJSON, exportGodot as exportWorldGodot, exportTiled as exportWorldTiled, hasContent} from '~/helper/world-export'
@@ -160,6 +161,14 @@ function toggleEraser() {
     brush.value = items.value[0]!.id as number
   }
   tool.value = 'paint'
+}
+// The pencil puts the last tile back in hand; it used to keep erasing.
+function takePencil() {
+  tool.value = 'paint'
+  if (brush.value !== 'erase') return
+  eraserChosen = false
+  if (prevBrush != null && brushStillValid(prevBrush)) brush.value = prevBrush
+  else if (typeof paletteItems.value[0]?.id === 'number') brush.value = paletteItems.value[0].id as number
 }
 function brushStillValid(b: typeof brush.value): boolean {
   if (typeof b === 'number') return !!knownTiles[b]
@@ -882,14 +891,60 @@ function snapshot(): TilemapConfig {
   }
 }
 
-function saveFreeStyle() {
-  if (typeof localStorage === 'undefined') return
+let storageWarned = false
+function saveFreeStyle(): boolean {
+  if (typeof localStorage === 'undefined') return false
   const registry: Record<number, string> = {}
   for (const id of placedIds(config)) if (knownTiles[id]) registry[id] = knownTiles[id]
   try {
     localStorage.setItem(LS_KEY, JSON.stringify({config: snapshot(), registry, tileset: guestTileset.value?.id || null}))
-  } catch {  }
+  } catch {
+    if (!storageWarned) toast.error(t('c_PXEditor.storageFull'), {duration: 15000})
+    storageWarned = true
+    return false
+  }
   dirty.value = false
+  return true
+}
+/** Whether a map drawn without an account is waiting in this browser. */
+function hasSavedFreeStyle() {
+  try { return placedIds(normalizeTilemap(JSON.parse(localStorage.getItem(LS_KEY) || 'null')?.config)).length > 0 } catch { return false }
+}
+
+// Signed in with a map painted from tiles of this browser: the tiles are
+// uploaded and the map follows them to their new ids. Without this the map
+// was saved pointing at tiles nobody else, this account included, could load.
+// The tileset the map kept in this browser was painted with. It may have been
+// uploaded from another page since: forgotten, the map was saved under a new,
+// empty tileset.
+let savedPalette = ''
+async function followLocalTiles() {
+  const palette = paletteId.value || savedPalette
+  savedPalette = ''
+  const localPalette = palette.startsWith('local:') ? palette : ''
+  const isLocal = (id: number) => !!knownTiles[id] && !!localTs.findTileEd(knownTiles[id]!)
+  const strayed = () => placedIds(config).filter(isLocal)
+  if (localPalette || strayed().length) await localTs.syncToCloud()
+  const ids: Record<string, number> = {}
+  const moved = localTs.allMoved()
+  for (const id of placedIds(config)) {
+    const m = moved.find(x => x.slugs[knownTiles[id] || ''] && x.ids[String(id)])
+    if (!m) continue
+    ids[String(id)] = m.ids[String(id)]!
+    knownTiles[m.ids[String(id)]!] = m.slugs[knownTiles[id]!]!
+  }
+  if (Object.keys(ids).length) {
+    remapMap(config, ids)
+    resetHistory()
+  }
+  const to = localPalette ? localTs.movedTo(localPalette)?.id_string : palette
+  if (to && to !== paletteId.value) {
+    await fetchMyTilesets()
+    await selectTileset(to)
+  }
+  if (!world.value && (to || Object.keys(ids).length)) saveFreeStyle()
+  loadImages()
+  return !strayed().length
 }
 const debouncedFreeStyleSave = debounce(saveFreeStyle, 600)
 
@@ -956,7 +1011,7 @@ async function loadWorld(slug: string): Promise<boolean> {
       if (typeof ids === 'string') knownTiles[Number(id)] = ids
     }
     const tsMeta = w.tileset_meta || {}
-    terrains.value = Array.isArray(tsMeta.terrains) ? tsMeta.terrains : []
+    terrains.value = terrainsOfMeta(tsMeta)
     variantGroups.value = Array.isArray(tsMeta.groups)
         ? tsMeta.groups
             .filter((g: any) => g?.kind === 'group' && g?.random && Array.isArray(g.tiles) && g.tiles.length)
@@ -1176,17 +1231,7 @@ function applyTilesetPalette(id: string, m: any) {
   if (!world.value) tilesetRegistry.value = {...reg}
   for (const [tid, slug] of Object.entries(reg)) knownTiles[Number(tid)] = slug
   const groups = Array.isArray(m.groups) ? m.groups : []
-  terrains.value = Array.isArray(m.terrains) && m.terrains.length
-      ? m.terrains
-      : groups
-          .filter((g: any) => g?.kind === 'terrain' && g?.map && Object.keys(g.map).length)
-          .map((g: any) => ({
-            id: String(g.id),
-            name: String(g.name || t('p_tilemaps_editor.terrain')),
-            type: g.type === 'blob47' || g.type === 'corner16' ? g.type : 'wang16',
-            map: Object.fromEntries(Object.entries(g.map).map(([k, v]) => [k, Number(v)])),
-            ...(g.relations ? {relations: g.relations} : {}),
-          }))
+  terrains.value = terrainsOfMeta(m)
   variantGroups.value = groups
       .filter((g: any) => g?.kind === 'group' && g?.random && Array.isArray(g.tiles) && g.tiles.length)
       .map((g: any) => ({
@@ -1272,7 +1317,8 @@ async function newWorld() {
 
 async function newMap() {
   if (world.value) { newWorld(); return }
-  if (dirty.value && !(await confirmDiscard(true))) return
+  // Signed out there is one map, kept in this browser: a new one replaces it.
+  if ((dirty.value || placedIds(config).length) && !(await confirmDiscard(true))) return
   enterFreeStyle({fresh: true})
 }
 
@@ -1463,6 +1509,7 @@ function enterFreeStyle(opts?: {fresh?: boolean}) {
     activeLayerId.value = config.layers[config.layers.length - 1]?.id || ''
   } else {
     savedTs = restoreFreeStyle()
+    savedPalette = savedTs || ''
   }
   brush.value = 'erase'
   eraserChosen = false
@@ -1491,6 +1538,13 @@ function onHotkey(e: KeyboardEvent) {
       e.preventDefault()
       e.shiftKey ? redo() : undo()
       draw()
+    } else if (kk === 'y') {
+      e.preventDefault()
+      redo()
+      draw()
+    } else if (kk === 's' && !e.shiftKey) {
+      e.preventDefault()
+      if (dirty.value || !world.value) save()
     } else if (kk === 'c' && selRect.value) {
       e.preventDefault()
       copySelection()
@@ -1517,8 +1571,11 @@ function onHotkey(e: KeyboardEvent) {
   } else if (kk === 'e') {
     brush.value = 'erase'
     eraserChosen = true
+    if (tool.value === 'select' || tool.value === 'pick') tool.value = 'paint'
   } else if (kk === 'p' || kk === 'b') {
-    tool.value = 'paint'
+    takePencil()
+  } else if (kk === '[' || kk === ']') {
+    brushSize.value = Math.max(1, Math.min(4, brushSize.value + (kk === ']' ? 1 : -1)))
   } else if (kk === 'g') {
     tool.value = 'fill'
   } else if (kk === 'l') {
@@ -1554,20 +1611,31 @@ onMounted(async () => {
   loadingList.value = false
   const qWorld = String(route.query.world || '')
   let lastWorld = ''
-  if (!qWorld && route.query.new == null && auth.isLogged) {
+  const qTileset = String(route.query.tileset || '')
+  if (!qWorld && !qTileset && !('new' in route.query) && auth.isLogged) {
     try { lastWorld = localStorage.getItem(LAST_WORLD_KEY) || '' } catch { /* private mode */ }
   }
   const open = qWorld || lastWorld
-  if (route.query.new == null && open) {
+  if (!('new' in route.query) && open) {
     const ok = await loadWorld(open)
     if (ok) {
       if (!qWorld) router.replace({query: {world: open}})
       return
     }
   }
-  enterFreeStyle({fresh: route.query.new != null})
+  let fresh = 'new' in route.query
+  if (fresh && hasSavedFreeStyle()) fresh = await confirmDiscard(true)
+  enterFreeStyle({fresh})
+  if (qTileset) {
+    await selectTileset(qTileset)
+    paletteTab.value = 'tiles'
+  }
+  if (auth.isLogged) followLocalTiles()
 })
-watch(() => auth.isLogged, () => { fetchMyTilesets() })
+watch(() => auth.isLogged, async (v) => {
+  if (v) await followLocalTiles()
+  fetchMyTilesets()
+})
 // Down here, after everything paletteItems reads is declared: a watch reads
 // its source at once.
 watch(paletteItems, (list) => {
@@ -1611,6 +1679,9 @@ function pruneCells() {
     for (const k of Object.keys(layer.terrain || {})) {
       const [c, r] = k.split('_').map(Number)
       if (c! < 0 || r! < 0 || c! >= config.cols || r! >= config.rows) delete layer.terrain[k]
+    }
+    if (layer.objects?.some(o => o.col >= config.cols || o.row >= config.rows)) {
+      layer.objects = layer.objects.filter(o => o.col < config.cols && o.row < config.rows)
     }
   }
 }
@@ -1756,6 +1827,7 @@ const cellLabel = computed(() => config.mode === 'iso'
 function isoRatioActive(v: number) { return Math.abs(config.isoRatio - v) < 0.01 }
 function setIsoRatio(v: number) {
   if (isoRatioActive(v)) return
+  pushHistory()
   config.isoRatio = v
   touch()
   redraw()
@@ -1763,6 +1835,7 @@ function setIsoRatio(v: number) {
 
 function setMode(m: TilemapMode) {
   if (config.mode === m) return
+  pushHistory()
   config.mode = m
   if (m === 'iso') {
     tool.value = 'paint'
@@ -1771,34 +1844,59 @@ function setMode(m: TilemapMode) {
   touch()
   redraw()
 }
-function setCell(px: number) { config.cellW = px; config.cellH = px; touch(); redraw() }
+function setCell(px: number) { if (config.cellW === px && config.cellH === px) return; pushHistory(); config.cellW = px; config.cellH = px; touch(); redraw() }
 function setCellDim(field: 'cellW' | 'cellH', value: number) {
   const next = Math.max(MIN_CELL, Math.min(MAX_CELL, Math.round(Number(value) || 0)))
   if (next === config[field]) return
+  pushHistory()
   config[field] = next
   touch()
   redraw()
 }
-function setBg(v: string) { config.bg = v; touch(); redraw() }
+// A colour picker reports every shade it passes; one undo step for the lot.
+let bgStepAt = 0
+function setBg(v: string) {
+  if (config.bg === v) return
+  if (Date.now() - bgStepAt > 1000) pushHistory()
+  bgStepAt = Date.now()
+  config.bg = v
+  touch()
+  redraw()
+}
 
 function setSeed(v: number) {
   config.seed = Math.max(0, Math.min(999999, Math.round(Number(v) || 0)))
   touch()
 }
 
-function changeDim(field: 'cols' | 'rows', delta: number) {
-  const next = Math.max(MIN_DIM, Math.min(MAX_DIM, config[field] + delta))
+function setDim(field: 'cols' | 'rows', value: number) {
+  const next = Math.max(MIN_DIM, Math.min(MAX_DIM, Math.round(Number(value) || config[field])))
   if (next === config[field]) return
+  pushHistory()
   config[field] = next
   pruneCells()
   touch()
   redraw()
 }
 
+function onDimInput(field: 'cols' | 'rows', e: Event) {
+  const el = e.target as HTMLInputElement
+  setDim(field, Number(el.value))
+  // Out of range or not a number: show what the map really is.
+  el.value = String(config[field])
+}
+
+const mapEmpty = computed(() => config.layers.every(l => !layerCount(l)))
+
+const layerCount = (l: TilemapLayer) => (l.kind === 'object' ? (l.objects || []).length : Object.keys(l.cells).length)
+
 function clearLayer() {
   const layer = activeLayer.value
-  if (!layer || !Object.keys(layer.cells).length) return
+  if (!layer || !layerCount(layer)) return
+  pushHistory()
   layer.cells = {}
+  layer.terrain = {}
+  if (layer.objects) layer.objects = []
   delete layer.offsets
   touch()
   redraw()
@@ -1820,7 +1918,7 @@ function setLayerKind(id: string, kind: LayerKind) {
   const l = config.layers.find(x => x.id === id)
   // Object layers hold points, tile layers hold tiles: switching between the
   // two would hide one or the other, so only ground and sprite swap.
-  if (l && l.kind !== kind && l.kind !== 'object' && kind !== 'object') { l.kind = kind; touch(); redraw() }
+  if (l && l.kind !== kind && l.kind !== 'object' && kind !== 'object') { pushHistory(); l.kind = kind; touch(); redraw() }
 }
 
 // ── object layers: named points for the game — spawns, doors, triggers ──
@@ -1892,7 +1990,7 @@ function drawObjects(ctx: CanvasRenderingContext2D) {
 
 function toggleYSort(id: string) {
   const l = config.layers.find(x => x.id === id)
-  if (l) { l.ySort = !l.ySort; touch(); redraw() }
+  if (l) { pushHistory(); l.ySort = !l.ySort; touch(); redraw() }
 }
 
 const editingLayerId = ref('')
@@ -2136,13 +2234,17 @@ function runGesture() {
   }
 }
 function cancelStroke() {
-  if (stroke) {
-    const layer = activeLayer.value
-    if (layer) for (const [k, prev] of stroke.undo) {
-      if (prev === undefined) delete layer.cells[k]; else layer.cells[k] = prev
-    }
+  // The stroke, or the block being dragged, started with a history step:
+  // going back to it also restores the terrain, points and nudges.
+  if (stroke || selAction?.mode === 'move') {
+    const back = selAction?.base
+    const before = undoStack.pop()
+    if (before) applyHistory(before)
+    syncHistory()
+    if (back) selRect.value = back
     stroke = null
   }
+  selAction = null
   painting = false
   shape = null
 }
@@ -2174,6 +2276,30 @@ function shapeCells(): [number, number][] {
   return out
 }
 
+/** Cells a tile of the brush covers: [1, 1] for one that fits its cell. */
+function brushSpan(erase: boolean) {
+  return !erase && typeof brush.value === 'number' ? tileSpan(brush.value, activeLayer.value) : {cols: 1, rows: 1}
+}
+
+/** Paint a whole area at once (rectangle, fill). A tile bigger than a cell
+ * is laid side by side, only where all of it fits: one in every cell covered
+ * its neighbours and left a pile. */
+function paintArea(cells: [number, number][], erase: boolean) {
+  const {cols, rows} = brushSpan(erase)
+  if (cols === 1 && rows === 1) {
+    for (const [c, r] of cells) paintCell(c, r, erase)
+    return
+  }
+  const area = new Set(cells.map(([c, r]) => key(c, r)))
+  const c0 = Math.min(...cells.map(([c]) => c)), r1 = Math.max(...cells.map(([, r]) => r))
+  for (const [c, r] of cells) {
+    if ((c - c0) % cols || (r1 - r) % rows) continue
+    let fits = true
+    for (let dr = 0; dr < rows; dr++) for (let dc = 0; dc < cols; dc++) if (!area.has(key(c + dc, r - dr))) fits = false
+    if (fits) paintCell(c, r, erase)
+  }
+}
+
 function commitShape() {
   const cells = shapeCells()
   const origin = shape?.start
@@ -2181,10 +2307,8 @@ function commitShape() {
   if (!cells.length) return
   pushHistory()
   stroke = {undo: new Map(), origin}
-  for (const [c, r] of cells) {
-    if (tool.value === 'line') paintBrush(c, r, eraseStroke)
-    else paintCell(c, r, eraseStroke)
-  }
+  if (tool.value === 'line') for (const [c, r] of cells) paintBrush(c, r, eraseStroke)
+  else paintArea(cells, eraseStroke)
   stroke = null
 }
 
@@ -2200,8 +2324,12 @@ function floodFill(cell: { col: number; row: number }, erase: boolean) {
   stroke = {undo: new Map()}
   const seen = new Set<string>([key(cell.col, cell.row)])
   const queue: [number, number][] = [[cell.col, cell.row]]
+  // The region first, the paint after: a terrain's borders spill into the
+  // next cells as it is painted, and the fill took those for its edge.
+  const region: [number, number][] = []
   while (queue.length) {
     const [c, r] = queue.pop()!
+    region.push([c, r])
     for (const [dc, dr] of [[1, 0], [-1, 0], [0, 1], [0, -1]] as const) {
       const nc = c + dc, nr = r + dr
       if (nc < 0 || nr < 0 || nc >= config.cols || nr >= config.rows) continue
@@ -2210,8 +2338,8 @@ function floodFill(cell: { col: number; row: number }, erase: boolean) {
       seen.add(nk)
       queue.push([nc, nr])
     }
-    paintCell(c, r, erase)
   }
+  paintArea(region, erase)
   stroke = null
 }
 
@@ -2256,6 +2384,14 @@ function paintBrush(col: number, row: number, erase: boolean) {
       if (c < 0 || r < 0 || c >= config.cols || r >= config.rows) continue
       paintCell(c, r, false, id)
     }
+    return
+  }
+  const span = brushSpan(erase)
+  if (span.cols > 1 || span.rows > 1) {
+    // Dragged, a big tile repeats from where the stroke began, end to end.
+    const o = stroke?.origin ?? {col, row}
+    if ((col - o.col) % span.cols || (row - o.row) % span.rows) return
+    paintCell(col, row, false)
     return
   }
   const n = Math.max(1, Math.min(4, brushSize.value))
@@ -2456,31 +2592,47 @@ function selUp() {
   if (selAction?.mode === 'move' && selAction.grabbed) {
     const layer = activeLayer.value
     if (layer) {
-      if (!layer.terrain) layer.terrain = {}
-      const reflowAt: [number, number][] = []
-      for (const [k, id] of Object.entries(selAction.grabbed.cells)) {
-        const [c, r] = k.split('_').map(Number)
-        const nc = c! + selAction.dc
-        const nr = r! + selAction.dr
-        if (nc < 0 || nr < 0 || nc >= config.cols || nr >= config.rows) continue
-        layer.cells[key(nc, nr)] = id
-        dropOffset(layer, key(nc, nr))
-        const off = selAction.grabbed.offsets[k]
-        if (off) (layer.offsets ??= {})[key(nc, nr)] = off
-      }
-      for (const [k, tid] of Object.entries(selAction.grabbed.terrain)) {
-        const [c, r] = k.split('_').map(Number)
-        const nc = c! + selAction.dc
-        const nr = r! + selAction.dr
-        if (nc < 0 || nr < 0 || nc >= config.cols || nr >= config.rows) continue
-        layer.terrain[key(nc, nr)] = tid
-        reflowAt.push([nc, nr])
-      }
-      for (const [c, r] of reflowAt) reflowTerrain(layer, terrains.value, c, r, config)
+      // Where the terrain left, its old neighbours get their edge back.
+      const left = Object.keys(selAction.grabbed.terrain).map(k => k.split('_').map(Number) as [number, number])
+      putBlock(layer, selAction.grabbed, selAction.dc, selAction.dr, left)
       touch()
     }
   }
   selAction = null
+}
+
+/** Set a block of cells down on a layer, moved by (dx, dy), and join its
+ * terrain to what is around it. A plain tile put over painted terrain takes
+ * the cell: left marked, the next stroke nearby painted the terrain back. */
+function putBlock(layer: TilemapLayer, b: { cells: Record<string, number>; terrain: Record<string, string>; offsets: Record<string, [number, number]> },
+                  dx: number, dy: number, reflowAt: [number, number][] = []) {
+  layer.terrain ??= {}
+  const at = (k: string): [number, number] | null => {
+    const [c, r] = k.split('_').map(Number)
+    const nc = c! + dx, nr = r! + dy
+    return nc < 0 || nr < 0 || nc >= config.cols || nr >= config.rows ? null : [nc, nr]
+  }
+  const plain: [string, number][] = []
+  for (const [k, id] of Object.entries(b.cells)) {
+    const to = at(k)
+    if (!to) continue
+    const nk = key(...to)
+    if (!b.terrain[k]) {
+      if (layer.terrain[nk]) { delete layer.terrain[nk]; reflowAt.push(to) }
+      plain.push([nk, id])
+    }
+    layer.cells[nk] = id
+    dropOffset(layer, nk)
+    if (b.offsets[k] && layer.kind === 'sprite') (layer.offsets ??= {})[nk] = b.offsets[k]!
+  }
+  for (const [k, tid] of Object.entries(b.terrain)) {
+    const to = at(k)
+    if (!to) continue
+    layer.terrain[key(...to)] = tid
+    reflowAt.push(to)
+  }
+  for (const [c, r] of reflowAt) reflowTerrain(layer, terrains.value, c, r, config)
+  for (const [k, id] of plain) layer.cells[k] = id
 }
 
 function copySelection() {
@@ -2506,28 +2658,8 @@ function pasteClipboard() {
   const layer = activeLayer.value
   if (!clipboard || !layer) return
   pushHistory()
-  if (!layer.terrain) layer.terrain = {}
   const at = hover.value || {col: selRect.value?.c0 ?? 0, row: selRect.value?.r0 ?? 0}
-  const reflowAt: [number, number][] = []
-  for (const [k, id] of Object.entries(clipboard.cells)) {
-    const [dc, dr] = k.split('_').map(Number)
-    const nc = at.col + dc!
-    const nr = at.row + dr!
-    if (nc < 0 || nr < 0 || nc >= config.cols || nr >= config.rows) continue
-    layer.cells[key(nc, nr)] = id
-    dropOffset(layer, key(nc, nr))
-    const off = layer.kind === 'sprite' ? clipboard.offsets[k] : undefined
-    if (off) (layer.offsets ??= {})[key(nc, nr)] = off
-  }
-  for (const [k, tid] of Object.entries(clipboard.terrain)) {
-    const [dc, dr] = k.split('_').map(Number)
-    const nc = at.col + dc!
-    const nr = at.row + dr!
-    if (nc < 0 || nr < 0 || nc >= config.cols || nr >= config.rows) continue
-    layer.terrain[key(nc, nr)] = tid
-    reflowAt.push([nc, nr])
-  }
-  for (const [c, r] of reflowAt) reflowTerrain(layer, terrains.value, c, r, config)
+  putBlock(layer, clipboard, at.col, at.row)
   tool.value = 'select'
   selRect.value = {
     c0: at.col, r0: at.row,
@@ -2624,6 +2756,12 @@ async function save() {
   }
   // Painted with one of the user's tilesets: the world belongs to it, and
   // tiles from anywhere else ride along as its extra tiles.
+  if (auth.isLogged) {
+    saving.value = true
+    const followed = await followLocalTiles().catch(() => false)
+    saving.value = false
+    if (!followed) { toast.error(t('p_tilemaps_editor.couldNotSaveWorld')); return }
+  }
   const paletteTs = paletteId.value && !paletteId.value.startsWith('local:') ? paletteId.value : ''
   if (auth.isLogged && paletteTs) {
     saving.value = true
@@ -2642,6 +2780,8 @@ async function save() {
       router.replace({query: {world: w.id_string}})
       try { localStorage.setItem(LAST_WORLD_KEY, w.id_string) } catch { /* private mode */ }
       dirty.value = false
+      // On the account now: left here, it came back as a second copy.
+      try { localStorage.removeItem(LS_KEY) } catch { /* private mode */ }
       fetchWorldSiblings()
       toast.success(t('p_tilemaps_editor.worldSaved'))
     } catch {
@@ -2680,6 +2820,8 @@ async function save() {
       }
       router.replace({query: {world: w.id_string}})
       dirty.value = false
+      // On the account now: left here, it came back as a second copy.
+      try { localStorage.removeItem(LS_KEY) } catch { /* private mode */ }
       fetchWorldSiblings()
       toast.success(t('p_tilemaps_editor.worldSaved'))
     } catch {
@@ -2689,8 +2831,8 @@ async function save() {
     }
     return
   }
-  saveFreeStyle()
-  toast.success(t('p_tilemaps_editor.savedInBrowser'))
+  storageWarned = false
+  if (saveFreeStyle()) toast.success(t('p_tilemaps_editor.savedInBrowser'))
 }
 
 // Publish: the same form and title rule as the pixel editor. A map that
@@ -2740,13 +2882,13 @@ const faq = computed(() => [
                   </button>
                   <div class="file-menu-sep"/>
                   <button class="file-menu-item" @click="exportPNG">
-                    <span class="icon icon-image"/><span>{{ $t('common.downloadPng') }}</span>
+                    <span class="icon icon-download"/><span>{{ $t('common.downloadPng') }}</span>
                   </button>
                   <button class="file-menu-item" @click="exportGodot" :title="$t('p_tilemaps_editor.exportForGodotHint')">
-                    <span class="icon icon-rocket"/><span>{{ $t('p_tilemaps_editor.exportForGodot') }}</span>
+                    <span class="icon icon-download"/><span>{{ $t('p_tilemaps_editor.exportForGodot') }}</span>
                   </button>
                   <button class="file-menu-item" @click="exportTiled" :title="$t('p_tilemaps_editor.tiledTmjTilesetPngsLoadsIn')">
-                    <span class="icon icon-rocket"/><span>{{ $t('p_tilemaps_editor.exportForTiled') }}</span>
+                    <span class="icon icon-download"/><span>{{ $t('p_tilemaps_editor.exportForTiled') }}</span>
                   </button>
                   <button class="file-menu-item" @click="exportJSON">
                     <span class="icon icon-download"/><span>{{ $t('common.exportJson') }}</span>
@@ -2837,7 +2979,7 @@ const faq = computed(() => [
             <ui-tooltip :text="$t('p_tilemaps_editor.clearXRemoveEveryTile', {x: activeLayer?.name || $t('common.scope_layer')})">
               <button
                   class="toolbar-btn"
-                  :disabled="!ready || !activeLayer || !Object.keys(activeLayer.cells).length"
+                  :disabled="!ready || !activeLayer || !layerCount(activeLayer)"
                   @click="clearLayer"
               >
                 <span class="icon icon-broom"/>
@@ -2851,8 +2993,8 @@ const faq = computed(() => [
                   :aria-label="saving ? $t('common.saving') : $t('common.save')"
                   @click="save"
               >
-                <span class="icon icon-save"/>
-                <span class="tm-publish-label">{{ $t('common.save') }}</span>
+                <span class="icon" :class="saving || dirty || world === null ? 'icon-save' : 'icon-check'"/>
+                <span class="tm-publish-label">{{ saving ? $t('common.saving') : dirty || world === null ? $t('common.save') : $t('c_PXEditor.saved') }}</span>
               </button>
             </ui-tooltip>
             <ui-tooltip :text="$t('p_tilemaps_editor.publishTip')">
@@ -2894,6 +3036,7 @@ const faq = computed(() => [
                   @pointerleave="onLeave"
                   @contextmenu.prevent
               />
+              <p v-if="!tilesLoading && mapEmpty" class="tm-empty-hint">{{ $t('p_tilemaps_editor.emptyMapHint') }}</p>
             </div>
             <transition name="tm-fade">
               <div v-if="tilesLoading" class="tm-rendering">
@@ -2919,7 +3062,7 @@ const faq = computed(() => [
               <span v-else class="icon" :class="currentBrush.icon || 'icon-grid'"/>
             </Square>
             <ui-tooltip :text="$t('p_tilemaps_editor.paintPAltClickPicksA')" position="right">
-              <Square :class="{active: tool === 'paint'}" @click="tool = 'paint'">
+              <Square :class="{active: tool === 'paint' && brush !== 'erase'}" @click="takePencil">
                 <span class="icon icon-pen"/>
               </Square>
             </ui-tooltip>
@@ -2986,8 +3129,8 @@ const faq = computed(() => [
         <template #chip><span class="k3-chip-layers"><span class="icon icon-merge"/><b>{{ config.layers.length }}</b></span></template>
         <template #ctl>
           <div class="widget-ctl-group">
-            <button class="widget-ctl-btn" :disabled="config.layers.length >= 12" :title="$t('p_tilemaps_editor.addLayer')" :aria-label="$t('p_tilemaps_editor.addLayer')" @click="addLayer"><span class="icon icon-plus"/></button>
-            <button class="widget-ctl-btn" :disabled="config.layers.length >= 12" :title="$t('p_tilemaps_editor.addObjectLayerHint')" :aria-label="$t('p_tilemaps_editor.objects')" @click="addObjectLayer"><span class="icon icon-flag"/></button>
+            <button class="widget-ctl-btn" :disabled="config.layers.length >= MAX_LAYERS" :title="$t('p_tilemaps_editor.addLayer')" :aria-label="$t('p_tilemaps_editor.addLayer')" @click="addLayer"><span class="icon icon-plus"/></button>
+            <button class="widget-ctl-btn" :disabled="config.layers.length >= MAX_LAYERS" :title="$t('p_tilemaps_editor.addObjectLayerHint')" :aria-label="$t('p_tilemaps_editor.objects')" @click="addObjectLayer"><span class="icon icon-flag"/></button>
           </div>
         </template>
         <div class="tm-layers no-scrollbar">
@@ -3037,8 +3180,8 @@ const faq = computed(() => [
                 @blur="finishRename"
             />
             <span v-else class="tm-layer-name" :title="$t('p_tilemaps_editor.xDoubleClickToRename', {x: l.name})" @dblclick.stop="startRename(l.id)">{{ l.name }}</span>
-            <span class="tm-layer-count">{{ l.kind === 'object' ? (l.objects || []).length : Object.keys(l.cells).length }}</span>
-            <div class="tm-layer-actions">
+            <span class="tm-layer-count">{{ layerCount(l) }}</span>
+            <div v-if="config.layers.length > 1" class="tm-layer-actions">
               <button class="tm-la-btn" :disabled="l.id === topLayerId" :title="$t('p_tilemaps_editor.moveUp')" @click.stop="moveLayer(l.id, 1)"><span class="icon icon-expand-up"/></button>
               <button class="tm-la-btn" :disabled="l.id === bottomLayerId" :title="$t('p_tilemaps_editor.moveDown')" @click.stop="moveLayer(l.id, -1)"><span class="icon icon-expand-down"/></button>
               <button class="tm-la-btn danger" :disabled="config.layers.length < 2" :title="$t('common.deleteLayer')" @click.stop="removeLayer(l.id)"><span class="icon icon-trash"/></button>
@@ -3370,17 +3513,17 @@ const faq = computed(() => [
                 <div class="tm-num">
                   <span class="tm-num-cap">{{ $t('common.cols') }}</span>
                   <div class="tm-num-ctl">
-                    <button :aria-label="$t('p_tilemaps_editor.fewerColumns')" @click="changeDim('cols', -1)">−</button>
-                    <span>{{ config.cols }}</span>
-                    <button :aria-label="$t('p_tilemaps_editor.moreColumns')" @click="changeDim('cols', 1)">+</button>
+                    <button :aria-label="$t('p_tilemaps_editor.fewerColumns')" @click="setDim('cols', config.cols - 1)">−</button>
+                    <input type="number" :min="MIN_DIM" :max="MAX_DIM" :value="config.cols" :aria-label="$t('common.cols')" @change="onDimInput('cols', $event)">
+                    <button :aria-label="$t('p_tilemaps_editor.moreColumns')" @click="setDim('cols', config.cols + 1)">+</button>
                   </div>
                 </div>
                 <div class="tm-num">
                   <span class="tm-num-cap">{{ $t('common.rows') }}</span>
                   <div class="tm-num-ctl">
-                    <button :aria-label="$t('p_tilemaps_editor.fewerRows')" @click="changeDim('rows', -1)">−</button>
-                    <span>{{ config.rows }}</span>
-                    <button :aria-label="$t('p_tilemaps_editor.moreRows')" @click="changeDim('rows', 1)">+</button>
+                    <button :aria-label="$t('p_tilemaps_editor.fewerRows')" @click="setDim('rows', config.rows - 1)">−</button>
+                    <input type="number" :min="MIN_DIM" :max="MAX_DIM" :value="config.rows" :aria-label="$t('common.rows')" @change="onDimInput('rows', $event)">
+                    <button :aria-label="$t('p_tilemaps_editor.moreRows')" @click="setDim('rows', config.rows + 1)">+</button>
                   </div>
                 </div>
               </div>
@@ -3496,6 +3639,17 @@ const faq = computed(() => [
   background-image: radial-gradient(rgba(255, 255, 255, 0.08) 1px, transparent 1.6px);
 }
 
+/* On an empty map only; clicks go through to the board. */
+.tm-empty-hint {
+  position: absolute; left: 50%; top: 50%; translate: -50% -50%;
+  width: max-content; max-width: 90%; margin: 0;
+  padding: var(--space-2) var(--space-3);
+  background: var(--k3-cream); color: var(--k3-ink);
+  box-shadow: inset 0 0 0 2px var(--k3-ink);
+  font-size: var(--text-xs); font-weight: 700; text-align: center;
+  pointer-events: none;
+}
+
 /* The tile in hand opens the Tiles window: framed, it is not a tool. */
 .tm-tiles-tool :deep(.inside) { box-shadow: inset 0 0 0 1px var(--border); }
 .tm-tiles-tool-img { width: 100%; height: 100%; object-fit: contain; image-rendering: pixelated; }
@@ -3599,6 +3753,16 @@ const faq = computed(() => [
   transition: background var(--transition), color var(--transition);
 }
 .tm-num-ctl button:hover { background: var(--surface-2); color: var(--foreground); }
+/* The number itself is typed into: a 40-wide map was thirty clicks. */
+.tm-num-ctl input {
+  width: 100%; min-width: 0; height: 100%; padding: 0; border: 0;
+  background: transparent; color: var(--foreground);
+  font-size: var(--text-sm); font-weight: 700; text-align: center;
+  -moz-appearance: textfield;
+}
+.tm-num-ctl input:focus { outline: none; background: var(--surface-2); }
+.tm-num-ctl input::-webkit-outer-spin-button,
+.tm-num-ctl input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
 .tm-num-ctl span { text-align: center; font-weight: 700; font-size: var(--text-sm); }
 
 .tm-bg-opts { display: flex; flex-direction: column; gap: var(--space-3); }
@@ -3664,6 +3828,13 @@ const faq = computed(() => [
 .tm-layer-actions { display: none; align-items: center; gap: 2px; flex: none; }
 .tm-layer:hover .tm-layer-actions, .tm-layer.active .tm-layer-actions { display: flex; }
 .tm-layer:hover .tm-layer-count, .tm-layer.active .tm-layer-count { display: none; }
+/* Fingers: full-size keys, with move and delete on a second line so the
+   layer's name keeps its room. */
+@media (pointer: coarse) {
+  :is(.tm-layer-eye, .tm-layer-kind, .tm-la-btn) { width: 32px; height: 32px; }
+  .tm-layer { flex-wrap: wrap; gap: 0 2px; }
+  .tm-layers:not(.tm-objects) .tm-layer-actions { width: 100%; justify-content: flex-end; }
+}
 
 /* The tile picker, inside the Tiles window. One spacing scale, the K3
    gutter: 8px between blocks, 4px between the controls of a row and under
@@ -3797,7 +3968,7 @@ const faq = computed(() => [
   .tm-cell-input, .tm-search input, .tm-layer-input { font-size: var(--text-base); }
 }
 .tm-board {
-  flex: none; font-size: 0; overflow: hidden; border-radius: var(--radius-sm);
+  position: relative; flex: none; font-size: 0; overflow: hidden; border-radius: var(--radius-sm);
   box-shadow:
       0 0 0 1px var(--border),
       0 1px 2px rgba(0, 0, 0, 0.05),

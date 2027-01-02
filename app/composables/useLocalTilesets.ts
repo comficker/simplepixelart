@@ -2,8 +2,17 @@ import {ref} from 'vue'
 import type {EditorData} from '~/types'
 import {cloneDeep, generateUUID} from '~/helper/utils'
 import {layers2MapNumbers} from '~/helper/canvas'
+import {DEFAULT_EDITOR_DATA} from '~/helper/constants'
+import {terrainsOfMeta} from '~/helper/autotile'
+import {type TileIds, remapTilesetMeta} from '~/helper/tileset-remap'
 
 const KEY = 'sp_local_tilesets'
+// Where each uploaded tileset went, so a map painted with it as a guest can
+// follow its tiles to the account.
+const MOVED_KEY = 'sp_local_tilesets_moved'
+// Tiles kept in this browser are numbered from here: above any id the server
+// gives an artwork, below the bits a map cell keeps for flips (TILE_MASK).
+const LOCAL_TID = 60_000_000
 
 export interface LocalTile {
   key: string
@@ -27,11 +36,15 @@ export interface LocalTileset {
     board?: any
     pends?: any
   }
+  /** An upload that stopped halfway: what already made it to the account. */
+  cloud?: { pages: Record<string, { id: number; id_string: string }> }
 }
+
+export interface MovedTileset { id_string: string; ids: TileIds; slugs: Record<string, string> }
 
 const list = ref<LocalTileset[]>([])
 let loaded = false
-let syncing = false
+let syncing: Promise<number> | null = null
 
 function read(): LocalTileset[] {
   if (typeof localStorage === 'undefined') return []
@@ -43,9 +56,19 @@ function read(): LocalTileset[] {
   }
 }
 
-function write() {
-  if (typeof localStorage === 'undefined') return
-  try { localStorage.setItem(KEY, JSON.stringify(list.value)) } catch {  }
+/** False when the browser refused it (storage full, or blocked). */
+function write(): boolean {
+  if (typeof localStorage === 'undefined') return false
+  try {
+    localStorage.setItem(KEY, JSON.stringify(list.value))
+    return true
+  } catch {
+    return false
+  }
+}
+
+function readMoved(): Record<string, MovedTileset> {
+  try { return JSON.parse(localStorage.getItem(MOVED_KEY) || '{}') || {} } catch { return {} }
 }
 
 function ensureLoaded() {
@@ -61,6 +84,9 @@ function ensureLoaded() {
   list.value = data
   loaded = true
   if (changed) write()
+  // Another tab changed them (the slicer sent a tile): this one writes the
+  // whole list, so an old copy here would put the change back.
+  window.addEventListener('storage', (e) => { if (e.key === KEY) list.value = read() })
 }
 
 function edToThumb(ed: EditorData): string {
@@ -110,6 +136,7 @@ export function useLocalTilesets() {
     const ed = cloneDeep(tile.ed)
     const thumb = tile.thumb || edToThumb(ed)
     const name = tile.name || ed.name || 'Tile'
+    const registryBefore = ts.meta?.registry
     const existing = ed.id != null ? ts.tiles.find(t => t.ed.id === ed.id) : undefined
     let result: LocalTile
     if (existing) {
@@ -118,12 +145,23 @@ export function useLocalTilesets() {
       existing.name = name
       result = existing
     } else {
-      const nextTid = Math.max(0, ...ts.tiles.map(t => t.tid || 0)) + 1
+      // Counted across every tileset: a map can hold tiles from several.
+      const nextTid = list.value.reduce((m, s) => s.tiles.reduce((n, t) => Math.max(n, t.tid || 0), m), LOCAL_TID) + 1
       result = {key: generateUUID(), tid: nextTid, name, thumb, ed}
       ts.tiles.push(result)
+      // A set the editor has saved lists its tiles itself: without this a tile
+      // sent from the slicer or the pixel editor never showed up in it.
+      if (ts.meta?.registry) ts.meta.registry = {...ts.meta.registry, [String(nextTid)]: String(ed.id)}
     }
     list.value = [...list.value]
-    write()
+    if (!write() && !existing) {
+      // No room left in this browser: a tile that is gone after a reload must
+      // not be reported as added.
+      ts.tiles.pop()
+      if (ts.meta) ts.meta.registry = registryBefore
+      list.value = [...list.value]
+      return null
+    }
     return result
   }
 
@@ -142,9 +180,9 @@ export function useLocalTilesets() {
     return {id: ts.id, name: ts.name, registry, groups, solid: ts.meta?.solid || [], cell, iso: !!ts.meta?.iso, thumbs, board: ts.meta?.board, pends: ts.meta?.pends}
   }
 
-  function saveEditorModel(id: string, patch: {name?: string; registry?: Record<string, string>; groups?: any[]; solid?: number[]; cell?: {w: number; h: number}; iso?: boolean; board?: any; pends?: any}) {
+  function saveEditorModel(id: string, patch: {name?: string; registry?: Record<string, string>; groups?: any[]; solid?: number[]; cell?: {w: number; h: number}; iso?: boolean; board?: any; pends?: any}): boolean {
     const ts = get(id)
-    if (!ts) return
+    if (!ts) return false
     if (typeof patch.name === 'string' && patch.name.trim()) ts.name = patch.name.trim()
     ts.meta = {
       registry: patch.registry ? {...patch.registry} : ts.meta?.registry,
@@ -156,7 +194,7 @@ export function useLocalTilesets() {
       pends: patch.pends !== undefined ? patch.pends : ts.meta?.pends,
     }
     list.value = [...list.value]
-    write()
+    return write()
   }
 
   function removeTile(tilesetId: string, key: string) {
@@ -202,83 +240,111 @@ export function useLocalTilesets() {
     return tile.ed.id
   }
 
-  async function syncToCloud(): Promise<number> {
-    if (syncing || !auth.isLogged) return 0
-    ensureLoaded()
-    if (!list.value.length) return 0
-    syncing = true
-    let done = 0
-    try {
-      for (const ts of [...list.value]) {
-        try {
-          const cloud = await useNativeFetch<any>('/coloring/tilesets/', {
-            method: 'POST',
-            body: {name: ts.name, meta: {registry: {}, cell: ts.meta?.cell || {w: 16, h: 16}, groups: [{id: 'g0', name: 'Tiles', kind: 'group', tiles: []}]}},
-          })
-          let localFailed = 0
-          const localSlugs = new Set(ts.tiles.map(t => t.ed.id))
-          const slugMap: Record<string, string> = {}
-          for (const tile of ts.tiles) {
-            try {
-              const page = await useNativeFetch<any>('/coloring/shared-pages/', {
-                method: 'POST',
-                body: {
-                  name: tile.ed.name || 'Tile', desc: '', tags: [],
-                  width: tile.ed.width, height: tile.ed.height,
-                  colors: tile.ed.colors, layers: tile.ed.layers,
-                  map_numbers: layers2MapNumbers(tile.ed),
-                  is_template: true, is_public: false, is_tile: true, meta: {},
-                },
-              })
-              await useNativeFetch(`/coloring/tilesets/${cloud.id_string}/add-tile/`, {
-                method: 'POST', body: {page_id: page.id},
-              })
-              if (page?.id_string) slugMap[tile.ed.id] = page.id_string
-            } catch { localFailed++ }
-          }
-          for (const slug of Object.values(ts.meta?.registry || {})) {
-            if (localSlugs.has(slug)) continue
-            try {
-              await useNativeFetch(`/coloring/tilesets/${cloud.id_string}/add-tile/`, {
-                method: 'POST', body: {page_id_string: slug},
-              })
-            } catch {  }
-          }
-          if (!localFailed) {
-            const remapped: Record<string, string> = {}
-            if (ts.meta?.registry) {
-              for (const [tid, slug] of Object.entries(ts.meta.registry)) {
-                remapped[tid] = slugMap[slug] || slug
-              }
-            } else {
-              for (const t of ts.tiles) {
-                if (t.tid != null && slugMap[t.ed.id]) remapped[String(t.tid)] = slugMap[t.ed.id]!
-              }
-            }
-            await useNativeFetch(`/coloring/tilesets/${cloud.id_string}/`, {
-              method: 'PATCH',
-              body: {
-                meta: {
-                  registry: remapped,
-                  cell: ts.meta?.cell || {w: 16, h: 16},
-                  iso: !!ts.meta?.iso,
-                  groups: Array.isArray(ts.meta?.groups) && ts.meta!.groups!.length
-                      ? ts.meta!.groups
-                      : [{id: 'g0', name: 'Tiles', kind: 'group', tiles: ts.tiles.map(t => t.tid).filter(v => v != null)}],
-                  ...(ts.meta?.board !== undefined ? {board: ts.meta.board} : {}),
-                },
-              },
-            }).catch(() => {  })
-            remove(ts.id)
-            done++
-          }
-        } catch {  }
+  /** Borders built but not saved yet become tiles of their own, as the
+   * editor's Save does, so they are uploaded with the rest. */
+  function settlePends(ts: LocalTileset) {
+    const pends = ts.meta?.pends || {}
+    for (const [gid, p] of Object.entries<any>(pends)) {
+      const g = ts.meta!.groups?.find((x: any) => x.id === gid)
+      if (!g) continue
+      const map = g.map || (g.map = {})
+      const pages: Record<string, string> = {}
+      for (const [mask, v] of Object.entries<any>(p.variants || {})) {
+        const ed = {
+          ...cloneDeep(DEFAULT_EDITOR_DATA), id: generateUUID(), name: `${g.name} ${mask}`,
+          width: ts.meta!.cell?.w || 16, height: ts.meta!.cell?.h || 16,
+          colors: v.colors, layers: [{name: 'Layer 1', x: 0, y: 0, pixels: v.map}],
+        } as any
+        const tile = addTile(ts.id, {name: ed.name, ed})
+        if (!tile) continue
+        pages[mask] = ed.id
+        map[mask] = tile.tid
+        ts.meta!.registry = {...ts.meta!.registry, [String(tile.tid)]: ed.id}
       }
-    } finally {
-      syncing = false
+      g.builder = {...p.recipe, pages}
     }
-    return done
+    if (ts.meta) ts.meta.pends = {}
   }
 
-  return {list, reload, get, create, remove, addTile, removeTile, syncEditedArt, stageForEditor, findTileEd, syncToCloud, edToThumb, editorModel, saveEditorModel}
+  async function uploadTileset(ts: LocalTileset) {
+    settlePends(ts)
+    const model = editorModel(ts.id)!
+    // Tiles first, the tileset last: stopped halfway, an account held an empty
+    // tileset that looked like the work was gone.
+    const pages = (ts.cloud ||= {pages: {}}).pages
+    // Tiles taken out of the set stay in this browser for undo only.
+    const used = new Set(Object.values(model.registry))
+    for (const tile of ts.tiles) {
+      const key = String(tile.ed.id)
+      if (pages[key] || !used.has(key)) continue
+      const page = await useNativeFetch<any>('/coloring/shared-pages/', {
+        method: 'POST',
+        body: {
+          name: tile.ed.name || 'Tile', desc: '', tags: [],
+          width: tile.ed.width, height: tile.ed.height,
+          colors: tile.ed.colors, layers: tile.ed.layers,
+          map_numbers: layers2MapNumbers(tile.ed),
+          is_template: true, is_public: false, is_tile: true, meta: {},
+        },
+      })
+      pages[key] = {id: page.id, id_string: page.id_string}
+      write()
+    }
+    // The server keeps a registry entry only while its key is the id of a
+    // live artwork, so the tiles take the ids they were just given.
+    const ids: TileIds = {}
+    const slugs: Record<string, string> = {}
+    for (const [tid, slug] of Object.entries(model.registry)) {
+      const page = pages[slug]
+      if (!page) continue
+      ids[tid] = page.id
+      slugs[slug] = page.id_string
+    }
+    const {registry, groups, solid} = remapTilesetMeta(model, ids, slugs)
+    const terrains = terrainsOfMeta({groups})
+    const {id_string} = await useNativeFetch<any>('/coloring/tilesets/', {
+      method: 'POST',
+      body: {
+        name: ts.name,
+        meta: {
+          registry, groups, terrains, solid, cell: model.cell, iso: model.iso,
+          ...(model.board !== undefined ? {board: model.board} : {}),
+        },
+      },
+    })
+    try {
+      const all = Object.entries({...readMoved(), [ts.id]: {id_string, ids, slugs}})
+      localStorage.setItem(MOVED_KEY, JSON.stringify(Object.fromEntries(all.slice(-20))))
+    } catch { /* storage full: only a guest map's link to its tiles is lost */ }
+    remove(ts.id)
+  }
+
+  /** Uploads every tileset kept in this browser. One that fails stays here
+   * and carries on from where it stopped next time. */
+  function syncToCloud(): Promise<number> {
+    if (syncing) return syncing
+    if (!auth.isLogged) return Promise.resolve(0)
+    ensureLoaded()
+    syncing = (async () => {
+      let done = 0
+      for (const ts of [...list.value]) {
+        try {
+          await uploadTileset(ts)
+          done++
+        } catch { /* kept, tried again next time */ }
+      }
+      return done
+    })().finally(() => { syncing = null })
+    return syncing
+  }
+
+  /** Every tileset uploaded from this browser. */
+  const allMoved = () => (typeof localStorage === 'undefined' ? [] : Object.values(readMoved()))
+
+  /** The account tileset a local one was uploaded as, if it was. */
+  function movedTo(localId: string): MovedTileset | null {
+    return typeof localStorage === 'undefined' ? null : readMoved()[localId] || null
+  }
+
+  return {list, reload, get, create, remove, addTile, removeTile, syncEditedArt, stageForEditor, findTileEd, syncToCloud, movedTo, allMoved, edToThumb, editorModel, saveEditorModel}
 }

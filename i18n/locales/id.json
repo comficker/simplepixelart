@@ -2053,6 +2053,7 @@
   },
   "p_tilemap": {},
   "p_tilemaps_editor": {
+    "emptyMapHint": "Pilih tile, lalu seret di peta",
     "mapInfo": "Peta",
     "mapName": "Nama peta",
     "mapDescription": "Deskripsi (opsional)",
@@ -2223,6 +2224,7 @@
   },
   "p_tileset": {},
   "p_tilesets_editor": {
+    "groupName": "Nama grup",
     "searchTiles": "Cari tile",
     "slotPickMore": "{n} lagi: cari untuk menemukannya",
     "dragTilesHere": "seret tile ke sini",

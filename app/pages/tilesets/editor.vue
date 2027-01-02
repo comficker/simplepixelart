@@ -13,7 +13,7 @@ import {exampleTile} from '~/helper/tileset-example'
 import {type Terrain, type TerrainRelations, type TerrainType, cornerSides, slotSides, terrainMask} from '~/helper/autotile'
 import {type SheetSource, buildSheet, layoutGroup, sheetColumns, terrainGridNOf, terrainSlotsOf, tileCells as cellsOf} from '~/helper/sheet-layout'
 import {buildGodotTileSet, buildTiledTileset} from '~/helper/engine-export'
-import {canvasBytes, packTileset} from '~/helper/tileset-pack'
+import {canvasBytes, packTileset, tilesetSidecar} from '~/helper/tileset-pack'
 import {createZip} from '~/helper/zip'
 import {cloneDeep, debounce, downloadBlob, generateUUID, pruneStorageKeys} from '~/helper/utils'
 import {layers2MapNumbers} from '~/helper/canvas'
@@ -127,6 +127,9 @@ interface TilesetRow {
   worlds: { id_string: string; name: string; status: string }[]
   // The world the tileset's page shows off; '' = the latest one.
   preview: string
+  // Licence, credit and description, set outside the editor. Carried through
+  // a save untouched: the save replaces the whole meta.
+  about?: Record<string, any>
   localId?: string
 }
 
@@ -328,6 +331,40 @@ async function fetchMyTilesets() {
   }
 }
 
+// Tiles this tab already knows in the open tileset. One it has not seen was
+// sent from another tab (slicer, pixel editor) and joins the first group;
+// saving this tab's own list over it used to drop it.
+const seenTiles = new Set<string>()
+function adoptTiles(found: [string, string][]) {
+  const fresh = found.filter(([id]) => !seenTiles.has(id) && !tileset.value?.registry[id])
+  if (!tileset.value || !fresh.length) return
+  const join = (ts: any) => {
+    const home = ts.groups.find((g: any) => g.kind === 'group')
+    for (const [id, slug] of fresh) {
+      ts.registry[id] = slug
+      home?.tiles.push(Number(id))
+    }
+  }
+  for (const [id] of fresh) seenTiles.add(id)
+  join(tileset.value)
+  // Undoing an older edit must not take them away again.
+  for (const step of [...tsUndo, ...tsRedo]) {
+    const old = JSON.parse(step.ts)
+    join(old)
+    step.ts = JSON.stringify(old)
+  }
+  placeUnplaced()
+  scheduleDraw()
+}
+function adoptLocalTiles() {
+  const lid = tileset.value?.localId
+  const stored = lid ? localTs.get(lid) : null
+  if (!stored) return
+  for (const x of stored.tiles) localThumbs.set(x.ed.id as any, x.thumb)
+  adoptTiles(stored.tiles.map(x => [String(x.tid), String(x.ed.id)]))
+}
+watch(localTs.list, () => adoptLocalTiles())
+
 function loadLocalLibTileset(id: string): boolean {
   const m = localTs.editorModel(id)
   if (!m) return false
@@ -345,6 +382,8 @@ function loadLocalLibTileset(id: string): boolean {
     preview: '',
     localId: id,
   }
+  seenTiles.clear()
+  for (const x of localTs.get(id)?.tiles || []) seenTiles.add(String(x.tid))
   applyBoardMeta(m.board)
   selectedTileId.value = null
   selectedGroupId.value = null
@@ -390,7 +429,10 @@ async function loadTileset(slug: string) {
       solid: (Array.isArray(meta.solid) ? meta.solid : []).map(Number).filter((n: number) => (meta.registry || {})[String(n)]),
       worlds: Array.isArray(row.worlds) ? row.worlds : [],
       preview: typeof meta.preview === 'string' ? meta.preview : '',
+      ...(meta.about ? {about: meta.about} : {}),
     }
+    seenTiles.clear()
+    for (const id of Object.keys(tileset.value.registry)) seenTiles.add(id)
     applyBoardMeta(meta.board)
     // Sizes first: placing groups and framing the view both depend on them.
     await loadTileSizes(tileset.value.registry)
@@ -409,19 +451,15 @@ async function loadTileset(slug: string) {
     router.replace({query: {id: row.id_string}})
   } catch {
     toast.error(t('p_tilesets_editor.couldNotLoadTileset'))
+    if (!tileset.value) openBlank()
   }
 }
 
 async function onTilesetSelect(v: string) {
   if (v === tileset.value?.id_string) return
   // Guest tilesets autosave to this browser; only unsaved cloud edits can be lost.
-  if (dirty.value && auth.isLogged && !tileset.value?.localId
-      && !(await confirm({
-        title: t('p_tilesets_editor.discardTitle'),
-        message: t('p_tilesets_editor.discardMsg'),
-        confirmText: t('p_tilesets_editor.discard'),
-        danger: true,
-      }))) return
+  if (unsavedCloud() && !(await confirmDiscard())) return
+  keepLocalEdits()
   if (v === '__new__') {
     await createTileset()
     showSettings.value = true
@@ -494,18 +532,20 @@ function serializePends(): Record<string, any> {
   return pends
 }
 
-function saveLibState() {
-  if (!tileset.value) return
+// Said once per visit: an autosave fails again on every edit.
+let storageWarned = false
+function saveLibState(): boolean {
+  if (!tileset.value) return true
   let id = tileset.value.localId
   if (!id) {
-    if (!Object.keys(tileset.value.registry).length) return
+    if (!Object.keys(tileset.value.registry).length) return true
     const entry = localTs.create(tileset.value.name || t('common.untitled'))
     id = entry.id
     tileset.value.localId = id
     tileset.value.id_string = id
     router.replace({query: {id}})
   }
-  localTs.saveEditorModel(id, {
+  const kept = localTs.saveEditorModel(id, {
     name: tileset.value.name,
     registry: tileset.value.registry,
     groups: tileset.value.groups,
@@ -515,8 +555,16 @@ function saveLibState() {
     board: {bg: boardBg.value, grid: boardGrid.value, gridStep: boardGridStep.value, gridStyle: boardGridStyle.value},
     pends: serializePends(),
   })
+  if (!kept && !storageWarned) {
+    storageWarned = true
+    toast.error(t('c_PXEditor.storageFull'), {duration: 15000})
+  }
+  return kept
 }
-const debouncedLibSave = debounce(saveLibState, 600)
+const debouncedLibSave = debounce(() => {
+  // Built borders still have to be turned into tiles: that is Save's job.
+  if (saveLibState() && !pendingBuilds.size) dirty.value = false
+}, 600)
 function autosaveLocal() { debouncedLibSave() }
 
 function migrateLegacyDraft(): string | null {
@@ -569,8 +617,12 @@ async function createTileset() {
   }
 }
 
-const tsUndo: string[] = []
-const tsRedo: string[] = []
+// A step keeps the tileset and the borders built but not saved yet; those
+// live outside it and every undo used to throw them away.
+interface HistoryStep { ts: string; pends: Map<string, PendingBuild> }
+const tsUndo: HistoryStep[] = []
+const tsRedo: HistoryStep[] = []
+const historyStep = (): HistoryStep => ({ts: JSON.stringify(tileset.value), pends: new Map(pendingBuilds)})
 const canUndo = ref(false)
 const canRedo = ref(false)
 
@@ -581,15 +633,21 @@ function syncHistory() {
 
 function commit() {
   if (!tileset.value) return
-  tsUndo.push(JSON.stringify(tileset.value))
+  tsUndo.push(historyStep())
   if (tsUndo.length > 60) tsUndo.shift()
   tsRedo.length = 0
   syncHistory()
 }
 
-function applyHistoryState(s: string) {
-  tileset.value = JSON.parse(s)
+function applyHistoryState(s: HistoryStep) {
+  // What was edited goes back; which tileset this is, and who sees it, does
+  // not: undoing past the first save lost its id, and saving again made a
+  // second tileset.
+  const {id, id_string, localId, status, worlds} = tileset.value!
+  tileset.value = {...JSON.parse(s.ts), id, id_string, localId, status, worlds}
   pendingBuilds.clear()
+  for (const [gid, p] of s.pends) pendingBuilds.set(gid, p)
+  activeSlot.value = null
   if (selectedTileId.value != null && !tileset.value!.registry[String(selectedTileId.value)]) selectedTileId.value = null
   if (selectedGroupId.value && !tileset.value!.groups.some(g => g.id === selectedGroupId.value)) selectedGroupId.value = null
   dirty.value = true
@@ -598,14 +656,14 @@ function applyHistoryState(s: string) {
 
 function undoTs() {
   if (!tsUndo.length || !tileset.value) return
-  tsRedo.push(JSON.stringify(tileset.value))
+  tsRedo.push(historyStep())
   applyHistoryState(tsUndo.pop()!)
   syncHistory()
 }
 
 function redoTs() {
   if (!tsRedo.length || !tileset.value) return
-  tsUndo.push(JSON.stringify(tileset.value))
+  tsUndo.push(historyStep())
   applyHistoryState(tsRedo.pop()!)
   syncHistory()
 }
@@ -614,8 +672,18 @@ async function save() {
   if (!tileset.value || saving.value) return
   if (tileset.value.localId || !auth.isLogged) {
     await materializePendingBuilds()
-    saveLibState()
+    storageWarned = false
+    if (!saveLibState()) return
     dirty.value = false
+    // Signed in, but the upload was cut off earlier: carry on with it.
+    if (auth.isLogged && tileset.value.localId) {
+      saving.value = true
+      const moved = await uploadLocal(tileset.value.localId).finally(() => { saving.value = false })
+      if (!moved) return
+      await loadTileset(moved)
+      toast.success(t('p_tilesets_editor.tilesetSaved'))
+      return
+    }
     toast.success(t('p_tilesets_editor.savedInBrowser'))
     return
   }
@@ -631,6 +699,9 @@ async function save() {
       tileset.value.id_string = t.id_string
       router.replace({query: {id: t.id_string}})
       fetchMyTilesets()
+    } else {
+      const now = await useNativeFetch<any>(`/coloring/tilesets/${tileset.value.id_string}/`)
+      adoptTiles(Object.entries(now.meta?.registry || {}) as [string, string][])
     }
     await materializePendingBuilds()
     await useNativeFetch(`/coloring/tilesets/${tileset.value.id_string}/`, {
@@ -646,6 +717,7 @@ async function save() {
           terrains: terrains.value,
           solid: tileset.value.solid,
           preview: tileset.value.preview,
+          ...(tileset.value.about ? {about: tileset.value.about} : {}),
           board: {
             bg: boardBg.value,
             grid: boardGrid.value,
@@ -655,6 +727,7 @@ async function save() {
         },
       },
     })
+    for (const id of Object.keys(tileset.value.registry)) seenTiles.add(id)
     dirty.value = false
     toast.success(t('p_tilesets_editor.tilesetSaved'))
   } catch {
@@ -662,6 +735,19 @@ async function save() {
   } finally {
     saving.value = false
   }
+}
+
+// On to the map with these tiles in hand: this tileset's own map if it has
+// one, else whatever map is open there.
+async function paintMap() {
+  if (!tileset.value) return
+  if (dirty.value || pendingBuilds.size || !tileset.value.id_string) {
+    await save()
+    if (dirty.value) return
+  }
+  track('tileset_use', {to: 'tilemap'})
+  const map = tileset.value.worlds[0]?.id_string
+  navigateTo(localePath({path: '/tilemaps/editor', query: map ? {world: map} : {tileset: tileset.value.id_string}}))
 }
 
 // Publish: the same form and title rule as the pixel editor. A guest signs
@@ -1012,6 +1098,15 @@ function layoutGroupTiles(g: TileGroup) {
 
 const exporting = ref(false)
 
+// What exported files are called. A guest's set has no slug of its own, only
+// `local:<uuid>`, and a colon is not allowed in a Windows file name or a
+// Godot resource path.
+const exportBase = computed(() => {
+  const ts = tileset.value
+  if (ts?.id_string && !ts.id_string.startsWith('local:')) return ts.id_string
+  return (ts?.name || '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'tileset'
+})
+
 const exportGroups = computed(() => {
   const ts = tileset.value
   if (!ts) return []
@@ -1069,7 +1164,7 @@ async function exportPNG() {
     }
     const blob = await renderSheet(L)
     if (!blob) throw new Error('no blob')
-    downloadBlob(blob, `${ts.id_string}${exportSuffix.value}_tileset_${w}x${h}.png`)
+    downloadBlob(blob, `${exportBase.value}${exportSuffix.value}_tileset_${w}x${h}.png`)
     track('tool_export', {placement: 'tileset_editor', format: 'png'})
   } catch {
     toast.error(t('p_tilesets_editor.couldNotExportTilesFailed'))
@@ -1086,24 +1181,16 @@ async function exportJSON() {
     const {w, h} = ts.cell
     const groups = exportGroups.value
     const L = await buildExport(groups)
-    const sidecar = {
+    const sidecar = tilesetSidecar(L, groups, {
       name: ts.name,
       id_string: ts.id_string,
       scope: activeGroup.value ? activeGroup.value.name : 'all',
-      image: `${ts.id_string}${exportSuffix.value}_tileset_${w}x${h}.png`,
+      image: `${exportBase.value}${exportSuffix.value}_tileset_${w}x${h}.png`,
       cell: {w, h},
-      size: {w: L.w, h: L.h},
-      groups: groups.map(g => ({
-        id: g.id, name: g.name, kind: g.kind,
-        ...(g.kind === 'group' && g.random ? {random: true} : {}),
-        ...(g.kind === 'terrain' ? {type: g.type || 'wang16'} : {}),
-      })),
-      tiles: L.tiles,
-      terrains: L.terrains,
-    }
+    })
     downloadBlob(
         new Blob([JSON.stringify(sidecar, null, 2)], {type: 'application/json'}),
-        `${ts.id_string}${exportSuffix.value}_tileset.json`,
+        `${exportBase.value}${exportSuffix.value}_tileset.json`,
     )
     track('tool_export', {placement: 'tileset_editor', format: 'json'})
   } catch {
@@ -1145,7 +1232,7 @@ async function exportEngine(kind: 'godot' | 'tiled') {
     const {w, h} = ts.cell
     const groups = exportGroups.value
     await buildExport(groups)                     // loads every tile's image
-    const base = `${ts.id_string}${exportSuffix.value}_tileset`
+    const base = `${exportBase.value}${exportSuffix.value}_tileset`
     const image = `${base}_${w}x${h}.png`
     // Godot plays animated tiles from their own atlas; Tiled gets the stills.
     const ids = groups.flatMap(g => g.kind === 'group' ? g.tiles : Object.values(g.map || {}).map(Number))
@@ -1265,8 +1352,20 @@ function deleteSelectedTiles() {
 
 function onKeydown(e: KeyboardEvent) {
   const t = e.target as HTMLElement
-  const typing = t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.isContentEditable)
-  if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'z') {
+  const typing = t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.tagName === 'SELECT' || t.isContentEditable)
+  const mod = e.metaKey || e.ctrlKey
+  const key = e.key.toLowerCase()
+  if (mod && key === 's' && !e.shiftKey && !e.altKey) {
+    e.preventDefault()
+    if (dirty.value) save()
+    return
+  }
+  if (mod && key === 'y' && !typing) {
+    e.preventDefault()
+    redoTs()
+    return
+  }
+  if (mod && key === 'z') {
     if (typing) return
     e.preventDefault()
     e.shiftKey ? redoTs() : undoTs()
@@ -1307,8 +1406,10 @@ onBeforeUnmount(() => {
 function removeTileById(id: number) {
   if (!tileset.value) return
   delete tileset.value.registry[String(id)]
+  tileset.value.solid = tileset.value.solid.filter(x => x !== id)
   for (const g of tileset.value.groups) {
     if (g.kind === 'group') {
+      delete g.weights?.[String(id)]
       g.tiles = g.tiles.filter(t => t !== id)
       delete g.pos?.[String(id)]
     } else if (g.map) {
@@ -1362,10 +1463,10 @@ function removeGroup(gid: string) {
   if (!ts) return
   const g = ts.groups.find(x => x.id === gid)
   if (!g) return
+  const other = ts.groups.find(x => x.kind === 'group' && x.id !== gid)
+  if (g.kind === 'group' && !other) return
   commit()
-  if (g.kind === 'group') {
-    const other = ts.groups.find(x => x.kind === 'group' && x.id !== gid)
-    if (!other) return
+  if (g.kind === 'group' && other) {
     other.tiles.push(...g.tiles)
   }
   ts.groups = ts.groups.filter(x => x.id !== gid)
@@ -1460,6 +1561,7 @@ function bumpPriority(g: TileGroup, delta: number) {
 
 function fillTerrainFromSelected(g: TileGroup) {
   if (g.kind !== 'terrain' || selectedTileId.value == null) return
+  if (!terrainSlots(g).some(mask => !g.map?.[String(mask)])) return
   commit()
   const map = g.map || (g.map = {})
   let n = 0
@@ -2064,6 +2166,8 @@ interface PendingBuild {
   recipe: any
   variants: Map<number, { colors: string[]; map: Record<string, number> }>
   canvases: Map<number, HTMLCanvasElement>
+  pages?: Record<string, any>
+  slugs?: Record<string, string>
 }
 
 const pendingBuilds = new Map<string, PendingBuild>()
@@ -2171,7 +2275,10 @@ async function materializePendingBuilds() {
       pendingBuilds.delete(gid)
       continue
     }
-    const pages: Record<string, any> = {...((g.builder as any)?.pages || {})}
+    // Kept on the build: one saved twice (undone in between, or stopped by a
+    // failed request) writes over its own tiles instead of making new ones.
+    const pages: Record<string, any> = pend.pages ||= {...((g.builder as any)?.pages || {})}
+    const pageSlugs = pend.slugs ||= {}
     const map = g.map || (g.map = {})
     const entries = [...pend.variants]
     for (let i = 0; i < entries.length; i++) {
@@ -2193,6 +2300,7 @@ async function materializePendingBuilds() {
         if (tile) {
           pages[String(mask)] = ed.id
           ts.registry[String(tile.tid)] = ed.id
+          seenTiles.add(String(tile.tid))
           localThumbs.set(ed.id, tile.thumb)
           map[String(mask)] = tile.tid
         }
@@ -2212,16 +2320,18 @@ async function materializePendingBuilds() {
         is_tile: true,
       }
       const existing = pages[String(mask)]
-      if (existing && ts.registry[String(existing)]) {
+      const slug = existing && (ts.registry[String(existing)] || pageSlugs[String(existing)])
+      if (slug) {
+        ts.registry[String(existing)] = slug
         await useNativeFetch(`/coloring/shared-pages/${existing}/`, {method: 'PUT', body})
       } else {
         const res = await useNativeFetch<any>('/coloring/shared-pages/', {method: 'POST', body: {...body, id_string: ''}})
         pages[String(mask)] = res.id
-        ts.registry[String(res.id)] = res.id_string
+        ts.registry[String(res.id)] = pageSlugs[String(res.id)] = res.id_string
       }
       map[String(mask)] = pages[String(mask)]!
     }
-    ;(g as any).builder = {...pend.recipe, pages}
+    ;(g as any).builder = {...pend.recipe, pages: {...pages}}
     pendingBuilds.delete(gid)
   }
   imgCache.clear()
@@ -3531,6 +3641,7 @@ async function storeTile(ed: EditorData, home: TileGroup, thumb?: string): Promi
   const tile = lid ? localTs.addTile(lid, {name: ed.name, ed, thumb}) : null
   if (!tile) return null
   ts.registry[String(tile.tid)] = tile.ed.id as any
+  seenTiles.add(String(tile.tid))
   home.tiles.push(tile.tid)
   localThumbs.set(tile.ed.id as any, tile.thumb)
   return tile.tid
@@ -3624,24 +3735,63 @@ async function onPngFiles(e: Event) {
 onMounted(async () => {
   pruneStorageKeys('tsx_view:')
   try { showBoardChrome.value = localStorage.getItem('tsx_board_chrome') !== '0' } catch {  }
+  let q = String(route.query.id || '')
+  // Work from before signing in whose upload was cut off goes up first.
+  const waiting = auth.isLogged ? localTs.list.value[0]?.id : ''
+  if (waiting) q = await uploadLocal(waiting) || waiting
+  else if (q.startsWith('local:')) q = localTs.movedTo(q)?.id_string || q
   await fetchMyTilesets()
   fetchCollections()
   runSearch()
-  const q = String(route.query.id || '')
-  if (route.query.new != null) openBlank()
+  if ('new' in route.query) openBlank()
   else if (q) loadTileset(q)
   else if (myTilesets.value.length) loadTileset(myTilesets.value[0].id_string)
   else if (auth.isLogged) openBlank()
   else openGuestTileset()
 })
+/** Puts this browser's tilesets on the account; returns the slug the given one
+ * got, or '' when it could not go up (it stays in the browser). */
+async function uploadLocal(id: string): Promise<string> {
+  await localTs.syncToCloud()
+  const slug = localTs.movedTo(id)?.id_string || ''
+  if (!slug) toast.error(t('p_tilesets_slicer.syncFailed'))
+  return slug
+}
 watch(() => auth.isLogged, async (v) => {
   if (!v) return
-  await localTs.syncToCloud()
+  // The open tileset goes up with its latest edits, and stays the open one.
+  const local = tileset.value?.localId
+  if (local && dirty.value) saveLibState()
+  const moved = local ? await uploadLocal(local) : (await localTs.syncToCloud(), '')
   await fetchMyTilesets()
   fetchCollections()
-  if ((tileset.value?.localId || !tileset.value?.id_string) && !dirty.value && myTilesets.value.length) {
-    loadTileset(myTilesets.value[0].id_string)
+  if (moved && tileset.value?.localId === local) await loadTileset(moved)
+  else if (!local && !tileset.value?.id_string && !dirty.value && myTilesets.value.length) {
+    await loadTileset(myTilesets.value[0].id_string)
   }
+})
+
+// Leaving with unsaved edits asks first, as the tilemap editor does. A
+// guest's tileset is kept in this browser instead: write the last edit now.
+function keepLocalEdits() {
+  if (dirty.value && (tileset.value?.localId || !auth.isLogged)) saveLibState()
+}
+const unsavedCloud = () => dirty.value && auth.isLogged && !tileset.value?.localId
+const confirmDiscard = () => confirm({
+  title: t('p_tilesets_editor.discardTitle'),
+  message: t('p_tilesets_editor.discardMsg'),
+  confirmText: t('p_tilesets_editor.discard'),
+  danger: true,
+})
+function onBeforeUnload(e: BeforeUnloadEvent) {
+  if (unsavedCloud()) e.preventDefault()
+  else keepLocalEdits()
+}
+onMounted(() => window.addEventListener('beforeunload', onBeforeUnload))
+onBeforeUnmount(() => window.removeEventListener('beforeunload', onBeforeUnload))
+onBeforeRouteLeave(async () => {
+  if (unsavedCloud()) return await confirmDiscard()
+  keepLocalEdits()
 })
 
 const faq = computed(() => [
@@ -3687,12 +3837,15 @@ const faq = computed(() => [
                 >
                   <span class="icon icon-pen"/><span>{{ $t('p_tilesets_editor.editTilesInThePixelEditor') }}</span>
                 </a>
+                <button class="file-menu-item" :disabled="!tiles.length || saving" @click="paintMap">
+                  <span class="icon icon-rhombus"/><span>{{ $t('p_tilesets_id_string.paintMap') }}</span>
+                </button>
                 <button class="file-menu-item" :disabled="!tiles.length" :title="$t('p_tilesets_editor.refreshTilesReloadArtAfterEditing')" @click="refreshArt">
                   <span class="icon icon-sync"/><span>{{ $t('p_tilesets_editor.refreshTiles') }}</span>
                 </button>
                 <div class="file-menu-sep"/>
                 <button class="file-menu-item" :disabled="!tiles.length || exporting" @click="exportPNG">
-                  <span class="icon icon-image"/><span>{{ $t('common.downloadPng') }}</span>
+                  <span class="icon icon-download"/><span>{{ $t('common.downloadPng') }}</span>
                 </button>
                 <button class="file-menu-item" :disabled="!tiles.length || exporting" @click="exportJSON">
                   <span class="icon icon-download"/><span>{{ $t('common.exportJson') }}</span>
@@ -3828,10 +3981,15 @@ const faq = computed(() => [
               <span class="icon icon-link"/>
             </NuxtLinkLocale>
           </ui-tooltip>
+          <ui-tooltip v-if="tiles.length" :text="$t('p_tilesets_id_string.paintMap')">
+            <button class="toolbar-btn" :disabled="saving" :aria-label="$t('p_tilesets_id_string.paintMap')" @click="paintMap">
+              <span class="icon icon-rhombus"/>
+            </button>
+          </ui-tooltip>
           <ui-tooltip :text="saving ? $t('common.saving') : $t('common.save')">
             <button class="publish-toolbar-btn tm-publish tm-ghost tm-save" :class="{dirty}" :disabled="saving || !dirty" :aria-label="saving ? $t('common.saving') : $t('common.save')" @click="save">
-              <span class="icon icon-save"/>
-              <span class="tm-publish-label">{{ $t('common.save') }}</span>
+              <span class="icon" :class="saving || dirty || !tileset.id_string ? 'icon-save' : 'icon-check'"/>
+              <span class="tm-publish-label">{{ saving ? $t('common.saving') : dirty || !tileset.id_string ? $t('common.save') : $t('c_PXEditor.saved') }}</span>
             </button>
           </ui-tooltip>
           <ui-tooltip :text="$t('p_tilesets_editor.publishTip')">
@@ -3997,7 +4155,7 @@ const faq = computed(() => [
           >
             <span v-if="g.kind === 'terrain'" class="icon icon-rhombus tsx-kind-ic" :title="$t('p_tilesets_editor.terrainAutoTile')"/>
             <span v-else class="icon icon-grid tsx-kind-ic" :title="$t('p_tilesets_editor.group')"/>
-            <input v-model="g.name" type="text" class="tsx-terrain-name" @input="dirty = true">
+            <input v-model="g.name" type="text" class="tsx-terrain-name" :aria-label="$t('p_tilesets_editor.groupName')" @input="dirty = true">
             <em class="tsx-group-count">{{ g.kind === 'terrain' ? Object.keys(g.map || {}).length : g.tiles.length }}</em>
             <button
                 v-if="g.kind === 'group'"

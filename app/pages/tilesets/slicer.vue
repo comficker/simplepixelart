@@ -611,7 +611,9 @@ function runDetect(img: HTMLImageElement) {
     for (let y = 0; y < h; y++) {
       const row = y * w
       for (let x = 0; x < w; x++) {
-        for (let k = -g; k <= g; k++) {
+        // One way only: grown on both sides, a gap twice the setting was
+        // closed too, and sprites 4px apart came out as one box.
+        for (let k = -g; k <= 0; k++) {
           const xx = x + k
           if (xx >= 0 && xx < w && fg[row + xx]) { tmp[row + x] = 1; break }
         }
@@ -620,7 +622,7 @@ function runDetect(img: HTMLImageElement) {
     const dil = new Uint8Array(N)
     for (let x = 0; x < w; x++) {
       for (let y = 0; y < h; y++) {
-        for (let k = -g; k <= g; k++) {
+        for (let k = -g; k <= 0; k++) {
           const yy = y + k
           if (yy >= 0 && yy < h && tmp[yy * w + x]) { dil[y * w + x] = 1; break }
         }
@@ -1148,6 +1150,19 @@ function selectBox(i: number) {
   nextTick(drawTilePreview)
 }
 
+// A 2048px sheet cuts into 16,000 tiles; a row for each froze the page. The
+// list grows as it is scrolled.
+const LIST_STEP = 200
+const listLimit = ref(LIST_STEP)
+const shownTiles = computed(() => tiles.value.slice(0, listLimit.value))
+watch(() => [tiles.value.length, mode.value], () => { listLimit.value = LIST_STEP })
+function growList(e: Event) {
+  const el = e.target as HTMLElement
+  if (listLimit.value < tiles.value.length && el.scrollTop + el.clientHeight > el.scrollHeight - 400) {
+    listLimit.value += LIST_STEP
+  }
+}
+
 function selectTile(i: number) {
   if (mode.value === 'select') selectRegion(i)
   else if (mode.value === 'auto') selectBox(i)
@@ -1393,7 +1408,10 @@ async function syncTile(box: Box, index: number) {
     syncingKey.value = key
     try {
       if (sel?.local) {
-        localTs.addTile(String(sel.id), {name: ed.name, ed, thumb: canvas.toDataURL('image/png')})
+        if (!localTs.addTile(String(sel.id), {name: ed.name, ed, thumb: canvas.toDataURL('image/png')})) {
+          toast.error(t('c_PXEditor.storageFull'), {duration: 15000})
+          return
+        }
         toast.success(t('p_tilesets_slicer.addedToTileset'))
       } else {
         const ws = getStorageItem('workspaces')
@@ -1778,9 +1796,9 @@ const faq = computed(() => [
             </button>
           </template>
           <div v-if="tiles.length" class="ts-region-list">
-            <ul class="ts-region-scroll no-scrollbar">
+            <ul class="ts-region-scroll no-scrollbar" @scroll.passive="growList">
             <li
-                v-for="(t, i) in tiles"
+                v-for="(t, i) in shownTiles"
                 :key="tileKey(t)"
                 class="ts-region"
                 :class="{active: isActiveTile(i)}"

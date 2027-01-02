@@ -19,7 +19,7 @@ if (error.value && import.meta.server) {
   setResponseStatus(useRequestEvent()!, 404)
 }
 
-const title = computed(() => data.value?.name || 'Untitled tileset')
+const title = computed(() => data.value ? data.value.name || 'Untitled tileset' : t('p_tilesets_id_string.tilesetNotFound'))
 useCrumbTitle(() => data.value ? title.value : '')
 const isPublic = computed(() => data.value?.status === 'public')
 const isOwner = computed(() =>

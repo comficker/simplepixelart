@@ -2021,6 +2021,7 @@
     "couldNotUpdatePassword": "비밀번호를 업데이트하지 못했습니다"
   },
   "p_tilemaps_editor": {
+    "emptyMapHint": "타일을 고른 뒤 맵 위에서 드래그하세요",
     "mapInfo": "맵",
     "mapName": "맵 이름",
     "mapDescription": "설명 (선택)",
@@ -2190,6 +2191,7 @@
     "publishTip": "갤러리에 게시"
   },
   "p_tilesets_editor": {
+    "groupName": "그룹 이름",
     "searchTiles": "타일 검색",
     "slotPickMore": "{n}개 더 있음: 검색해서 찾으세요",
     "dragTilesHere": "여기로 타일을 끌어오세요",

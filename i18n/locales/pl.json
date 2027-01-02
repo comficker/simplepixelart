@@ -2053,6 +2053,7 @@
   },
   "p_tilemap": {},
   "p_tilemaps_editor": {
+    "emptyMapHint": "Wybierz kafelek i przeciągnij po mapie",
     "mapInfo": "Mapa",
     "mapName": "Nazwa mapy",
     "mapDescription": "Opis (opcjonalnie)",
@@ -2223,6 +2224,7 @@
   },
   "p_tileset": {},
   "p_tilesets_editor": {
+    "groupName": "Nazwa grupy",
     "searchTiles": "Szukaj kafelków",
     "slotPickMore": "jeszcze {n}: użyj wyszukiwania",
     "dragTilesHere": "przeciągnij kafelki tutaj",

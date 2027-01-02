@@ -2021,6 +2021,7 @@
     "couldNotUpdatePassword": "パスワードを更新できませんでした"
   },
   "p_tilemaps_editor": {
+    "emptyMapHint": "タイルを選び、マップ上をドラッグ",
     "mapInfo": "マップ",
     "mapName": "マップ名",
     "mapDescription": "説明（任意）",
@@ -2190,6 +2191,7 @@
     "publishTip": "ギャラリーに公開"
   },
   "p_tilesets_editor": {
+    "groupName": "グループ名",
     "searchTiles": "タイルを検索",
     "slotPickMore": "ほか {n} 件：検索して見つけてください",
     "dragTilesHere": "ここにタイルをドラッグ",

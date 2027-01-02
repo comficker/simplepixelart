@@ -2019,6 +2019,7 @@
     "couldNotUpdatePassword": "No se pudo actualizar la contraseña"
   },
   "p_tilemaps_editor": {
+    "emptyMapHint": "Elige un tile y arrastra sobre el mapa",
     "mapInfo": "Mapa",
     "mapName": "Nombre del mapa",
     "mapDescription": "Descripción (opcional)",
@@ -2188,6 +2189,7 @@
     "publishTip": "Publicar en la galería"
   },
   "p_tilesets_editor": {
+    "groupName": "Nombre del grupo",
     "searchTiles": "Buscar tiles",
     "slotPickMore": "{n} más: busca para encontrarlos",
     "dragTilesHere": "arrastra tiles aquí",

@@ -2019,6 +2019,7 @@
     "couldNotUpdatePassword": "无法更新密码"
   },
   "p_tilemaps_editor": {
+    "emptyMapHint": "选择图块，然后在地图上拖动",
     "mapInfo": "地图",
     "mapName": "地图名称",
     "mapDescription": "描述（可选）",
@@ -2188,6 +2189,7 @@
     "publishTip": "发布到图库"
   },
   "p_tilesets_editor": {
+    "groupName": "分组名称",
     "searchTiles": "搜索图块",
     "slotPickMore": "还有 {n} 个：搜索即可找到",
     "dragTilesHere": "把图块拖到这里",

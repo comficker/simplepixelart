@@ -2019,6 +2019,7 @@
     "couldNotUpdatePassword": "Не удалось обновить пароль"
   },
   "p_tilemaps_editor": {
+    "emptyMapHint": "Выберите тайл и проведите по карте",
     "mapInfo": "Карта",
     "mapName": "Название карты",
     "mapDescription": "Описание (необязательно)",
@@ -2188,6 +2189,7 @@
     "publishTip": "Опубликовать в галерее"
   },
   "p_tilesets_editor": {
+    "groupName": "Название группы",
     "searchTiles": "Поиск тайлов",
     "slotPickMore": "Ещё {n}: найдите поиском",
     "dragTilesHere": "перетащите тайлы сюда",
