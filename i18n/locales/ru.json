@@ -240,9 +240,6 @@
     "askAiPrompt": "Я хочу сделать пиксель-арт. Прочитай {llms}, спроси, что я хочу сделать, и проведи меня по самому быстрому способу сделать это в SimplePixelArt. Начну отсюда: {url}",
     "tutorial": "Урок пиксель-арта"
   },
-  "c_Header": {
-    "openCommandPaletteThemesNavigation": "Открыть палитру команд (темы, навигация и другое)"
-  },
   "c_List": {
     "allViews": "Все виды",
     "animated": "Анимация",
@@ -1125,11 +1122,12 @@
     "home": "Главная",
     "palettes": "Палитры",
     "slicer": "Нарезка",
-    "tilemap": "Тайлмап",
-    "tileset": "Тайлсет",
     "upload": "Загрузить",
     "yourWork": "Мои работы",
-    "coloring": "Раскраска"
+    "coloring": "Раскраска",
+    "tilesetEditor": "Редактор тайлсетов",
+    "tilemapEditor": "Редактор тайлмапов",
+    "menu": "Меню"
   },
   "p_about": {
     "aboutSimplepixelartCom": "О SimplePixelArt.com",
@@ -1236,9 +1234,7 @@
     "searchTags": "Поиск тегов",
     "noTagsMatch": "Нет тегов по запросу «{q}»",
     "browseThousandsOfFreePixelArt": "Бесплатный пиксель-арт от сообщества — спрайты, персонажи и иконки. Каждый ремикс указывает автора оригинала.",
-    "pixelArtGallery": "Галерея пиксель-арта",
-    "collections": "Подборки",
-    "tilesets": "Тайлсеты"
+    "pixelArtGallery": "Галерея пиксель-арта"
   },
   "p_arts_id_string": {
     "browseXPixelArtCreations": "Пиксель-арт {tag} от сообщества — спрайты, персонажи и иконки. Каждый ремикс указывает автора оригинала.",

@@ -1,20 +1,23 @@
 <script setup lang="ts">
 const cmdk = useCommandPalette()
 const desktop = useIsDesktop()
-const {openFeedback} = useFeedback()
 const auth = useAuthStore()
-const isMac = ref(true)
-onMounted(() => {
-  isMac.value = /Mac|iPhone|iPad/.test(navigator.platform)
-})
-
-function openCommandPalette() {
-  cmdk.show()
-}
+const loginModal = useLoginModal()
+const menuOpen = ref(false)
 </script>
 <template>
   <header>
     <div class="container hdr">
+      <button
+          type="button"
+          class="hdr-link hdr-menu"
+          :aria-label="$t('nav.menu')"
+          aria-haspopup="dialog"
+          :aria-expanded="menuOpen"
+          @click="menuOpen = true"
+      >
+        <span class="icon icon-menu"/>
+      </button>
       <NuxtLinkLocale to="/" class="brand" :title="$t('common.home')">
         <img src="/logo.svg?v=crayon2" :alt="$t('common.simplePixelArt')" width="32" height="32" class="brand-logo">
         <span class="brand-name">
@@ -27,48 +30,23 @@ function openCommandPalette() {
           type="button"
           class="hdr-search"
           :title="$t('common.openCommandPalette')"
-          @click="openCommandPalette"
+          @click="cmdk.show()"
       >
         <span class="icon icon-search"/>
         <span class="hdr-search-text">{{ $t('common.search') }}</span>
       </button>
 
-      <nav class="hdr-nav" :aria-label="$t('common.primary')">
-        <NuxtLinkLocale to="/arts" class="hdr-link" :title="$t('nav.discovery')">
-          <span class="icon icon-explore"/>
-          <span class="hdr-link-label">{{ $t('nav.discovery') }}</span>
-        </NuxtLinkLocale>
-        <NuxtLinkLocale to="/challenges" class="hdr-link" :title="$t('common.weeklyChallenges')">
-          <span class="icon icon-flag"/>
-          <span class="hdr-link-label">{{ $t('nav.challenges') }}</span>
-        </NuxtLinkLocale>
-        <NuxtLinkLocale to="/work" class="hdr-link" :title="$t('nav.yourWork')">
-          <span class="icon icon-workspace"/>
-          <span class="hdr-link-label">{{ $t('nav.yourWork') }}</span>
-        </NuxtLinkLocale>
-        <button v-if="!(desktop === false && auth.isLogged)" type="button" class="hdr-link" :title="$t('c_Feedback.title')" @click="openFeedback('header')">
-          <span class="icon icon-chat"/>
-          <span class="hdr-link-label">{{ $t('c_Feedback.title') }}</span>
-        </button>
-        <span class="hdr-divider" aria-hidden="true"/>
-        <template v-if="desktop === false">
+      <div class="hdr-nav">
+        <template v-if="desktop === false && auth.isLogged">
           <WalletMenu/>
           <PartialNotifyBell/>
           <PartialAccountMenu feedback/>
         </template>
-        <button
-            type="button"
-            class="cmdk-trigger"
-            :title="$t('c_Header.openCommandPaletteThemesNavigation')"
-            :aria-label="$t('common.openCommandPalette')"
-            @click="openCommandPalette"
-        >
-          <span class="icon icon-search"/>
-          <span class="cmdk-hint">
-            <kbd class="kbd kbd-on-surface">{{ isMac ? '⌘' : 'Ctrl' }}</kbd><kbd class="kbd kbd-on-surface">K</kbd>
-          </span>
+        <button v-else-if="!auth.isLogged" type="button" class="btn hdr-login" @click="loginModal.show()">
+          {{ $t('c_SocialAuth.login') }}
         </button>
-      </nav>
+      </div>
+      <LazyPartialSiteMenu v-if="menuOpen" @close="menuOpen = false"/>
     </div>
   </header>
 </template>
@@ -87,13 +65,6 @@ header .hdr {
   align-items: center;
   gap: 2px;
   margin-left: auto;
-}
-
-.hdr-divider {
-  width: 1px;
-  align-self: stretch;
-  margin: var(--space-1) 2px;
-  background: var(--border);
 }
 
 header .brand {
@@ -215,43 +186,48 @@ header .brand-name-main {
   gap: 2px;
 }
 
-@media (max-width: 767px) {
-  header .hdr { gap: var(--space-3); min-height: 56px; }
-  header .brand { gap: var(--space-3); padding: var(--space-1); }
-  /* Phones: the logo alone (its alt names the site); the wordmark crowded
-     the row once the icon buttons and the bell joined it. */
-  header .brand-name { display: none; }
-  .hdr-nav { gap: 0; }
-  .hdr-link { padding: 7px 9px; }
-  /* The search moves beside the logo as a field; the icon at the row's end
-     would only repeat it. */
-  header .hdr-nav .cmdk-trigger { display: none; }
-  header .hdr-divider { display: none; }
-  .hdr-search {
-    flex: 1;
-    min-width: 0;
-    display: flex;
-    align-items: center;
-    gap: var(--space-2);
-    height: 36px;
-    padding: 0 var(--space-3);
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: var(--radius-sm);
-    /* --muted on the surface failed contrast (Lighthouse). */
-    color: color-mix(in oklab, var(--foreground) 72%, var(--surface));
-    font-size: var(--text-sm);
-    text-align: left;
-    cursor: pointer;
-  }
-  .hdr-search:active { border-color: var(--primary); }
-  .hdr-search > .icon { flex-shrink: 0; width: var(--icon-md); height: var(--icon-md); }
-  .hdr-search-text { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
-  .hdr-nav { margin-left: 0; }
+/* Menu, logo, a search field and you: everything else is in the menu, named. */
+.hdr-menu {
+  margin-left: calc(-1 * var(--space-2));
+  flex-shrink: 0;
 }
 
-@media (min-width: 768px) {
-  .hdr-search { display: none; }
+.hdr-login {
+  height: 36px;
+}
+
+.hdr-search {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  height: 36px;
+  padding: 0 var(--space-3);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  /* --muted on the surface failed contrast (Lighthouse). */
+  color: color-mix(in oklab, var(--foreground) 72%, var(--surface));
+  font-size: var(--text-sm);
+  text-align: left;
+  cursor: pointer;
+}
+.hdr-search:active { border-color: var(--primary); }
+.hdr-search > .icon { flex-shrink: 0; width: var(--icon-md); height: var(--icon-md); }
+.hdr-search-text { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+
+@media (max-width: 1023px) {
+  header .hdr { gap: var(--space-3); }
+  header .hdr .brand { margin-left: 0; }
+}
+
+@media (max-width: 767px) {
+  header .brand { padding: var(--space-1); }
+  /* Phones: the logo alone (its alt names the site); the wordmark crowded
+     the row. */
+  header .brand-name { display: none; }
+  .hdr-nav { gap: 0; }
 }
 
 /* Signed in, the bell and the balance join the row, and on a 360px phone it

@@ -240,9 +240,6 @@
     "askAiPrompt": "ドット絵を作りたいです。{llms} を読んで、何を作りたいか私に聞いてから、SimplePixelArt でいちばん早くできる方法を順に教えてください。ここから始めます：{url}",
     "tutorial": "ドット絵の描き方"
   },
-  "c_Header": {
-    "openCommandPaletteThemesNavigation": "コマンドパレットを開く（テーマ、移動など）"
-  },
   "c_List": {
     "allViews": "すべての視点",
     "animated": "アニメーション",
@@ -1125,11 +1122,12 @@
     "home": "ホーム",
     "palettes": "パレット",
     "slicer": "スライサー",
-    "tilemap": "タイルマップ",
-    "tileset": "タイルセット",
     "upload": "アップロード",
     "yourWork": "マイ作品",
-    "coloring": "ぬりえ"
+    "coloring": "ぬりえ",
+    "tilesetEditor": "タイルセットエディタ",
+    "tilemapEditor": "タイルマップエディタ",
+    "menu": "メニュー"
   },
   "p_about": {
     "aboutSimplepixelartCom": "SimplePixelArt.comについて",
@@ -1236,9 +1234,7 @@
     "searchTags": "タグを検索",
     "noTagsMatch": "「{q}」に一致するタグはありません",
     "browseThousandsOfFreePixelArt": "コミュニティが描いた無料のドット絵 — スプライト、キャラクター、アイコン。リミックスには必ず元の作者のクレジットが付きます。",
-    "pixelArtGallery": "ドット絵ギャラリー",
-    "collections": "コレクション",
-    "tilesets": "タイルセット"
+    "pixelArtGallery": "ドット絵ギャラリー"
   },
   "p_arts_id_string": {
     "browseXPixelArtCreations": "コミュニティが描いた {tag} のドット絵 — スプライト、キャラクター、アイコン。リミックスには必ず元の作者のクレジットが付きます。",

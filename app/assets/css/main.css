@@ -868,14 +868,6 @@ input[type=number] {
     .home-facts {
         display: none;
     }
-
-    .hdr-link-label {
-        display: none;
-    }
-
-    header .cmdk-trigger .cmdk-hint {
-        display: none;
-    }
 }
 
 @media (max-width: 767px) {

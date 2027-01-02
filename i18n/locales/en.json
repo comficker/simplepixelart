@@ -251,9 +251,6 @@
     "askAiPrompt": "I'd like to make pixel art. Read {llms}, ask me what I want to make, then walk me through the quickest way to do it in SimplePixelArt. I'll start here: {url}",
     "tutorial": "Pixel art tutorial"
   },
-  "c_Header": {
-    "openCommandPaletteThemesNavigation": "Open command palette (themes, navigation, more)"
-  },
   "c_List": {
     "allViews": "All views",
     "animated": "Animated",
@@ -1158,11 +1155,12 @@
     "home": "Home",
     "palettes": "Palettes",
     "slicer": "Slicer",
-    "tilemap": "Tilemap",
-    "tileset": "Tileset",
     "upload": "Upload",
     "yourWork": "Your work",
-    "coloring": "Coloring"
+    "coloring": "Coloring",
+    "tilesetEditor": "Tileset editor",
+    "tilemapEditor": "Tilemap editor",
+    "menu": "Menu"
   },
   "p_about": {
     "aboutSimplepixelartCom": "About SimplePixelArt.com",
@@ -1269,9 +1267,7 @@
     "searchTags": "Search tags",
     "noTagsMatch": "No tags match “{q}”",
     "browseThousandsOfFreePixelArt": "Browse free pixel art made by the community — sprites, characters and icons. Every remix credits the original artist.",
-    "pixelArtGallery": "Pixel Art Gallery",
-    "collections": "Collections",
-    "tilesets": "Tilesets"
+    "pixelArtGallery": "Pixel Art Gallery"
   },
   "p_arts_id_string": {
     "browseXPixelArtCreations": "Browse {tag} pixel art made by the community — sprites, characters and icons. Every remix credits the original artist.",

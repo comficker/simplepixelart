@@ -1,24 +1,6 @@
 <script setup lang="ts">
-const {current, setTheme, themes} = useTheme() as any
-const {locale, locales} = useI18n()
-const switchLocalePath = useSwitchLocalePath()
-const router = useRouter()
-const veil = useRebuildVeil()
-const {t} = useI18n()
+const {current, themes, locale, localeList, pickTheme, pickLocale} = useSitePrefs()
 const {openFeedback} = useFeedback()
-
-function pickTheme(id: string, name: string) {
-  setTheme(id)
-  veil.run(t('c_TopPrefs.applyingTheme', {name}))
-}
-
-function pickLocale(code: string, name: string) {
-  // The navigation refetches the page in the new language; the veil stays up
-  // until that lands, even if it outruns the floor.
-  veil.run(t('c_TopPrefs.switchingTo', {name}), () => router.push(switchLocalePath(code)))
-}
-
-const localeList = computed(() => locales.value as { code: string; name: string }[])
 const currentLocale = computed(() =>
     localeList.value.find(l => l.code === locale.value)?.name || locale.value)
 </script>
@@ -35,7 +17,7 @@ const currentLocale = computed(() =>
     <template #menu>
       <div class="file-menu">
         <div class="file-menu-item file-menu-heading">{{ $t('c_TopPrefs.theme') }}</div>
-        <button v-for="t in themes" :key="t.id" class="file-menu-item" @click="pickTheme(t.id, $t(t.i18n))">
+        <button v-for="t in themes" :key="t.id" class="file-menu-item" @click="pickTheme(t.id)">
           <span class="file-menu-label">
             <span>{{ $t(t.i18n) }}</span>
             <span v-if="current === t.id" class="icon icon-check"/>
@@ -56,7 +38,7 @@ const currentLocale = computed(() =>
             v-for="l in localeList"
             :key="l.code"
             class="file-menu-item"
-            @click="pickLocale(l.code, l.name)"
+            @click="pickLocale(l.code)"
         >
           <span class="file-menu-label">
             <span>{{ l.name }}</span>

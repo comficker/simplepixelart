@@ -240,9 +240,6 @@
     "askAiPrompt": "Quero fazer pixel art. Leia {llms}, me pergunte o que quero criar e depois me mostre o jeito mais rápido de fazer isso no SimplePixelArt. Vou começar aqui: {url}",
     "tutorial": "Tutorial de pixel art"
   },
-  "c_Header": {
-    "openCommandPaletteThemesNavigation": "Abrir a paleta de comandos (temas, navegação e mais)"
-  },
   "c_List": {
     "allViews": "Todas as vistas",
     "animated": "Animados",
@@ -1125,11 +1122,12 @@
     "home": "Início",
     "palettes": "Paletas",
     "slicer": "Fatiador",
-    "tilemap": "Tilemap",
-    "tileset": "Tileset",
     "upload": "Enviar",
     "yourWork": "Seus trabalhos",
-    "coloring": "Colorir"
+    "coloring": "Colorir",
+    "tilesetEditor": "Editor de tilesets",
+    "tilemapEditor": "Editor de tilemaps",
+    "menu": "Menu"
   },
   "p_about": {
     "aboutSimplepixelartCom": "Sobre o SimplePixelArt.com",
@@ -1236,9 +1234,7 @@
     "searchTags": "Buscar tags",
     "noTagsMatch": "Nenhuma tag corresponde a “{q}”",
     "browseThousandsOfFreePixelArt": "Explore pixel art gratuita feita pela comunidade — sprites, personagens e ícones. Todo remix dá crédito ao artista original.",
-    "pixelArtGallery": "Galeria de Pixel Art",
-    "collections": "Coleções",
-    "tilesets": "Tilesets"
+    "pixelArtGallery": "Galeria de Pixel Art"
   },
   "p_arts_id_string": {
     "browseXPixelArtCreations": "Explore pixel art de {tag} feita pela comunidade — sprites, personagens e ícones. Todo remix dá crédito ao artista original.",

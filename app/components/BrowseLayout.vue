@@ -40,6 +40,7 @@ onBeforeUnmount(() => {
     </aside>
 
     <div class="browse-results">
+      <LibraryTabs/>
       <div class="screen-head">
         <div class="screen-head-main">
           <div class="screen-head-text">

@@ -240,9 +240,6 @@
     "askAiPrompt": "我想做像素画。请阅读 {llms}，先问我想做什么，然后一步步告诉我在 SimplePixelArt 里最快的做法。我从这里开始：{url}",
     "tutorial": "像素画教程"
   },
-  "c_Header": {
-    "openCommandPaletteThemesNavigation": "打开命令面板（主题、导航等）"
-  },
   "c_List": {
     "allViews": "全部视图",
     "animated": "动画",
@@ -1125,11 +1122,12 @@
     "home": "首页",
     "palettes": "调色板",
     "slicer": "切图",
-    "tilemap": "图块地图",
-    "tileset": "图块集",
     "upload": "上传",
     "yourWork": "我的作品",
-    "coloring": "填色"
+    "coloring": "填色",
+    "tilesetEditor": "图块集编辑器",
+    "tilemapEditor": "图块地图编辑器",
+    "menu": "菜单"
   },
   "p_about": {
     "aboutSimplepixelartCom": "关于 SimplePixelArt.com",
@@ -1236,9 +1234,7 @@
     "searchTags": "搜索标签",
     "noTagsMatch": "没有与“{q}”匹配的标签",
     "browseThousandsOfFreePixelArt": "浏览社区创作的免费像素画——精灵图、角色和图标。每次改编都会署上原作者的名字。",
-    "pixelArtGallery": "像素画图库",
-    "collections": "合集",
-    "tilesets": "图块集"
+    "pixelArtGallery": "像素画图库"
   },
   "p_arts_id_string": {
     "browseXPixelArtCreations": "浏览社区创作的 {tag} 像素画——精灵图、角色和图标。每次改编都会署上原作者的名字。",

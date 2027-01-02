@@ -240,9 +240,6 @@
     "askAiPrompt": "픽셀 아트를 만들고 싶어요. {llms}를 읽고, 무엇을 만들고 싶은지 물어본 뒤 SimplePixelArt에서 가장 빠르게 만드는 방법을 단계별로 알려 주세요. 여기서 시작할게요: {url}",
     "tutorial": "픽셀 아트 튜토리얼"
   },
-  "c_Header": {
-    "openCommandPaletteThemesNavigation": "명령 팔레트 열기(테마, 이동 등)"
-  },
   "c_List": {
     "allViews": "모든 보기",
     "animated": "애니메이션",
@@ -1125,11 +1122,12 @@
     "home": "홈",
     "palettes": "팔레트",
     "slicer": "슬라이서",
-    "tilemap": "타일맵",
-    "tileset": "타일셋",
     "upload": "업로드",
     "yourWork": "내 작업",
-    "coloring": "색칠하기"
+    "coloring": "색칠하기",
+    "tilesetEditor": "타일셋 편집기",
+    "tilemapEditor": "타일맵 편집기",
+    "menu": "메뉴"
   },
   "p_about": {
     "aboutSimplepixelartCom": "SimplePixelArt.com 소개",
@@ -1236,9 +1234,7 @@
     "searchTags": "태그 검색",
     "noTagsMatch": "“{q}”와 일치하는 태그가 없어요",
     "browseThousandsOfFreePixelArt": "커뮤니티가 만든 무료 픽셀 아트 — 스프라이트, 캐릭터, 아이콘. 모든 리믹스에는 원작자 크레딧이 붙습니다.",
-    "pixelArtGallery": "픽셀 아트 갤러리",
-    "collections": "컬렉션",
-    "tilesets": "타일셋"
+    "pixelArtGallery": "픽셀 아트 갤러리"
   },
   "p_arts_id_string": {
     "browseXPixelArtCreations": "커뮤니티가 만든 {tag} 픽셀 아트 — 스프라이트, 캐릭터, 아이콘. 모든 리믹스에는 원작자 크레딧이 붙습니다.",

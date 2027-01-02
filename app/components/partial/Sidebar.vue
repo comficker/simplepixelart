@@ -1,6 +1,6 @@
 <script setup lang="ts">
 const cmdk = useCommandPalette()
-import {TOOLS} from '~/helper/tools'
+import {NAV_SECTIONS, PRIMARY_NAV} from '~/helper/nav'
 import useStatefulCookie from '~/composables/useStatefulCookie'
 import {playUrl} from '~/helper/play'
 
@@ -30,33 +30,6 @@ const SOCIAL = [
   {href: 'https://x.com/comficker', icon: 'icon-brand-x', key: 'c_Sidebar.followOnX'},
   {href: 'https://www.pinterest.com/pxartmaker/', icon: 'icon-pinterest', key: 'c_Sidebar.followOnPinterest'},
 ]
-
-const PRIMARY = [
-  {to: '/challenges', icon: 'icon-flag', key: 'nav.challenges'},
-  {to: '/work', icon: 'icon-workspace', key: 'nav.yourWork'},
-]
-
-// Grouped by what you are doing rather than "page vs tool": browsing and
-// making pixel art, working with colour, building for a game. Discovery and
-// Palettes sit with the tools they lead into, so they wear the same chip.
-const tool = (key: (typeof TOOLS)[number]['key']) => TOOLS.find(t => t.key === key)!
-const SECTIONS = [
-  {
-    key: 'c_Sidebar.pixelArt',
-    items: [
-      {key: 'discovery', to: '/arts', icon: 'icon-explore', i18n: 'nav.discovery'},
-      tool('upload'), tool('draw'), tool('ai'), tool('convert'), tool('slicer'),
-    ],
-  },
-  {
-    key: 'c_Sidebar.color',
-    items: [
-      {key: 'palettes', to: '/palettes', icon: 'icon-bucket', i18n: 'nav.palettes'},
-      tool('extract'),
-    ],
-  },
-  {key: 'c_Sidebar.gameDev', items: [tool('tileset'), tool('tilemap')]},
-]
 </script>
 
 <template>
@@ -75,19 +48,19 @@ const SECTIONS = [
       <div class="widget-head"><div class="title dash-label">{{ $t('c_Sidebar.main') }}</div></div>
       <nav class="widget-body dash-nav" :aria-label="$t('common.primary')">
         <NuxtLinkLocale
-            v-for="l in PRIMARY"
-            :key="l.to"
+            v-for="l in PRIMARY_NAV"
+            :key="l.key"
             :to="l.to"
             class="hdr-link dash-link"
-            :title="$t(l.key)"
+            :title="$t(l.i18n)"
         >
           <span class="dash-tool-ic"><span class="icon" :class="l.icon"/></span>
-          <span class="dash-label">{{ $t(l.key) }}</span>
+          <span class="dash-label">{{ $t(l.i18n) }}</span>
         </NuxtLinkLocale>
       </nav>
     </section>
 
-    <template v-for="sec in SECTIONS" :key="sec.key">
+    <template v-for="sec in NAV_SECTIONS" :key="sec.key">
       <section class="dash-group">
         <div class="widget-head"><div class="title dash-label">{{ $t(sec.key) }}</div></div>
         <nav class="widget-body dash-nav" :aria-label="$t(sec.key)">

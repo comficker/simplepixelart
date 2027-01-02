@@ -251,9 +251,6 @@
     "askAiPrompt": "Aku ingin membuat pixel art. Baca {llms}, tanya aku mau membuat apa, lalu pandu aku cara tercepat membuatnya di SimplePixelArt. Aku mulai dari sini: {url}",
     "tutorial": "Tutorial pixel art"
   },
-  "c_Header": {
-    "openCommandPaletteThemesNavigation": "Buka palet perintah (tema, navigasi, dan lainnya)"
-  },
   "c_List": {
     "allViews": "Semua tayangan",
     "animated": "Beranimasi",
@@ -1158,11 +1155,12 @@
     "home": "Beranda",
     "palettes": "Palet",
     "slicer": "Pemotong",
-    "tilemap": "Tilemap",
-    "tileset": "Tileset",
     "upload": "Unggah",
     "yourWork": "Karyamu",
-    "coloring": "Mewarnai"
+    "coloring": "Mewarnai",
+    "tilesetEditor": "Editor tileset",
+    "tilemapEditor": "Editor tilemap",
+    "menu": "Menu"
   },
   "p_about": {
     "aboutSimplepixelartCom": "Tentang SimplePixelArt.com",
@@ -1269,9 +1267,7 @@
     "searchTags": "Cari tag",
     "noTagsMatch": "Tidak ada tag yang cocok dengan “{q}”",
     "browseThousandsOfFreePixelArt": "Jelajahi pixel art gratis buatan komunitas — sprite, karakter, dan ikon. Setiap remix mencantumkan seniman aslinya.",
-    "pixelArtGallery": "Galeri Pixel Art",
-    "collections": "Koleksi",
-    "tilesets": "Tileset"
+    "pixelArtGallery": "Galeri Pixel Art"
   },
   "p_arts_id_string": {
     "browseXPixelArtCreations": "Jelajahi pixel art {tag} buatan komunitas — sprite, karakter, dan ikon. Setiap remix mencantumkan seniman aslinya.",

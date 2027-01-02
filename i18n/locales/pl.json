@@ -251,9 +251,6 @@
     "askAiPrompt": "Chcę zrobić pixel art. Przeczytaj {llms}, zapytaj mnie, co chcę zrobić, a potem poprowadź mnie najszybszą drogą w SimplePixelArt. Zaczynam tutaj: {url}",
     "tutorial": "Poradnik pixel art"
   },
-  "c_Header": {
-    "openCommandPaletteThemesNavigation": "Otwórz paletę poleceń (motywy, nawigacja i więcej)"
-  },
   "c_List": {
     "allViews": "Wszystkie widoki",
     "animated": "Animowane",
@@ -1158,11 +1155,12 @@
     "home": "Start",
     "palettes": "Palety",
     "slicer": "Slicer",
-    "tilemap": "Tilemap",
-    "tileset": "Tileset",
     "upload": "Wyślij",
     "yourWork": "Twoje prace",
-    "coloring": "Kolorowanie"
+    "coloring": "Kolorowanie",
+    "tilesetEditor": "Edytor tilesetów",
+    "tilemapEditor": "Edytor tilemap",
+    "menu": "Menu"
   },
   "p_about": {
     "aboutSimplepixelartCom": "O SimplePixelArt.com",
@@ -1269,9 +1267,7 @@
     "searchTags": "Szukaj tagów",
     "noTagsMatch": "Żaden tag nie pasuje do “{q}”",
     "browseThousandsOfFreePixelArt": "Przeglądaj darmowy pixel art stworzony przez społeczność — sprite'y, postacie i ikony. Każdy remiks wskazuje oryginalnego artystę.",
-    "pixelArtGallery": "Galeria pixel art",
-    "collections": "Kolekcje",
-    "tilesets": "Tilesety"
+    "pixelArtGallery": "Galeria pixel art"
   },
   "p_arts_id_string": {
     "browseXPixelArtCreations": "Przeglądaj pixel art z tagiem {tag} stworzony przez społeczność — sprite'y, postacie i ikony. Każdy remiks wskazuje oryginalnego artystę.",
