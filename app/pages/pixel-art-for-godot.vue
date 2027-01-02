@@ -111,6 +111,7 @@ useCustomSeoMeta({
         <li><NuxtLinkLocale to="/tilesets/editor">Tileset editor</NuxtLinkLocale> — terrains and the Godot 4 TileSet export</li>
         <li><NuxtLinkLocale to="/tilemaps/editor">Tilemap editor</NuxtLinkLocale> — levels and the Godot 4 scene export</li>
         <li><NuxtLinkLocale to="/tilesets">Community tilesets</NuxtLinkLocale> — start from someone else’s tiles</li>
+        <FreeTilesets tag="li"/>
         <li><NuxtLink to="/compare">Compare pixel art editors</NuxtLink> — how this stacks up against Aseprite, Piskel and Pixelorama</li>
       </ul>
 

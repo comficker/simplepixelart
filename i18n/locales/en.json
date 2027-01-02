@@ -2470,6 +2470,12 @@
     "exampleDirt": "Dirt"
   },
   "p_tilesets_id_string": {
+    "freeDownload": "Free download",
+    "preparing": "Preparing…",
+    "downloadHint": "A ZIP for Godot 4, Tiled and any other engine. No account needed.",
+    "couldNotDownload": "Could not prepare the download. Check your connection and try again.",
+    "basedOn": "Based on",
+    "freeTilesets": "Free tilesets to download",
     "paintMap": "Paint a map",
     "drawWithTiles": "Draw with these tiles",
     "showAllN": "Show all {n}",

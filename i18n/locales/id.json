@@ -2468,6 +2468,12 @@
     "exampleDirt": "Tanah"
   },
   "p_tilesets_id_string": {
+    "freeDownload": "Unduhan gratis",
+    "preparing": "Menyiapkan…",
+    "downloadHint": "ZIP untuk Godot 4, Tiled, dan engine lain. Tidak perlu akun.",
+    "couldNotDownload": "Unduhan tidak dapat disiapkan. Periksa koneksimu lalu coba lagi.",
+    "basedOn": "Berdasarkan",
+    "freeTilesets": "Tileset gratis untuk diunduh",
     "paintMap": "Gambar peta",
     "drawWithTiles": "Gambar dengan tile ini",
     "showAllN": "Tampilkan semua {n}",

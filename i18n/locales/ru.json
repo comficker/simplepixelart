@@ -2433,6 +2433,12 @@
     "exampleDirt": "Земля"
   },
   "p_tilesets_id_string": {
+    "freeDownload": "Бесплатная загрузка",
+    "preparing": "Подготовка…",
+    "downloadHint": "ZIP для Godot 4, Tiled и любого другого движка. Аккаунт не нужен.",
+    "couldNotDownload": "Не удалось подготовить загрузку. Проверьте подключение и попробуйте ещё раз.",
+    "basedOn": "На основе",
+    "freeTilesets": "Бесплатные тайлсеты для скачивания",
     "paintMap": "Нарисовать карту",
     "drawWithTiles": "Рисовать этими тайлами",
     "showAllN": "Показать все {n}",

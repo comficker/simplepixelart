@@ -2435,6 +2435,12 @@
     "exampleDirt": "흙"
   },
   "p_tilesets_id_string": {
+    "freeDownload": "무료 다운로드",
+    "preparing": "준비 중…",
+    "downloadHint": "Godot 4, Tiled 및 다른 엔진에서 쓸 수 있는 ZIP입니다. 계정이 필요 없습니다.",
+    "couldNotDownload": "다운로드를 준비하지 못했습니다. 연결을 확인하고 다시 시도하세요.",
+    "basedOn": "원본",
+    "freeTilesets": "무료로 받을 수 있는 타일셋",
     "paintMap": "맵 그리기",
     "drawWithTiles": "이 타일로 그리기",
     "showAllN": "{n}개 모두 보기",

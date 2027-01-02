@@ -2435,6 +2435,12 @@
     "exampleDirt": "土"
   },
   "p_tilesets_id_string": {
+    "freeDownload": "無料ダウンロード",
+    "preparing": "準備中…",
+    "downloadHint": "Godot 4、Tiled、その他のエンジンで使える ZIP です。アカウントは不要です。",
+    "couldNotDownload": "ダウンロードを準備できませんでした。接続を確認して、もう一度お試しください。",
+    "basedOn": "元のタイルセット",
+    "freeTilesets": "無料でダウンロードできるタイルセット",
     "paintMap": "マップを描く",
     "drawWithTiles": "このタイルで描く",
     "showAllN": "{n} 個すべて表示",

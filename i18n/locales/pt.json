@@ -2433,6 +2433,12 @@
     "exampleDirt": "Terra"
   },
   "p_tilesets_id_string": {
+    "freeDownload": "Download gratuito",
+    "preparing": "Preparando…",
+    "downloadHint": "Um ZIP para Godot 4, Tiled e qualquer outra engine. Não precisa de conta.",
+    "couldNotDownload": "Não foi possível preparar o download. Verifique sua conexão e tente de novo.",
+    "basedOn": "Baseado em",
+    "freeTilesets": "Tilesets gratuitos para baixar",
     "paintMap": "Pintar um mapa",
     "drawWithTiles": "Desenhar com estes tiles",
     "showAllN": "Mostrar todos os {n}",

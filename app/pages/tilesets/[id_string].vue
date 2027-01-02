@@ -4,7 +4,9 @@ const {t, locale} = useI18n()
 import {toast} from 'vue-sonner'
 import TilemapShowcase from '~/components/tilemap/TilemapShowcase.vue'
 import {normalizeTilemap, computeGeometry, tileImageUrl} from '~/helper/tilemap'
-import {loadSheet, sheetWindowStyle, sheets} from '~/helper/tileSheet'
+import {loadSheet, sheetTileImages, sheetWindowStyle, sheets} from '~/helper/tileSheet'
+import {type TilesetAbout, clonedAbout, tilesetCredit, tilesetLicense} from '~/helper/tileset-license'
+import {downloadBlob} from '~/helper/utils'
 
 const route = useRoute()
 const config = useRuntimeConfig()
@@ -27,6 +29,12 @@ const isOwner = computed(() =>
 )
 const meta = computed(() => data.value?.meta || {})
 const registry = computed<Record<string, string>>(() => meta.value.registry || {})
+
+// A set that declares a licence is a free download; any other page stays as
+// it was. A copy of one says whose work it started from.
+const about = computed<TilesetAbout>(() => meta.value.about || {})
+const license = computed(() => tilesetLicense(about.value))
+const basedOn = computed(() => about.value.from?.id_string && about.value.from.credit ? about.value.from : null)
 
 const tiles = computed(() =>
     Object.entries(registry.value).map(([id, id_string]) => ({
@@ -127,7 +135,7 @@ const worldItems = computed(() =>
 )
 
 const tilesetUrl = `${config.public.siteUrl}/tilesets/${route.params.id_string}`
-const seoDesc = `A pixel art tileset with ${tiles.value.length} tiles on SimplePixelArt${data.value?.username ? ` by @${data.value.username}` : ''}. Clone it and paint your own worlds in the free tilemap editor.`
+const seoDesc = (license.value && about.value.desc?.trim()) || `A pixel art tileset with ${tiles.value.length} tiles on SimplePixelArt${data.value?.username ? ` by @${data.value.username}` : ''}. Clone it and paint your own worlds in the free tilemap editor.`
 useCustomSeoMeta({
   untranslated: true,
   title: `${title.value} — Pixel Art Tileset`,
@@ -140,7 +148,8 @@ useCustomSeoMeta({
       '@context': 'https://schema.org',
       '@type': 'CreativeWork',
       name: title.value,
-      description: `A pixel art tileset with ${tiles.value.length} ${tiles.value.length === 1 ? 'tile' : 'tiles'} on SimplePixelArt — free to clone and paint worlds with in the tilemap editor.`,
+      description: (license.value && about.value.desc?.trim()) || `A pixel art tileset with ${tiles.value.length} ${tiles.value.length === 1 ? 'tile' : 'tiles'} on SimplePixelArt — free to clone and paint worlds with in the tilemap editor.`,
+      ...(license.value ? {license: license.value.url, creditText: tilesetCredit(about.value, title.value, data.value?.username)} : {}),
       url: tilesetUrl,
       genre: 'Pixel art tileset',
       keywords: 'pixel art tileset, auto-tile, wang tiles, terrain tileset, 2d game tileset',
@@ -176,10 +185,11 @@ const loginModal = useLoginModal()
 
 async function cloneForMe(): Promise<string> {
   // Everything the editor reads, minus the preview world: worlds aren't cloned.
-  const {preview, ...cloneMeta} = meta.value
+  const {preview, about: _, ...cloneMeta} = meta.value
+  const from = clonedAbout(about.value, {name: title.value, id_string: data.value.id_string, username: data.value.username})
   const created = await useNativeFetch<any>('/coloring/tilesets/', {
     method: 'POST',
-    body: {name: t('p_tilesets_id_string.copyName', {name: title.value}), meta: cloneMeta},
+    body: {name: t('p_tilesets_id_string.copyName', {name: title.value}), meta: {...cloneMeta, ...(from ? {about: from} : {})}},
   })
   track('tileset_clone')
   return created.id_string
@@ -211,6 +221,50 @@ async function paintMap() {
   }
 }
 
+// The zip: everything the page shows, for Godot, Tiled and any other engine.
+// The builder and the other maps load on the first click, not with the page.
+const downloading = ref(false)
+const {load: loadAnims} = useTileAnims()
+
+async function download() {
+  if (downloading.value || !data.value) return
+  downloading.value = true
+  try {
+    const {exportTilesetDownload} = await import('~/helper/tileset-download')
+    // A public set offers its public maps, whoever downloads it.
+    const ids = visibleWorlds.value
+        .filter((w: any) => !isPublic.value || w.status === 'public')
+        .sort((a: any, b: any) => Number(b.id_string === previewId.value) - Number(a.id_string === previewId.value) || a.id - b.id)
+        .map((w: any) => w.id_string as string)
+    const rows = await Promise.all(ids.map((id: string) =>
+        id === world.value?.id_string ? world.value : useNativeFetch<any>(`/coloring/worlds/${id}/`)))
+    const slugs: Record<number, string> = {...registry.value}
+    for (const w of rows) Object.assign(slugs, w.meta?.tiles)
+    const images = new Map(await sheetTileImages(data.value.id_string))
+    const ensureImages = async (need: number[]) => {
+      await Promise.all(need.filter(id => slugs[id] && !images.has(id)).map(id => new Promise<void>((resolve) => {
+        const img = new Image()
+        img.crossOrigin = 'anonymous'
+        img.onload = () => { images.set(id, img); resolve() }
+        img.onerror = () => resolve()
+        img.src = tileSrc(slugs[id]!)
+      })))
+    }
+    const f = await exportTilesetDownload({
+      name: title.value, idString: data.value.id_string, username: data.value.username, meta: meta.value,
+      maps: rows.filter(w => w.meta?.config).map(w => ({name: w.name || t('common.untitled'), config: normalizeTilemap(w.meta.config)})),
+      slugs, images, loadAnims, ensureImages,
+    })
+    downloadBlob(f.blob, f.filename)
+    track('tool_export', {placement: 'tileset_page', format: 'zip'})
+    if (f.missing) toast.warning(t('p_tilemaps_editor.tilesNotExported', {count: f.missing}, f.missing))
+  } catch {
+    toast.error(t('p_tilesets_id_string.couldNotDownload'))
+  } finally {
+    downloading.value = false
+  }
+}
+
 // A new canvas four cells by four, so there is room to lay a few tiles
 // down at once (a 16x16 default holds not even one 64x32 tile).
 function drawWithTiles() {
@@ -238,7 +292,8 @@ function drawWithTiles() {
     <div class="screen">
       <Widget class="tsd-actions-main">
         <div class="tsd-actions">
-          <button type="button" class="btn primary" :disabled="opening" @click="paintMap">
+          <TilesetDownload v-if="license" :about="about" :name="title" :username="data.username" :busy="downloading" @download="download"/>
+          <button type="button" class="btn" :class="{primary: !license}" :disabled="opening" @click="paintMap">
             <span class="icon icon-grid"/>
             <span>{{ opening ? $t('p_tilesets_id_string.opening') : $t('p_tilesets_id_string.paintMap') }}</span>
           </button>
@@ -290,9 +345,13 @@ function drawWithTiles() {
     </template>
 
     <template #aside>
+      <Widget v-if="license" class="tsd-actions-rail" :title="$t('p_tilesets_id_string.freeDownload')">
+        <TilesetDownload :about="about" :name="title" :username="data.username" :busy="downloading" @download="download"/>
+      </Widget>
+
       <Widget class="tsd-actions-rail">
         <div class="tsd-actions">
-          <button type="button" class="btn primary" :disabled="opening" @click="paintMap">
+          <button type="button" class="btn" :class="{primary: !license}" :disabled="opening" @click="paintMap">
             <span class="icon icon-grid"/>
             <span>{{ opening ? $t('p_tilesets_id_string.opening') : $t('p_tilesets_id_string.paintMap') }}</span>
           </button>
@@ -312,6 +371,10 @@ function drawWithTiles() {
           <div v-if="data.username" class="art-meta-row">
             <dt>{{ $t('p_art_id_string.creator') }}</dt>
             <dd><NuxtLinkLocale :to="`/creator/${data.username}`" class="art-meta-link">@{{ data.username }}</NuxtLinkLocale></dd>
+          </div>
+          <div v-if="basedOn" class="art-meta-row">
+            <dt>{{ $t('p_tilesets_id_string.basedOn') }}</dt>
+            <dd>{{ basedOn.credit }}<br><NuxtLinkLocale :to="`/tilesets/${encodeURIComponent(basedOn.id_string)}`" class="art-meta-link">{{ basedOn.name }} →</NuxtLinkLocale></dd>
           </div>
           <div class="art-meta-row">
             <dt>{{ $t('common.tiles') }}</dt>

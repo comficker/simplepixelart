@@ -2468,6 +2468,12 @@
     "exampleDirt": "Ziemia"
   },
   "p_tilesets_id_string": {
+    "freeDownload": "Do pobrania za darmo",
+    "preparing": "Przygotowywanie…",
+    "downloadHint": "Plik ZIP do Godot 4, Tiled i każdego innego silnika. Konto nie jest potrzebne.",
+    "couldNotDownload": "Nie udało się przygotować pliku. Sprawdź połączenie i spróbuj ponownie.",
+    "basedOn": "Na podstawie",
+    "freeTilesets": "Darmowe tilesety do pobrania",
     "paintMap": "Namaluj mapę",
     "drawWithTiles": "Rysuj tymi kafelkami",
     "showAllN": "Pokaż wszystkie ({n})",
